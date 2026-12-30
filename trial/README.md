@@ -47,7 +47,11 @@ Then deploy `trial-build/manifest.json` (trial site) or
 - `POST /api/letters/:id/media` — raw image body + `x-caption` header (Bearer token)
 - `PATCH /api/letters/:id/media/:mid` — update caption (Bearer token)
 - `DELETE /api/letters/:id/media/:mid` — delete photo (Bearer token)
+- `PUT /api/letters/:id/order` — reorder photos, body `{ ids: [...] }` (Bearer token)
+- `POST /api/letters/:id/song` — raw audio body + `x-name` header (Bearer token); replaces any old song
+- `DELETE /api/letters/:id/song` — remove the letter's song (Bearer token)
 - `GET /media/:id` — serve photo from R2
+- `GET /song/:id` — serve song/audio from R2 (supports Range requests)
 
 ## Limits (trial)
 

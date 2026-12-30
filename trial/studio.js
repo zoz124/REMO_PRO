@@ -7,7 +7,17 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { letters: [], current: null };
   let stageTimers = [];
+  let sheetAudio = null;
   const clearStageTimers = () => { stageTimers.forEach(clearTimeout); stageTimers = []; };
+  const stopSheetAudio = () => { if (sheetAudio) { try { sheetAudio.pause(); } catch (_) { } sheetAudio = null; } };
+  function toast(msg) {
+    const t = document.getElementById('rmToast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2800);
+  }
 
   /* ---------- small helpers ---------- */
   function h(tag, cls, attrs) {
@@ -240,7 +250,7 @@
       const desc = b.querySelector('.hub-desc');
       const n = l.photoCount || 0;
       desc.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span></span>';
-      desc.querySelector('span').textContent = (l.sender || 'Rahma') + (n ? ' · Memories ×' + n : '');
+      desc.querySelector('span').textContent = (l.sender || 'Rahma') + (n ? ' · Memories ×' + n : '') + (l.hasSong ? ' · ♪' : '');
       b.addEventListener('click', () => openLetterById(l.id));
       grid.appendChild(b);
     });
@@ -278,8 +288,10 @@
     const ed = h('div', 'rm-ed', { id: 'rmEditor' });
     ed.innerHTML = `<canvas class="rm-petals" aria-hidden="true"></canvas><form class="rm-form" id="rmForm" novalidate>
       <div class="rm-ed-head">
+        <div class="rm-ed-orn" aria-hidden="true"><i></i><span>${IC.heart}</span><i></i></div>
         <h3 class="rm-ed-h" id="rmEdTitle" lang="ar" dir="rtl">اكتبي جواب جديد</h3>
         <p class="rm-ed-sub" lang="ar" dir="rtl">مساحة صغيرة تكتبي فيها اللي في قلبك… وهنحفظها بأمان.</p>
+        <span class="rm-draft" id="rmEDraft" role="status" aria-live="polite"></span>
       </div>
       <div class="rm-row">
         <label class="rm-f"><span lang="ar" dir="rtl">اسم الجواب</span>
@@ -287,9 +299,6 @@
         <label class="rm-f"><span lang="ar" dir="rtl">من (التوقيع)</span>
           <input class="rm-i" id="rmEFrom" name="sender" type="text" maxlength="120" placeholder="Rahma" dir="auto" autocomplete="off" spellcheck="false"></label>
       </div>
-      <label class="rm-f"><span lang="ar" dir="rtl">الجواب</span>
-        <textarea class="rm-i" id="rmEBody" name="body" rows="8" maxlength="20000" lang="ar" dir="rtl" placeholder="اكتبي جوابك هنا…" autocomplete="off" aria-describedby="rmECount"></textarea>
-        <small class="rm-ed-hint rm-count" id="rmECount" dir="ltr">0 / 20000</small></label>
       <label class="rm-f"><span lang="ar" dir="rtl" id="rmEPwLabel">الباسورد (من اختيارك)</span>
         <input class="rm-i" id="rmEPw" name="password" type="password" maxlength="100" autocomplete="new-password" spellcheck="false" dir="ltr" aria-describedby="rmEPwHint">
         <small class="rm-ed-hint" lang="ar" dir="rtl" id="rmEPwHint">3 حروف على الأقل. اللي معاه الباسورد بس هو اللي يقدر يفتح الجواب.</small></label>
@@ -302,12 +311,45 @@
         <legend lang="ar" dir="rtl">Memories · صور</legend>
         <div class="rm-ephotos" id="rmEPhotos"></div>
         <label class="rm-addphoto"><input type="file" id="rmEFiles" accept="image/*" multiple><span lang="ar" dir="rtl">＋ ضيفي صور</span></label>
-        <p class="rm-ed-hint" lang="ar" dir="rtl">الصور تظهر تحت الجواب في قسم Memories، وكل صورة تقدر تكتبي تحتها تعليق.</p>
+        <p class="rm-ed-hint" lang="ar" dir="rtl">الصور تظهر تحت الجواب في قسم Memories. اسحبي الصورة أو استخدمي الأسهم لترتيبها.</p>
       </fieldset>
+      <fieldset class="rm-fs rm-fs-song">
+        <legend lang="ar" dir="rtl">أغنية الجواب · اختياري</legend>
+        <div class="rm-song-pick">
+          <label class="rm-addphoto rm-song-add"><input type="file" id="rmESongFile" accept="audio/*"><span lang="ar" dir="rtl">♪ اختاري أغنية</span></label>
+          <button type="button" class="rm-addphoto rm-song-rec" id="rmESongRec" lang="ar" dir="rtl">● سجلي صوتك</button>
+        </div>
+        <div class="rm-song-prev" id="rmESongPrev" hidden>
+          <div class="rm-song-head">
+            <span class="rm-song-note" aria-hidden="true">♪</span>
+            <div class="rm-song-info"><b id="rmESongName"></b><span id="rmESongState" lang="ar" dir="rtl"></span></div>
+            <button type="button" class="rm-song-del" id="rmESongDel" aria-label="شيل الأغنية">×</button>
+          </div>
+          <audio id="rmESongAudio" class="rm-song-audio" controls preload="metadata" hidden></audio>
+        </div>
+        <small class="rm-ed-hint" lang="ar" dir="rtl">أغنية أو تسجيل صوتي قصير يشتغل مع الجواب. أقصى حجم 15 ميجا.</small>
+      </fieldset>
+      <section class="rm-answer" aria-label="مكان كتابة الجواب">
+        <div class="rm-tpls" role="group" aria-label="قوالب سريعة للبداية">
+          <button type="button" class="rm-tpl" data-tpl="إلى أغلى شخص في الدنيا…&#10;&#10;">إلى أغلى شخص…</button>
+          <button type="button" class="rm-tpl" data-tpl="في يوم زي النهارده…&#10;&#10;">في يوم زي النهارده…</button>
+          <button type="button" class="rm-tpl" data-tpl="لو الكلام كان بيوصف…&#10;&#10;">لو الكلام كان بيوصف…</button>
+          <button type="button" class="rm-tpl" data-tpl="كل سنة وأنت طيب…&#10;&#10;">كل سنة وأنت طيب…</button>
+        </div>
+        <label class="rm-f rm-answer-field"><span lang="ar" dir="rtl">الجواب</span>
+          <textarea class="rm-i" id="rmEBody" name="body" rows="9" maxlength="20000" lang="ar" dir="rtl" placeholder="اكتبي جوابك هنا…" autocomplete="off" aria-describedby="rmECount"></textarea></label>
+        <div class="rm-answer-foot">
+          <small class="rm-ed-hint" lang="ar" dir="rtl">خدي وقتك… الكلام الجميل بيبان.</small>
+          <small class="rm-ed-hint rm-count" id="rmECount" dir="rtl">0 كلمة · ~0 دقيقة · 0 / 20000</small>
+        </div>
+        <div class="rm-answer-petals" aria-hidden="true"><canvas id="rmBodyPetals"></canvas></div>
+      </section>
       <p class="rm-ed-msg" id="rmEMsg" lang="ar" dir="rtl" role="alert"></p>
       <div class="rm-ed-actions">
         <button type="button" class="rm-btn ghost" id="rmECancel" lang="ar" dir="rtl">إلغاء</button>
+        <button type="button" class="rm-btn ghost" id="rmEPreview" lang="ar" dir="rtl">معاينة الجواب</button>
         <button type="submit" class="rm-btn" id="rmESave" lang="ar" dir="rtl">حفظ الجواب</button>
+        <small class="rm-ed-hint rm-shortcut" lang="ar" dir="rtl">Ctrl + Enter للحفظ السريع</small>
       </div>
     </form>`;
     document.body.appendChild(ed);
@@ -334,12 +376,37 @@
     li.hidden = true;
     li.addEventListener('click', () => { li.hidden = true; li.querySelector('img').removeAttribute('src'); });
 
+    const pv = h('div', 'rm-prev', { id: 'rmPrev', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rmPrevT' });
+    document.body.appendChild(pv);
+    pv.hidden = true;
+    pv.addEventListener('click', e => { if (e.target === pv) closePreview(); });
+
+    const toast = h('div', 'rm-toast', { id: 'rmToast', role: 'status', 'aria-live': 'polite' });
+    document.body.appendChild(toast);
+
     $('#rmForm').addEventListener('submit', saveEditor);
+    $('#rmForm').addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        const prev = $('#rmPrev');
+        if (prev && !prev.hidden) closePreview();
+        if (!edBusy) $('#rmForm').requestSubmit();
+      }
+    });
     $('#rmECancel').addEventListener('click', () => { if (!edBusy) closeEditor(); });
+    $('#rmEPreview').addEventListener('click', openPreview);
     $('#rmEFiles').addEventListener('change', onFilesPicked);
+    $('#rmESongFile').addEventListener('change', onSongPicked);
+    $('#rmESongRec').addEventListener('click', toggleRecord);
+    $('#rmESongDel').addEventListener('click', removeSong);
+    document.querySelectorAll('.rm-tpl').forEach(btn => btn.addEventListener('click', () => applyTemplate(btn.dataset.tpl || '')));
     ['rmETitle', 'rmEFrom', 'rmEBody', 'rmEPw', 'rmECode'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('input', () => { edDirty = true; if (id === 'rmEBody') updateCount(); });
+      if (el) el.addEventListener('input', () => {
+        edDirty = true;
+        if (id === 'rmEBody') updateCount();
+        saveDraftSoon();
+      });
     });
     updateCount();
     $('#rmDelForm').addEventListener('submit', submitDelete);
@@ -349,9 +416,10 @@
 
   window.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    const light = $('#rmLight'), del = $('#rmDel'), ed = $('#rmEditor'), ov = $('#rmOverlay');
+    const light = $('#rmLight'), del = $('#rmDel'), pv = $('#rmPrev'), ed = $('#rmEditor'), ov = $('#rmOverlay');
     if (light && !light.hidden) { light.hidden = true; e.stopPropagation(); return; }
     if (del && !del.hidden) { if (!delBusy) closeDeleteModal(); e.stopPropagation(); return; }
+    if (pv && !pv.hidden) { closePreview(); e.stopPropagation(); return; }
     if (ed && !ed.hidden) { if (!edBusy) closeEditor(); e.stopPropagation(); return; }
     if (ov && !ov.hidden) { closeViewer(); e.stopPropagation(); }
   }, true);
@@ -363,6 +431,7 @@
     const ov = $('#rmOverlay');
     if (!ov) return;
     clearStageTimers();
+    stopSheetAudio();
     stopPetals();
     ov.hidden = true;
     stage().textContent = '';
@@ -463,6 +532,7 @@
     const cur = state.current;
     if (!cur) return;
     clearStageTimers();
+    stopSheetAudio();
     const L = cur.letter, M = cur.media || [];
     const sheet = h('article', 'rm-sheet');
     sheet.innerHTML = SHEET_DECO;
@@ -475,6 +545,20 @@
     const div = h('div', 'rm-div', { 'aria-hidden': 'true', html: `<i></i>${IC.heart}<i></i>` });
     head.append(title, div);
     sheet.appendChild(head);
+
+    if (cur.song) {
+      const sc = h('div', 'rm-song-card');
+      sc.innerHTML = `<div class="rm-song-head"><span class="rm-song-note" aria-hidden="true">♪</span>
+        <div class="rm-song-info"><span class="rm-song-k" lang="ar" dir="rtl">أغنية الجواب</span><b class="rm-song-t"></b></div></div>
+        <audio class="rm-song-audio rm-sheet-audio" controls preload="metadata" playsinline></audio>`;
+      sc.querySelector('.rm-song-t').textContent = cur.song.name || 'أغنية الجواب';
+      const audio = sc.querySelector('audio');
+      audio.src = cur.song.url;
+      audio.addEventListener('play', () => { if (sheetAudio && sheetAudio !== audio) { try { sheetAudio.pause(); } catch (_) { } } sheetAudio = audio; sc.classList.add('playing'); });
+      audio.addEventListener('pause', () => sc.classList.remove('playing'));
+      audio.addEventListener('ended', () => sc.classList.remove('playing'));
+      sheet.appendChild(sc);
+    }
 
     const body = h('div', 'rm-s-body');
     body.setAttribute('dir', 'auto');
@@ -525,7 +609,8 @@
     const del = h('button', 'rm-btn line small', { type: 'button', text: 'مسح الجواب', lang: 'ar', dir: 'rtl' });
     edit.addEventListener('click', () => openEditor({
       id: L.id, title: L.title, sender: L.sender, body: L.body,
-      media: M.map(m => ({ mid: m.id, url: m.url, caption: m.caption || '' }))
+      media: M.map(m => ({ mid: m.id, url: m.url, caption: m.caption || '' })),
+      song: cur.song || null
     }));
     copy.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(L.title + '\n\n' + L.body); copy.textContent = 'تم النسخ ✓'; setTimeout(() => { copy.textContent = 'نسخ الجواب'; }, 1400); } catch (_) { }
@@ -610,31 +695,73 @@
   let edPhotos = [];
   let edRemoved = [];
   let edBusy = false;
+  let edSong = null;
+  let edSongRemoved = false;
+  let edDraftTimer = 0;
+  let dragPhotoIdx = -1;
+  let recorder = null, recStream = null, recStarting = false;
+  const DRAFT_PREFIX = 'rm_draft_';
+
+  function draftKey() { return DRAFT_PREFIX + (editing ? editing.id : 'new'); }
+  function readDraft() {
+    try { const raw = localStorage.getItem(draftKey()); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+  }
+  function clearDraft() { try { localStorage.removeItem(draftKey()); } catch (_) { } }
+  function draftStatus(text) {
+    const el = document.getElementById('rmEDraft');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('show', !!text);
+  }
+  function saveDraftSoon() { clearTimeout(edDraftTimer); edDraftTimer = setTimeout(saveDraftNow, 550); }
+  function saveDraftNow() {
+    if (!edDirty || edBusy) return;
+    try {
+      localStorage.setItem(draftKey(), JSON.stringify({
+        title: $('#rmETitle').value, sender: $('#rmEFrom').value,
+        body: $('#rmEBody').value, at: Date.now()
+      }));
+      draftStatus('اتحفظت المسودة تلقائيًا ✓');
+    } catch (_) { }
+  }
 
   function openEditor(init) {
+    stopSheetAudio();
+    stopRecording();
+    closePreview();
     editing = init ? { id: init.id } : null;
     edPhotos = init ? (init.media || []).map(m => ({ kind: 'old', mid: m.mid, url: m.url, caption: m.caption || '' })) : [];
     edRemoved = [];
     edDirty = false;
+    clearTimeout(edDraftTimer);
+    edSong = init && init.song ? { kind: 'old', id: init.song.id, url: init.song.url, name: init.song.name || 'أغنية الجواب', mime: init.song.mime || '' } : null;
+    edSongRemoved = false;
     const codeWrap = document.getElementById('rmECodeWrap');
     if (codeWrap) codeWrap.style.display = editing ? '' : 'none';
     const codeIn = document.getElementById('rmECode');
     if (codeIn) codeIn.value = '';
     $('#rmEdTitle').textContent = editing ? 'تعديل الجواب' : 'اكتبي جواب جديد';
-    $('#rmETitle').value = init ? (init.title || '') : '';
-    $('#rmEFrom').value = init ? (init.sender || '') : '';
-    $('#rmEBody').value = init ? (init.body || '') : '';
+    const draft = readDraft();
+    const hasDraft = !!(draft && (draft.title || draft.body || draft.sender));
+    $('#rmETitle').value = hasDraft ? (draft.title || '') : (init ? (init.title || '') : '');
+    $('#rmEFrom').value = hasDraft ? (draft.sender || '') : (init ? (init.sender || '') : '');
+    $('#rmEBody').value = hasDraft ? (draft.body || '') : (init ? (init.body || '') : '');
+    draftStatus(hasDraft ? 'اترجع مسودة محفوظة ✓' : '');
     $('#rmEPw').value = '';
     $('#rmEPwLabel').textContent = editing ? 'باسورد جديد (اختياري)' : 'الباسورد (من اختيارك)';
     $('#rmEPwHint').textContent = editing ? 'سيبه فاضي لو عايزة تسيبي الباسورد زي ما هو.' : '3 حروف على الأقل. اللي معاه الباسورد بس هو اللي يقدر يفتح الجواب.';
     $('#rmEMsg').textContent = '';
     $('#rmEFiles').value = '';
+    $('#rmESongFile').value = '';
+    renderEditorSong();
     renderEditorPhotos();
+    updateCount();
     const ed = $('#rmEditor');
     stopPetals();
     ed.hidden = false;
     ed.scrollTop = 0;
     startPetals(ed);
+    requestAnimationFrame(drawBodyPetals);
     setTimeout(() => { try { $('#rmETitle').focus({ preventScroll: true }); } catch (_) { } }, still ? 30 : 160);
   }
 
@@ -642,9 +769,16 @@
     if (edDirty) {
       if (!confirm('يوجد تغييرات غير محفوظة. إلغاء؟')) return;
     }
+    stopRecording();
+    closePreview();
+    clearTimeout(edDraftTimer);
+    const sa = $('#rmESongAudio');
+    if (sa) { try { sa.pause(); } catch (_) { } }
     $('#rmEditor').hidden = true;
     edPhotos.forEach(p => { if (p.kind === 'new' && p.url) { try { URL.revokeObjectURL(p.url); } catch (_) { } } });
+    if (edSong && edSong.kind === 'new' && edSong.url) { try { URL.revokeObjectURL(edSong.url); } catch (_) { } }
     edPhotos = []; edRemoved = []; editing = null; edBusy = false; edDirty = false;
+    edSong = null; edSongRemoved = false;
     stopPetals();
     const ov = document.getElementById('rmOverlay');
     if (ov && !ov.hidden) startPetals(ov);
@@ -656,21 +790,60 @@
     box.textContent = '';
     edPhotos.forEach((p, idx) => {
       const card = h('div', 'rm-ep');
-      const img = h('img', '', { alt: 'photo' });
+      card.draggable = true;
+      card.dataset.idx = String(idx);
+      const img = h('img', '', { alt: p.caption || 'Memory photo' });
       img.src = p.url;
       const x = h('button', 'rm-ep-x', { type: 'button', 'aria-label': 'شيل الصورة', text: '×' });
-      x.addEventListener('click', () => {
+      x.addEventListener('click', (e) => {
+        e.preventDefault();
         if (p.kind === 'old') edRemoved.push(p.mid);
         else if (p.url) { try { URL.revokeObjectURL(p.url); } catch (_) { } }
         edPhotos.splice(idx, 1);
+        edDirty = true;
         renderEditorPhotos();
       });
+      const move = h('div', 'rm-ep-moves');
+      const prev = h('button', 'rm-ep-mv', { type: 'button', 'aria-label': 'قدّمي الصورة', title: 'قدّمي', text: '→' });
+      prev.disabled = idx === 0;
+      prev.addEventListener('click', (e) => { e.preventDefault(); movePhoto(idx, idx - 1, 1); });
+      const next = h('button', 'rm-ep-mv', { type: 'button', 'aria-label': 'أخّري الصورة', title: 'أخّري', text: '←' });
+      next.disabled = idx === edPhotos.length - 1;
+      next.addEventListener('click', (e) => { e.preventDefault(); movePhoto(idx, idx + 1, -1); });
+      move.append(prev, next);
       const cap = h('input', '', { type: 'text', name: 'caption', maxlength: '160', placeholder: 'اكتبي تعليق…', dir: 'rtl', 'aria-label': 'تعليق الصورة', autocomplete: 'off' });
       cap.value = p.caption || '';
-      cap.addEventListener('input', () => { p.caption = cap.value; });
-      card.append(img, x, cap);
+      cap.addEventListener('input', () => { p.caption = cap.value; edDirty = true; });
+      card.addEventListener('dragstart', e => {
+        dragPhotoIdx = idx;
+        card.classList.add('dragging');
+        try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(idx)); } catch (_) { }
+      });
+      card.addEventListener('dragend', () => { dragPhotoIdx = -1; card.classList.remove('dragging'); });
+      card.addEventListener('dragover', e => { e.preventDefault(); try { e.dataTransfer.dropEffect = 'move'; } catch (_) { } });
+      card.addEventListener('drop', e => {
+        e.preventDefault();
+        let from = dragPhotoIdx;
+        if (from < 0) { try { from = Number(e.dataTransfer.getData('text/plain')); } catch (_) { from = -1; } }
+        if (Number.isInteger(from) && from >= 0 && from < edPhotos.length && from !== idx) movePhoto(from, idx, 0);
+      });
+      card.append(img, x, move, cap);
       box.appendChild(card);
     });
+  }
+
+  function movePhoto(from, to, focusDir) {
+    if (to < 0 || to >= edPhotos.length || from === to) return;
+    const [moved] = edPhotos.splice(from, 1);
+    edPhotos.splice(to, 0, moved);
+    edDirty = true;
+    renderEditorPhotos();
+    const box = $('#rmEPhotos');
+    if (box && focusDir) {
+      const card = box.querySelector(`.rm-ep[data-idx="${to}"]`);
+      const btn = card && card.querySelector(focusDir > 0 ? '.rm-ep-mv:first-child' : '.rm-ep-mv:last-child');
+      if (btn && !btn.disabled) { try { btn.focus({ preventScroll: true }); } catch (_) { } }
+    }
   }
 
   function onFilesPicked(e) {
@@ -680,8 +853,184 @@
       if (!f.type || !f.type.startsWith('image/')) continue;
       if (edPhotos.length >= 24) { edMsg('أقصى عدد صور هو 24 صورة'); break; }
       edPhotos.push({ kind: 'new', file: f, url: URL.createObjectURL(f), caption: '', blob: null });
+      edDirty = true;
     }
     renderEditorPhotos();
+  }
+
+  /* ---------- song / audio attachment ---------- */
+  function renderEditorSong() {
+    const wrap = $('#rmESongPrev');
+    if (!wrap) return;
+    const audio = $('#rmESongAudio'), name = $('#rmESongName'), state = $('#rmESongState');
+    if (!edSong) {
+      wrap.hidden = true;
+      if (audio) { try { audio.pause(); } catch (_) { } audio.removeAttribute('src'); try { audio.load(); } catch (_) { } audio.hidden = true; }
+      return;
+    }
+    wrap.hidden = false;
+    if (name) name.textContent = edSong.name || 'أغنية الجواب';
+    if (state) state.textContent = edSong.kind === 'old' ? 'أغنية محفوظة' : 'جاهزة للحفظ';
+    if (audio) { audio.hidden = false; audio.src = edSong.url; try { audio.load(); } catch (_) { } }
+  }
+  function onSongPicked(e) {
+    const f = (e.target.files || [])[0];
+    e.target.value = '';
+    if (!f) return;
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    const typeMap = { mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', aac: 'audio/aac', flac: 'audio/flac', webm: 'audio/webm' };
+    if (!f.type.startsWith('audio/') && !typeMap[ext]) { edMsg('اختاري ملف أغنية أو تسجيل صوتي'); return; }
+    if (f.size > 15 * 1024 * 1024) { edMsg('الأغنية أكبر من 15 ميجا'); return; }
+    edMsg('');
+    setEditorSong({
+      kind: 'new', blob: f, url: URL.createObjectURL(f),
+      name: f.name.replace(/\.[^.]+$/, '').slice(0, 80) || 'أغنية الجواب',
+      mime: f.type || typeMap[ext] || 'audio/mpeg', size: f.size
+    });
+  }
+  function setEditorSong(s) {
+    const a = $('#rmESongAudio');
+    if (a) { try { a.pause(); } catch (_) { } }
+    if (edSong && edSong.kind === 'new' && edSong.url) { try { URL.revokeObjectURL(edSong.url); } catch (_) { } }
+    edSong = s;
+    edDirty = true;
+    renderEditorSong();
+    saveDraftSoon();
+  }
+  function removeSong() {
+    if (!edSong) return;
+    const a = $('#rmESongAudio');
+    if (a) { try { a.pause(); } catch (_) { } }
+    if (edSong.kind === 'old') edSongRemoved = true;
+    else if (edSong.url) { try { URL.revokeObjectURL(edSong.url); } catch (_) { } }
+    edSong = null;
+    edDirty = true;
+    renderEditorSong();
+    edMsg('');
+  }
+  function recStopTracks() {
+    if (recStream) { try { recStream.getTracks().forEach(t => t.stop()); } catch (_) { } recStream = null; }
+  }
+  function stopRecording() {
+    const rec = recorder;
+    recorder = null;
+    if (rec) {
+      try { rec.onstop = null; } catch (_) { }
+      if (rec.state !== 'inactive') { try { rec.stop(); } catch (_) { } }
+    }
+    recStopTracks();
+    recStarting = false;
+    const b = $('#rmESongRec');
+    if (b) { b.disabled = false; b.textContent = '● سجلي صوتك'; b.classList.remove('recording'); }
+  }
+  async function toggleRecord() {
+    const btn = $('#rmESongRec');
+    if (recorder && recorder.state !== 'inactive') {
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري التجهيز…'; }
+      try { recorder.stop(); } catch (_) {
+        recorder = null; recStopTracks();
+        if (btn) { btn.disabled = false; btn.textContent = '● سجلي صوتك'; btn.classList.remove('recording'); }
+      }
+      return;
+    }
+    if (recStarting) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      edMsg('التسجيل الصوتي مش مدعوم في المتصفح دا'); return;
+    }
+    recStarting = true;
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = [];
+      let mime = '';
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+      else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm';
+      const rec = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
+      recorder = rec;
+      rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onstop = () => {
+        recStopTracks();
+        if (recorder === rec) recorder = null;
+        recStarting = false;
+        const type = rec.mimeType || mime || 'audio/webm';
+        const blob = new Blob(chunks, { type });
+        if (btn) { btn.disabled = false; btn.textContent = '● سجلي صوتك'; btn.classList.remove('recording'); }
+        if (blob.size < 100) { edMsg('التسجيل قصير جدًا، جربي تاني'); return; }
+        if (blob.size > 15 * 1024 * 1024) { edMsg('التسجيل أكبر من 15 ميجا'); return; }
+        const stamp = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        setEditorSong({ kind: 'new', blob, url: URL.createObjectURL(blob), name: 'تسجيل صوتي · ' + stamp, mime: type.split(';')[0], size: blob.size });
+        edMsg('');
+      };
+      rec.start();
+      if (btn) { btn.disabled = false; btn.textContent = '■ إيقاف التسجيل'; btn.classList.add('recording'); }
+      edMsg('');
+    } catch (err) {
+      recStopTracks(); recorder = null; recStarting = false;
+      if (btn) { btn.disabled = false; btn.textContent = '● سجلي صوتك'; btn.classList.remove('recording'); }
+      edMsg('مش قادر أفتح الميكروفون. اتأكدي من الإذن وجربي تاني');
+    } finally { recStarting = false; }
+  }
+
+  /* ---------- templates + preview ---------- */
+  function applyTemplate(tpl) {
+    const t = document.getElementById('rmEBody');
+    if (!t || !tpl) return;
+    if (t.value.trim()) {
+      t.value += (t.value.endsWith('\n') ? '\n' : '\n\n') + tpl;
+    } else t.value = tpl;
+    edDirty = true;
+    updateCount();
+    saveDraftSoon();
+    try { t.focus({ preventScroll: true }); t.selectionStart = t.selectionEnd = t.value.length; t.scrollTop = t.scrollHeight; } catch (_) { }
+  }
+  function closePreview() {
+    const pv = $('#rmPrev');
+    if (pv) pv.hidden = true;
+  }
+  function openPreview() {
+    if (edBusy) return;
+    const pv = $('#rmPrev');
+    if (!pv) return;
+    const title = $('#rmETitle').value.trim() || 'بدون عنوان';
+    const sender = $('#rmEFrom').value.trim() || 'Rahma';
+    const body = $('#rmEBody').value.trim();
+    pv.innerHTML = `<div class="rm-prev-card">
+      <div class="rm-prev-top"><span class="rm-prev-k" lang="ar" dir="rtl">معاينة قبل الحفظ</span>
+        <button type="button" class="rm-prev-x" id="rmPrevX" aria-label="إغلاق المعاينة">×</button></div>
+      <h3 class="rm-prev-title" id="rmPrevT"></h3>
+      <p class="rm-prev-sub" lang="ar" dir="rtl"></p>
+      <div class="rm-prev-song" lang="ar" dir="rtl" hidden></div>
+      <div class="rm-prev-body" lang="ar" dir="rtl"></div>
+      <div class="rm-prev-photos"></div>
+      <div class="rm-prev-actions">
+        <button type="button" class="rm-btn ghost" id="rmPrevBack" lang="ar" dir="rtl">رجوع للتعديل</button>
+        <button type="button" class="rm-btn" id="rmPrevSave" lang="ar" dir="rtl">حفظ الجواب</button>
+      </div>
+    </div>`;
+    $('#rmPrevT').textContent = title;
+    $('.rm-prev-sub', pv).textContent = 'من ' + sender;
+    const bodyEl = $('.rm-prev-body', pv);
+    bodyEl.textContent = body || 'لسه مفيش كلام مكتوب…';
+    if (!body) bodyEl.classList.add('empty');
+    if (edSong) {
+      const s = $('.rm-prev-song', pv);
+      s.hidden = false;
+      s.textContent = '♪ ' + (edSong.name || 'أغنية الجواب');
+    }
+    const ph = $('.rm-prev-photos', pv);
+    edPhotos.forEach(p => {
+      const fig = h('figure', 'rm-prev-ph');
+      const img = h('img', '', { alt: p.caption || 'Memory photo' });
+      img.src = p.url;
+      fig.appendChild(img);
+      if (p.caption) fig.appendChild(h('figcaption', '', { text: p.caption }));
+      ph.appendChild(fig);
+    });
+    if (!edPhotos.length) ph.hidden = true;
+    pv.hidden = false;
+    $('#rmPrevX').addEventListener('click', closePreview);
+    $('#rmPrevBack').addEventListener('click', closePreview);
+    $('#rmPrevSave').addEventListener('click', () => { closePreview(); const f = $('#rmForm'); if (f) f.requestSubmit(); });
+    setTimeout(() => { try { $('#rmPrevBack').focus({ preventScroll: true }); } catch (_) { } }, 60);
   }
 
   async function resizeImage(file) {
@@ -753,6 +1102,7 @@
           if (!dr.ok && dr.status !== 404) throw new Error('مش قادر أمسح صورة');
         }
       }
+      const wasEditing = !!editing;
       for (const p of edPhotos) {
         if (p.kind !== 'old') continue;
         const cr = await api(`/letters/${id}/media/${p.mid}`, { method: 'PATCH', token, body: { caption: (p.caption || '').trim() } });
@@ -767,11 +1117,30 @@
           headers: { 'content-type': type, 'x-caption': encodeURIComponent((p.caption || '').trim()) }
         });
         if (!up.ok) throw new Error(up.status === 413 ? 'فيه صورة كبيرة أوي (أقصى حجم 8 ميجا)' : 'مش قادر أرفع صورة');
+        if (up.data && up.data.id) p.mid = up.data.id;
       }
+      const ordered = edPhotos.map(p => p.mid).filter(Boolean);
+      if (ordered.length) {
+        const or = await api(`/letters/${id}/order`, { method: 'PUT', token, body: { ids: ordered } });
+        if (or.status === 403) throw new Error('الجلسة انتهت، اقفلي الجواب وافتحيه تاني');
+      }
+      if (edSong && edSong.kind === 'new') {
+        const type = (edSong.blob && edSong.blob.type) || edSong.mime || 'audio/mpeg';
+        const up = await api(`/letters/${id}/song`, {
+          method: 'POST', token, raw: edSong.blob,
+          headers: { 'content-type': type, 'x-name': encodeURIComponent(edSong.name || 'أغنية الجواب') }
+        });
+        if (!up.ok) throw new Error(up.status === 413 ? 'الأغنية أكبر من 15 ميجا' : 'مش قادر أرفع الأغنية');
+      } else if (wasEditing && edSongRemoved) {
+        const ds = await api(`/letters/${id}/song`, { method: 'DELETE', token });
+        if (!ds.ok && ds.status !== 404) throw new Error('مش قادر أمسح الأغنية');
+      }
+      clearDraft();
       edDirty = false;
       closeEditor();
       await loadLetters();
       await openLetterById(id);
+      toast(wasEditing ? 'تم حفظ التعديلات ✓' : 'تم حفظ الجواب ✓');
     } catch (err) {
       edMsg((err && err.message) || 'حصلت مشكلة، جربي تاني');
     } finally {
@@ -782,7 +1151,11 @@
   function updateCount() {
     const t = document.getElementById('rmEBody');
     const c = document.getElementById('rmECount');
-    if (t && c) c.textContent = t.value.length + ' / 20000';
+    if (!t || !c) return;
+    const text = t.value.trim();
+    const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+    const mins = words ? Math.max(1, Math.round(words / 180)) : 0;
+    c.innerHTML = words + ' كلمة · ~' + mins + ' دقيقة · <span dir="ltr">' + t.value.length + ' / 20000</span>';
   }
 
   /* ---------- falling petals background ---------- */
@@ -802,39 +1175,97 @@
     pc.c.style.height = hh + 'px';
     pc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  const PETAL_DEFS = [
+    ['#f7bfd2', '#dd7f9d'], ['#fde3ec', '#efb0c5'], ['#f2a2bd', '#c96083'],
+    ['#fbd0de', '#e391ac'], ['#ee8fad', '#b94e73']
+  ];
+  let petalSprites = null;
+  function buildPetals() {
+    if (petalSprites) return petalSprites;
+    petalSprites = PETAL_DEFS.map(([light, deep]) => {
+      const size = 64, c = document.createElement('canvas');
+      c.width = size * 2; c.height = size * 2;
+      const x = c.getContext('2d');
+      x.scale(2, 2); x.translate(32, 32);
+      const r = 22;
+      const g = x.createRadialGradient(-r * .32, -r * .42, r * .06, 0, 0, r * 1.18);
+      g.addColorStop(0, '#fff5f9');
+      g.addColorStop(.32, light);
+      g.addColorStop(1, deep);
+      x.fillStyle = g;
+      x.beginPath();
+      x.moveTo(0, r);
+      x.bezierCurveTo(r * .92, r * .38, r * .95, -r * .5, r * .38, -r * .8);
+      x.bezierCurveTo(r * .16, -r * .95, r * .06, -r * .72, 0, -r * .5);
+      x.bezierCurveTo(-r * .06, -r * .72, -r * .16, -r * .95, -r * .38, -r * .8);
+      x.bezierCurveTo(-r * .95, -r * .5, -r * .92, r * .38, 0, r);
+      x.closePath(); x.fill();
+      x.lineWidth = .9; x.strokeStyle = 'rgba(255,246,250,.6)'; x.stroke();
+      x.lineWidth = .75; x.strokeStyle = 'rgba(255,240,246,.38)';
+      x.beginPath(); x.moveTo(0, -r * .32); x.quadraticCurveTo(r * .06, r * .2, 0, r * .82); x.stroke();
+      x.beginPath(); x.moveTo(0, -r * .06); x.quadraticCurveTo(r * .26, r * .14, r * .34, r * .52); x.stroke();
+      x.beginPath(); x.moveTo(0, -r * .06); x.quadraticCurveTo(-r * .26, r * .14, -r * .34, r * .52); x.stroke();
+      const hg = x.createRadialGradient(-r * .34, -r * .44, 0, -r * .34, -r * .44, r * .48);
+      hg.addColorStop(0, 'rgba(255,255,255,.55)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = hg; x.beginPath(); x.ellipse(-r * .28, -r * .36, r * .3, r * .4, -.55, 0, Math.PI * 2); x.fill();
+      return c;
+    });
+    return petalSprites;
+  }
   function initPetals(w, hh) {
+    buildPetals();
     petals = [];
-    const n = still ? 26 : 92;
+    const n = still ? 30 : 92;
     for (let i = 0; i < n; i++) petals.push({
       x: Math.random() * w, y: Math.random() * hh,
-      r: 5 + Math.random() * 7,
+      r: 5.5 + Math.random() * 7.5,
       vy: 0.75 + Math.random() * 1.35,
       vx: -0.22 + Math.random() * 0.44,
       rot: Math.random() * Math.PI * 2,
-      vr: -0.016 + Math.random() * 0.032,
+      vr: -0.02 + Math.random() * 0.04,
       sway: 0.45 + Math.random() * 0.8,
       ph: Math.random() * Math.PI * 2,
-      a: 0.45 + Math.random() * 0.3,
-      hue: (['#f3b3c6', '#e89ab2', '#fce4ec', '#f7c6d4'])[Math.floor(Math.random() * 4)]
+      a: 0.42 + Math.random() * 0.34,
+      sprite: petalSprites[Math.floor(Math.random() * petalSprites.length)]
     });
   }
   function drawPetal(ctx, p) {
+    const s = p.r * 2.9;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
     ctx.globalAlpha = p.a;
-    ctx.fillStyle = p.hue;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, p.r * 0.5, p.r, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = p.a * 0.5;
-    ctx.strokeStyle = 'rgba(255,238,245,.65)';
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.moveTo(0, -p.r * 0.82);
-    ctx.lineTo(0, p.r * 0.82);
-    ctx.stroke();
+    ctx.drawImage(p.sprite, -s / 2, -s / 2, s, s);
     ctx.restore();
+  }
+  function drawBodyPetals() {
+    const c = document.getElementById('rmBodyPetals');
+    if (!c) return;
+    const w = c.clientWidth, hh = c.clientHeight;
+    if (!w || !hh) return;
+    const sprites = buildPetals();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.max(1, Math.floor(w * dpr));
+    c.height = Math.max(1, Math.floor(hh * dpr));
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, hh);
+    const n = 13;
+    for (let i = 0; i < n; i++) {
+      const t = (i + .5) / n;
+      const edge = 1 - Math.abs(t - .5) * 1.2;
+      const x = t * w + (Math.random() - .5) * 34;
+      const y = hh * .58 + (Math.random() - .5) * hh * .46;
+      const r = 6 + Math.random() * 7 * (.7 + edge * .35);
+      const rot = Math.random() * Math.PI * 2;
+      const alpha = .32 + Math.random() * .34;
+      const sp = sprites[Math.floor(Math.random() * sprites.length)];
+      const s = r * 2.9;
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha * (.6 + edge * .4);
+      ctx.drawImage(sp, -s / 2, -s / 2, s, s);
+      ctx.restore();
+    }
   }
   function tickPetals(t) {
     if (!activePetal) return;
@@ -859,7 +1290,7 @@
     const pc = ensurePetal(container);
     activePetal = pc;
     sizePetal(pc);
-    activePetal._resize = () => sizePetal(pc);
+    activePetal._resize = () => { sizePetal(pc); drawBodyPetals(); };
     window.addEventListener('resize', activePetal._resize);
     initPetals(pc.c.clientWidth || window.innerWidth, pc.c.clientHeight || window.innerHeight);
     petalRaf = requestAnimationFrame(tickPetals);
