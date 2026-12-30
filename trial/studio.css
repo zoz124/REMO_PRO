@@ -1462,12 +1462,12 @@
   flex-direction: column;
   gap: 16px;
   padding: clamp(22px, 5vw, 36px);
-  border-radius: 20px;
-  background: linear-gradient(170deg, rgba(64, 16, 33, .96), rgba(36, 8, 18, .98));
-  border: 1px solid rgba(226, 178, 140, .38);
-  box-shadow: 0 30px 70px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 230, .08);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px)
+  border-radius: 22px;
+  background: linear-gradient(170deg, rgba(255, 232, 240, .16), rgba(236, 160, 186, .08));
+  border: 1px solid rgba(255, 236, 230, .32);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .22);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2)
 }
 
 .rm-ed-h {
@@ -1492,14 +1492,16 @@
 .rm-i {
   width: 100%;
   border-radius: 12px;
-  border: 1px solid rgba(226, 178, 140, .45);
-  background: rgba(255, 249, 243, .98);
+  border: 1px solid rgba(255, 236, 230, .35);
+  background: rgba(255, 250, 246, .72);
   color: #3a2028;
   font-family: var(--rm-ar);
   font-size: 1rem;
   padding: 12px 14px;
   outline: none;
   line-height: 1.7;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: border-color .2s ease, box-shadow .2s ease, background .2s ease
 }
 
