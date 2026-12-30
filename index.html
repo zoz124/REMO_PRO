@@ -8337,24 +8337,9 @@ EOF
         { src: 'videos/3.mp4', type: 'video', poster: 'videos/poster3.jpg', caption: HEART }
       ];
       const ALBUM = PHOTOS.length ? PHOTOS : Array.from({ length: 4 }, () => ({ src: '', caption: HEART }));
-      // Group photos into pages of 1/2/3 by orientation (all portrait here -> 2 staggered / 3 collage)
-      const PAGES = [];
-      (function buildPages() {
-        let buf = [];
-        for (let i = 0; i < ALBUM.length; i++) {
-          const it = ALBUM[i];
-          const isVideo = it && it.type === 'video';
-          if (isVideo) {
-            if (buf.length) { PAGES.push(buf); buf = []; }
-            PAGES.push([i]);
-          } else {
-            buf.push(i);
-            if (buf.length >= 3) { PAGES.push(buf); buf = []; }
-          }
-        }
-        if (buf.length) PAGES.push(buf);
-        if (!PAGES.length) PAGES.push([0]);
-      })();
+      // One item per page (no grouping)
+      const PAGES = ALBUM.map((_, i) => [i]);
+      if (!PAGES.length) PAGES.push([0]);
       const N = PAGES.length;
       const album = $('#album'), book = $('#book'), pageL = $('#pageL'), pageR = $('#pageR'),
         flipper = $('#flipper'), hintEl = $('#albumHint'), countEl = $('#albumCount'),
