@@ -6752,6 +6752,38 @@ EOF
     }
     #hubCard2 .hub-meta > * { position: relative; z-index: 1; }
 
+
+    /* ===== HUB FALLING PARTICLES (letter selection) ===== */
+    .hub-card { position: relative; }
+    .fx-layer {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+      z-index: 0; border-radius: inherit;
+    }
+    .hub-card > .hub-env-wrap, .hub-card > .hub-meta { position: relative; z-index: 1; }
+    /* soft fade at the inner (center) edge so no hard seam */
+    #hubCard1 .fx-layer { mask-image: linear-gradient(90deg, #000 55%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent 100%); }
+    #hubCard2 .fx-layer { mask-image: linear-gradient(90deg, transparent 0%, #000 45%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%); }
+    .fx-layer i { position: absolute; display: block; will-change: transform, opacity; top: 0; left: 0; }
+    .fx-snow .flake { border-radius: 50%; background: rgba(255,250,240,1); }
+    .fx-hearts .heart { color: rgba(212,175,55,1); line-height: 1; font-family: serif; }
+    @keyframes snowFall {
+      0%   { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0; }
+      6%   { opacity: var(--o); }
+      94%  { opacity: var(--o); }
+      100% { transform: translate3d(var(--drift), 112vh, 0) rotate(var(--rot)); opacity: 0; }
+    }
+    @keyframes heartFall {
+      0%   { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0; }
+      6%   { opacity: var(--o); }
+      94%  { opacity: var(--o); }
+      100% { transform: translate3d(var(--sway), 112vh, 0) rotate(var(--rot)); opacity: 0; }
+    }
+    .fx-snow .flake { animation: snowFall var(--dur) linear var(--delay) infinite; }
+    .fx-hearts .heart { animation: heartFall var(--dur) ease-in-out var(--delay) infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .fx-snow .flake, .fx-hearts .heart { animation: none !important; opacity: var(--o, .4); transform: translate3d(0, var(--staticY, 50vh), 0); }
+    }
+
   </style>
 </head>
 
@@ -6809,6 +6841,7 @@ EOF
       <div class="hub-pair">
         <!-- Envelope 01 : Original Letter -->
         <button class="hub-card" id="hubCard1" type="button" aria-label="Open Letter 01: To My Fav Person">
+          <div class="fx-layer fx-hearts" aria-hidden="true"></div>
           <div class="hub-env-wrap">
             <div class="hub-glow" aria-hidden="true"></div>
             <div class="hub-contact" aria-hidden="true"></div>
@@ -6856,6 +6889,7 @@ EOF
         <!-- Envelope 02 : 2027 Christmas Edition -->
         <button class="hub-card" id="hubCard2" type="button"
           aria-label="Open Letter 02: 2027 Christmas letter (password protected)">
+          <div class="fx-layer fx-snow" aria-hidden="true"></div>
           <div class="hub-env-wrap">
             <div class="hub-glow" aria-hidden="true"></div>
             <div class="hub-contact" aria-hidden="true"></div>
@@ -9832,6 +9866,7 @@ EOF
           picked.style.removeProperty('--pick-dx');
           picked.style.removeProperty('--pick-dy');
           hubBusy = false;
+          stopFalling();
           cb();
         }, still ? 40 : 660);
       }
@@ -9883,6 +9918,7 @@ EOF
         hub.style.setProperty('--spot-x', '50%');
         hub.classList.remove('hidden', 'picked-1', 'picked-2');
         startFx();
+        startFalling();
         if (!fromHistory) setRouteHash('');
         const target = restoreEl || lastTriggerEl;
         if (target) setTimeout(() => focusEl(target), still ? 10 : 60);
@@ -10110,8 +10146,151 @@ EOF
         else if (!location.hash && view !== 'hub') showHub(fromHistory);
         syncingHistory = false;
       }
+      // ===== HUB FALLING PARTICLES (snow right, gold hearts left) =====
+      const fxSnowLayer = document.querySelector('.fx-snow');
+      const fxHeartLayer = document.querySelector('.fx-hearts');
+      let fxBuilt = false;
+
+      // seeded PRNG for deterministic per-particle values
+      function makeRng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+      // avoidance rectangles per half (percent of half): [x0,y0,x1,y1]
+      // Letter 01 (left): heading top, subtitle, envelope center, title/desc
+      const avoidL = [[40,8,60,22],[35,22,65,34],[30,42,70,72],[35,74,65,90]];
+      // Letter 02 (right): same layout
+      const avoidR = [[40,8,60,22],[35,22,65,34],[30,42,70,72],[35,74,65,90]];
+
+      function inAvoid(rects, x, y) {
+        for (const r of rects) {
+          if (x >= r[0] && x <= r[1] && y >= r[2] && y <= r[3]) return true;
+        }
+        return false;
+      }
+
+      function buildFalling() {
+        if (fxBuilt) return;
+        fxBuilt = true;
+        const mobile = matchMedia('(max-width: 780px)').matches;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // counts
+        const snowN = mobile ? 20 : 40;
+        const heartN = mobile ? 14 : 28;
+        const isLite = document.documentElement.classList.contains('lite');
+
+        // snow (right half)
+        if (fxSnowLayer) {
+          const frag = document.createDocumentFragment();
+          const rng = makeRng(12345);
+          let placed = 0, attempts = 0;
+          while (placed < snowN && attempts < snowN * 6) {
+            attempts++;
+            const layer = placed % 3; // 0 bg, 1 mid, 2 fg
+            const r = rng();
+            const x = rng() * 100;
+            const y = rng() * 100; // start spread (negative delay handles vertical)
+            // avoidance: skip some particles in protected regions
+            if (inAvoid(avoidR, x, y) && rng() < 0.7) continue;
+            const el = document.createElement('i');
+            el.className = 'flake';
+            // size 3-9px by layer
+            const sizeBase = layer === 0 ? 3 : layer === 1 ? 5.5 : 8;
+            const size = sizeBase + rng() * 1.5;
+            // opacity 0.25-0.75 by layer
+            const opBase = layer === 0 ? 0.25 : layer === 1 ? 0.45 : 0.65;
+            const op = Math.min(0.75, opBase + rng() * 0.1);
+            // duration 7-16s by layer (bg slower)
+            const durBase = layer === 0 ? 14 : layer === 1 ? 11 : 8;
+            const dur = durBase + rng() * 2;
+            const delay = -rng() * dur; // negative => spread on load
+            const drift = (rng() * 6 - 3).toFixed(1) + 'vw';
+            const rot = (rng() * 180).toFixed(0) + 'deg';
+            el.style.width = size.toFixed(1) + 'px';
+            el.style.height = size.toFixed(1) + 'px';
+            el.style.left = x.toFixed(1) + '%';
+            el.style.setProperty('--o', op.toFixed(2));
+            el.style.setProperty('--dur', dur.toFixed(2) + 's');
+            el.style.setProperty('--delay', delay.toFixed(2) + 's');
+            el.style.setProperty('--drift', drift);
+            el.style.setProperty('--rot', rot);
+            if (reduced) { el.style.setProperty('--staticY', (y).toFixed(1) + 'vh'); }
+            frag.appendChild(el);
+            placed++;
+          }
+          fxSnowLayer.appendChild(frag);
+        }
+
+        // hearts (left half)
+        if (fxHeartLayer) {
+          const frag = document.createDocumentFragment();
+          const rng = makeRng(67890);
+          let placed = 0, attempts = 0;
+          while (placed < heartN && attempts < heartN * 6) {
+            attempts++;
+            const layer = placed % 3;
+            const r = rng();
+            const x = rng() * 100;
+            const y = rng() * 100;
+            if (inAvoid(avoidL, x, y) && rng() < 0.7) continue;
+            const el = document.createElement('i');
+            el.className = 'heart';
+            el.textContent = '♥';
+            // size 6-18px by layer
+            const sizeBase = layer === 0 ? 6 : layer === 1 ? 11 : 16;
+            const size = sizeBase + rng() * 2;
+            const opBase = layer === 0 ? 0.25 : layer === 1 ? 0.45 : 0.65;
+            const op = Math.min(0.75, opBase + rng() * 0.1);
+            const durBase = layer === 0 ? 14 : layer === 1 ? 11 : 8;
+            const dur = durBase + rng() * 2;
+            const delay = -rng() * dur;
+            const sway = (rng() * 8 - 4).toFixed(1) + 'vw';
+            const rot = (rng() * 360).toFixed(0) + 'deg';
+            el.style.fontSize = size.toFixed(1) + 'px';
+            el.style.left = x.toFixed(1) + '%';
+            el.style.setProperty('--o', op.toFixed(2));
+            el.style.setProperty('--dur', dur.toFixed(2) + 's');
+            el.style.setProperty('--delay', delay.toFixed(2) + 's');
+            el.style.setProperty('--sway', sway);
+            el.style.setProperty('--rot', rot);
+            if (reduced) { el.style.setProperty('--staticY', (y).toFixed(1) + 'vh'); }
+            frag.appendChild(el);
+            placed++;
+          }
+          fxHeartLayer.appendChild(frag);
+        }
+      }
+
+      function clearFalling() {
+        if (fxSnowLayer) fxSnowLayer.innerHTML = '';
+        if (fxHeartLayer) fxHeartLayer.innerHTML = '';
+        fxBuilt = false;
+      }
+
+      function startFalling() { buildFalling(); }
+      function stopFalling() { clearFalling(); }
+
+      // hook into showHub/hideHub via startFx/stopFx wrapping? We'll call directly in showHub/hideHub.
+      const _origStartFx4 = startFx, _origStopFx4 = stopFx;
+      startFx = function() { _origStartFx4(); if (!hub.classList.contains('hidden')) startFalling(); };
+      stopFx = function() { _origStopFx4(); stopFalling(); };
+
+      // showHub: start falling
+      // (inject into existing showHub call site)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopFalling(); else if (!hub.classList.contains('hidden')) startFalling();
+      });
+
+      // resize handling appended
+      let _resizeT2 = 0;
+      addEventListener('resize', () => {
+        clearTimeout(_resizeT2);
+        _resizeT2 = setTimeout(() => {
+          if (!hub.classList.contains('hidden')) { stopFalling(); startFalling(); }
+        }, 250);
+      });
+
       addEventListener('hashchange', () => applyHash(true));
       addEventListener('popstate', () => applyHash(true));
+      startFalling();
       applyHash(true);
     })();
   </script>
