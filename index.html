@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>To My Fav Person</title>
   <meta name="theme-color" content="#3b0711">
+  <meta name="remo-build" content="v2027-stationery-timer-album">
   <meta name="description" content="A letter, just for you.">
   <meta property="og:title" content="To My Fav Person">
   <meta property="og:description" content="Open it.">
@@ -976,76 +977,195 @@
       }
     }
 
-    .c-timer {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      gap: clamp(3px, 1.3vw, 9px);
-      direction: rtl;
-      width: 100%;
-      max-width: 520px
-    }
-
-    .c-cell {
+    .c-card {
+      position: relative;
+      width: min(94vw, 700px);
+      padding: clamp(22px, 4vw, 34px) clamp(14px, 3vw, 28px) clamp(18px, 3.2vw, 26px);
+      border-radius: 18px;
+      background: var(--grain),
+        radial-gradient(ellipse at 50% 0%, rgba(132, 24, 44, .56), rgba(44, 6, 15, .86) 66%),
+        rgba(30, 4, 11, .9);
+      border: 1px solid rgba(224, 190, 122, .48);
+      box-shadow:
+        0 34px 68px rgba(0, 0, 0, .58),
+        0 10px 24px rgba(0, 0, 0, .4),
+        inset 0 1px 0 rgba(255, 242, 214, .28),
+        inset 0 -18px 36px rgba(0, 0, 0, .28);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: clamp(7px, 1.8vw, 10px);
-      flex: 0 1 auto
+      gap: clamp(14px, 2.2vh, 20px)
+    }
+
+    .c-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 12px;
+      border: 1px solid rgba(214, 178, 112, .22);
+      pointer-events: none
+    }
+
+    .c-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      border: 1.5px solid rgba(232, 198, 126, .68)
+    }
+
+    .c-corner.tl {
+      top: 12px;
+      left: 12px;
+      border-right: 0;
+      border-bottom: 0;
+      border-radius: 4px 0 0 0
+    }
+
+    .c-corner.tr {
+      top: 12px;
+      right: 12px;
+      border-left: 0;
+      border-bottom: 0;
+      border-radius: 0 4px 0 0
+    }
+
+    .c-corner.bl {
+      bottom: 12px;
+      left: 12px;
+      border-right: 0;
+      border-top: 0;
+      border-radius: 0 0 0 4px
+    }
+
+    .c-corner.br {
+      bottom: 12px;
+      right: 12px;
+      border-left: 0;
+      border-top: 0;
+      border-radius: 0 0 4px 0
+    }
+
+    .c-timer {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: clamp(8px, 1.5vw, 14px);
+      direction: rtl;
+      width: 100%;
+      max-width: 640px
+    }
+
+    .c-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px
     }
 
     .c-box {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: clamp(48px, 14.2vw, 80px);
-      padding: clamp(10px, 3vw, 18px) clamp(4px, 1.6vw, 10px) clamp(8px, 2.4vw, 14px);
-      border-radius: clamp(10px, 3vw, 16px);
-      border: 1px solid rgba(201, 165, 106, .42);
-      background: linear-gradient(165deg, rgba(255, 240, 208, .13), rgba(70, 10, 22, .55) 42%, rgba(35, 4, 11, .74));
-      box-shadow: inset 0 1px 0 rgba(255, 242, 214, .22), inset 0 -10px 20px rgba(0, 0, 0, .28), 0 12px 26px rgba(0, 0, 0, .35);
+      padding: clamp(12px, 2.2vw, 18px) 6px clamp(11px, 2vw, 16px);
+      border-radius: 12px;
+      border: 1px solid rgba(214, 178, 112, .42);
+      background:
+        linear-gradient(180deg, rgba(255, 240, 208, .12) 0%, rgba(70, 10, 22, .42) 48%, rgba(28, 3, 9, .8) 52%, rgba(42, 6, 14, .72) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 216, .26),
+        inset 0 -8px 18px rgba(0, 0, 0, .32),
+        0 10px 22px rgba(0, 0, 0, .34);
       font-family: var(--serif);
-      font-size: clamp(1.75rem, 8vw, 2.75rem);
+      font-size: clamp(1.7rem, 5.2vw, 2.55rem);
       line-height: 1;
-      color: #f7e9c6;
+      color: #f9ebc8;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
-      text-shadow: 0 1px 0 rgba(0, 0, 0, .5), 0 0 18px rgba(240, 210, 150, .18)
+      text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 16px rgba(240, 206, 142, .22)
     }
 
-    .c-cell.days .c-box {
-      min-width: clamp(68px, 19vw, 106px);
-      font-size: clamp(2.15rem, 9.6vw, 3.4rem);
-      color: #fbeccb;
-      border-color: rgba(232, 200, 140, .78);
-      box-shadow: inset 0 1px 0 rgba(255, 246, 222, .32), inset 0 -12px 24px rgba(0, 0, 0, .3), 0 0 0 1px rgba(232, 200, 140, .18), 0 14px 30px rgba(0, 0, 0, .4), 0 0 30px rgba(214, 170, 96, .16)
+    /* Subtle split-flap keepsake center seam */
+    .c-box::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .38), transparent);
+      pointer-events: none
+    }
+
+    .c-cell.primary .c-box {
+      border-color: rgba(238, 206, 142, .74);
+      color: #fff2ce;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 246, 224, .34),
+        inset 0 -8px 18px rgba(0, 0, 0, .3),
+        0 0 0 1px rgba(232, 200, 140, .14),
+        0 12px 26px rgba(0, 0, 0, .38),
+        0 0 24px rgba(214, 170, 96, .16)
+    }
+
+    .c-num {
+      display: inline-block;
+      transition: transform .35s var(--out), color .35s ease, opacity .3s ease
+    }
+
+    .c-num.tick {
+      animation: cDigitFlip .42s cubic-bezier(.16, 1, .3, 1)
+    }
+
+    @keyframes cDigitFlip {
+      0% {
+        transform: translateY(-7px);
+        opacity: .45;
+        color: #fff7dc
+      }
+
+      55% {
+        transform: translateY(1px);
+        opacity: 1;
+        color: #ffe7a8
+      }
+
+      100% {
+        transform: none;
+        opacity: 1
+      }
+    }
+
+    .c-total {
+      font-family: var(--arabic);
+      direction: rtl;
+      font-size: clamp(.82rem, 2.8vw, .94rem);
+      color: rgba(226, 198, 146, .74);
+      letter-spacing: .02em;
+      font-variant-numeric: tabular-nums
     }
 
     .c-lbl {
       font-family: var(--arabic);
-      font-size: clamp(.72rem, 3.1vw, .88rem);
+      font-size: clamp(.74rem, 2.4vw, .88rem);
       letter-spacing: .04em;
-      color: rgba(201, 165, 106, .92);
+      color: rgba(214, 178, 112, .94);
       white-space: nowrap
     }
 
-    .c-colon {
-      font-family: var(--serif);
-      font-weight: 500;
-      font-size: clamp(1.45rem, 6vw, 2.1rem);
-      line-height: 1;
-      color: rgba(222, 190, 128, .85);
-      margin-top: clamp(8px, 2.8vw, 16px);
-      text-shadow: 0 0 12px rgba(222, 190, 128, .3);
-      animation: colon 2s ease-in-out infinite
-    }
+    @media (max-width:679px) {
+      .c-timer {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px 10px
+      }
 
-    .c-colon:nth-of-type(2) {
-      animation-delay: .33s
-    }
-
-    .c-colon:nth-of-type(3) {
-      animation-delay: .66s
+      .c-box {
+        font-size: clamp(1.75rem, 7.6vw, 2.25rem);
+        padding: 13px 6px 12px
+      }
     }
 
     @keyframes colon {
@@ -1813,9 +1933,11 @@
     }
 
     .photo-wrap img {
+      position: absolute;
+      inset: 8px 8px 14px;
       display: block;
-      width: 100%;
-      height: 100%;
+      width: calc(100% - 16px);
+      height: calc(100% - 22px);
       object-fit: cover;
       background: #d9cfbc;
       filter: saturate(.96) contrast(.98) sepia(.06);
@@ -1824,9 +1946,11 @@
     }
 
     .photo-wrap video {
+      position: absolute;
+      inset: 8px 8px 14px;
       display: block;
-      width: 100%;
-      height: 100%;
+      width: calc(100% - 16px);
+      height: calc(100% - 22px);
       object-fit: cover;
       background: #140608;
       pointer-events: none
@@ -2247,30 +2371,106 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
-      min-height: 2.6em
+      gap: 9px;
+      min-height: 3.4em
+    }
+
+    .album-nav {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      direction: rtl
+    }
+
+    .alb-btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 178, 112, .52);
+      background: rgba(42, 6, 14, .76);
+      color: #f0d7a0;
+      font-family: var(--arabic);
+      font-size: .82rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background .28s ease, border-color .28s ease, color .28s ease, transform .25s ease, opacity .28s ease
+    }
+
+    .alb-btn:hover:not(:disabled) {
+      background: var(--gold);
+      color: #3b0711;
+      border-color: #f4d898;
+      transform: translateY(-1px)
+    }
+
+    .alb-btn:disabled {
+      opacity: .34;
+      cursor: default
+    }
+
+    .alb-btn svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round
     }
 
     .album-count {
       font-family: var(--serif);
-      font-size: .7rem;
-      letter-spacing: .34em;
-      padding-left: .34em;
-      color: rgba(201, 165, 106, .88);
+      font-size: .74rem;
+      letter-spacing: .28em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 178, 112, .26);
+      background: rgba(28, 4, 10, .55);
+      color: rgba(232, 200, 140, .92);
       font-variant-numeric: tabular-nums;
       transition: opacity .4s ease;
-      min-height: 1em
+      min-height: 1em;
+      direction: ltr
     }
 
     .album-hint {
       font-family: var(--arabic);
       direction: rtl;
-      font-size: .9rem;
-      color: rgba(201, 165, 106, .8);
+      font-size: .84rem;
+      color: rgba(201, 165, 106, .74);
       text-align: center;
-      min-height: 1.5em;
+      min-height: 1.4em;
       transition: opacity .4s ease;
       padding: 0 12px
+    }
+
+    /* Subtle antique gold corner photo mounts on mounted album photos */
+    .p-mount {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      z-index: 2;
+      pointer-events: none;
+      border: 2px solid rgba(196, 158, 92, .72);
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .28))
+    }
+
+    .p-mount.bl {
+      bottom: 10px;
+      left: 4px;
+      border-right: 0;
+      border-top: 0
+    }
+
+    .p-mount.br {
+      bottom: 10px;
+      right: 4px;
+      border-left: 0;
+      border-top: 0
     }
 
     .finale.show~.album-meta {
@@ -5674,11 +5874,11 @@
               <div class="hb-front"><i class="hb-fl"></i><i class="hb-fr"></i><i class="hb-fb"></i></div>
               <i class="hb-ribbon" aria-hidden="true"></i>
               <svg class="hb-foil" viewBox="0 0 300 197" preserveAspectRatio="none" aria-hidden="true">
-                <rect x="6" y="6" width="288" height="185" fill="none" stroke="rgba(222,186,116,.3)"
-                  stroke-width="1" />
+                <rect x="6" y="6" width="288" height="185" fill="none" stroke="rgba(222,186,116,.3)" stroke-width="1" />
                 <rect x="11" y="11" width="278" height="175" fill="none" stroke="rgba(214,178,112,.14)"
                   stroke-width=".8" />
-                <path d="M20 20l4-1 1-4 1 4 4 1-4 1-1 4-1-4ZM280 20l-4-1-1-4-1 4-4 1 4 1 1 4 1-4ZM20 177l4-1 1-4 1 4 4 1-4 1-1 4-1-4ZM280 177l-4-1-1-4-1 4-4 1 4 1 1 4 1-4Z"
+                <path
+                  d="M20 20l4-1 1-4 1 4 4 1-4 1-1 4-1-4ZM280 20l-4-1-1-4-1 4-4 1 4 1 1 4 1-4ZM20 177l4-1 1-4 1 4 4 1-4 1-1 4-1-4ZM280 177l-4-1-1-4-1 4-4 1 4 1 1 4 1-4Z"
                   fill="rgba(240,208,142,.42)" />
               </svg>
               <i class="hb-sheen" aria-hidden="true"></i>
@@ -5869,7 +6069,9 @@
         </svg>
       </div>
       <h1 style="--i:0"><span class="to">TO MY FAV PERSON</span><span class="nm">Reomty</span></h1>
-      <div class="l1-div" aria-hidden="true"><i></i><svg viewBox="0 0 100 92"><use href="#heart" /></svg><i></i></div>
+      <div class="l1-div" aria-hidden="true"><i></i><svg viewBox="0 0 100 92">
+          <use href="#heart" />
+        </svg><i></i></div>
       <p class="msg" lang="ar" dir="rtl">
         <span class="ln" style="--i:1">أنا بس دي اول مره أكتب أول جواب،</span>
         <span class="ln" style="--i:2">قولت يكون ذكرى ليكي كويسة وبردو يكون حاجه مميزه،</span>
@@ -5878,7 +6080,9 @@
         <span class="ln" style="--i:5">ولو اتعادت أي مرة حاولت علشان نكمل فيها،</span>
         <span class="ln" style="--i:6">كنت هعملها تاني من غير تردد وهفضل دايما احبك .</span>
       </p>
-      <div class="l1-sig-div" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#c27Star" /></svg><i></i></div>
+      <div class="l1-sig-div" aria-hidden="true"><i></i><svg viewBox="0 0 24 24">
+          <use href="#c27Star" />
+        </svg><i></i></div>
       <div class="sign" aria-label="zeyad"><span class="nm2">zeyad</span>
         <svg viewBox="0 0 150 16" aria-hidden="true">
           <path pathLength="1" d="M4 11C40 2 92 3 146 9" />
@@ -5895,22 +6099,32 @@
         aria-hidden="true">
         <use href="#heart" />
       </svg></p>
-    <div class="c-timer" role="timer" aria-label="Together since counter">
-      <div class="c-cell days">
-        <div class="c-box" data-c="d">0</div><span class="c-lbl">يوم</span>
+    <div class="c-card">
+      <i class="c-corner tl" aria-hidden="true"></i>
+      <i class="c-corner tr" aria-hidden="true"></i>
+      <i class="c-corner bl" aria-hidden="true"></i>
+      <i class="c-corner br" aria-hidden="true"></i>
+      <div class="c-timer" role="timer" aria-label="Together since counter">
+        <div class="c-cell primary">
+          <div class="c-box"><span class="c-num" data-c="y">0</span></div><span class="c-lbl">سنة</span>
+        </div>
+        <div class="c-cell primary">
+          <div class="c-box"><span class="c-num" data-c="mo">0</span></div><span class="c-lbl">شهر</span>
+        </div>
+        <div class="c-cell primary">
+          <div class="c-box"><span class="c-num" data-c="d">0</span></div><span class="c-lbl">يوم</span>
+        </div>
+        <div class="c-cell">
+          <div class="c-box"><span class="c-num" data-c="h">00</span></div><span class="c-lbl">ساعة</span>
+        </div>
+        <div class="c-cell">
+          <div class="c-box"><span class="c-num" data-c="m">00</span></div><span class="c-lbl">دقيقة</span>
+        </div>
+        <div class="c-cell">
+          <div class="c-box"><span class="c-num" data-c="s">00</span></div><span class="c-lbl">ثانية</span>
+        </div>
       </div>
-      <span class="c-colon" aria-hidden="true">:</span>
-      <div class="c-cell">
-        <div class="c-box" data-c="h">00</div><span class="c-lbl">ساعة</span>
-      </div>
-      <span class="c-colon" aria-hidden="true">:</span>
-      <div class="c-cell">
-        <div class="c-box" data-c="m">00</div><span class="c-lbl">دقيقة</span>
-      </div>
-      <span class="c-colon" aria-hidden="true">:</span>
-      <div class="c-cell">
-        <div class="c-box" data-c="s">00</div><span class="c-lbl">ثانية</span>
-      </div>
+      <p class="c-total" id="cTotal" lang="ar" dir="rtl">إجمالي 0 يوم سوا</p>
     </div>
     <p class="c-foot" lang="ar" dir="rtl">ولسه العد مستمر <svg viewBox="0 0 100 92" aria-hidden="true">
         <use href="#heart" />
@@ -5967,7 +6181,21 @@
       </div>
     </div>
     <div class="album-meta">
-      <span class="album-count" id="albumCount" aria-hidden="true"></span>
+      <div class="album-nav" role="group" aria-label="تنقل صفحات الألبوم">
+        <button class="alb-btn" id="albPrev" type="button" lang="ar" dir="rtl" aria-label="الصفحة السابقة">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+          <span>السابق</span>
+        </button>
+        <span class="album-count" id="albumCount" aria-live="polite"></span>
+        <button class="alb-btn" id="albNext" type="button" lang="ar" dir="rtl" aria-label="الصفحة التالية">
+          <span id="albNextLbl">التالي</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+      </div>
       <p class="album-hint" id="albumHint" aria-live="polite"></p>
     </div>
 
@@ -6268,8 +6496,10 @@
                 stroke="#244a33" stroke-width="1.4" />
             </g>
             <!-- Holly leaves flanking center -->
-            <path d="M192 26c-8-10-22-11-28-4 7 4 9 11 5 16 8 1 18-3 23-12Z" fill="#214a32" stroke="#163322" stroke-width=".7" />
-            <path d="M268 26c8-10 22-11 28-4-7 4-9 11-5 16-8 1-18-3-23-12Z" fill="#214a32" stroke="#163322" stroke-width=".7" />
+            <path d="M192 26c-8-10-22-11-28-4 7 4 9 11 5 16 8 1 18-3 23-12Z" fill="#214a32" stroke="#163322"
+              stroke-width=".7" />
+            <path d="M268 26c8-10 22-11 28-4-7 4-9 11-5 16-8 1-18-3-23-12Z" fill="#214a32" stroke="#163322"
+              stroke-width=".7" />
             <path d="M138 30c-7-8-18-8-22-2 5 3 7 8 4 12 7 1 14-2 18-10Z" fill="#2b5a3d" opacity=".9" />
             <path d="M322 30c7-8 18-8 22-2-5 3-7 8-4 12-7 1-14-2-18-10Z" fill="#2b5a3d" opacity=".9" />
             <!-- Burgundy bow ribbons tucked under top seal -->
@@ -6304,30 +6534,40 @@
 
           <!-- Delicate corner filigree snowflakes (upper inner corners) -->
           <svg class="c27-snow-c tl" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M5 12l-2-2M5 12l-2 2M19 12l2-2M19 12l2 2" />
+            <path
+              d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M5 12l-2-2M5 12l-2 2M19 12l2-2M19 12l2 2" />
           </svg>
           <svg class="c27-snow-c tr" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M5 12l-2-2M5 12l-2 2M19 12l2-2M19 12l2 2" />
+            <path
+              d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M5 12l-2-2M5 12l-2 2M19 12l2-2M19 12l2 2" />
           </svg>
 
           <!-- Delicate side gold star & berry filigree -->
           <div class="c27-side-deco l" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><use href="#c27Star" /></svg>
+            <svg viewBox="0 0 24 24">
+              <use href="#c27Star" />
+            </svg>
             <i></i>
-            <svg viewBox="0 0 24 24"><use href="#c27Star" /></svg>
+            <svg viewBox="0 0 24 24">
+              <use href="#c27Star" />
+            </svg>
           </div>
           <div class="c27-side-deco r" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><use href="#c27Star" /></svg>
+            <svg viewBox="0 0 24 24">
+              <use href="#c27Star" />
+            </svg>
             <i></i>
-            <svg viewBox="0 0 24 24"><use href="#c27Star" /></svg>
+            <svg viewBox="0 0 24 24">
+              <use href="#c27Star" />
+            </svg>
           </div>
 
           <!-- Bottom botanical pine, holly & berry corner arrangements -->
           <svg class="c27-bot-c bl" viewBox="0 0 74 56" aria-hidden="true">
             <g fill="none" stroke-linecap="round">
               <path d="M6 48Q28 38 62 34" stroke="#1e3f2b" stroke-width="2" />
-              <path d="M14 45l4-14M26 42l6-14M38 39l6-12M50 36l6-10M18 45l14 6M32 42l12 6M44 39l11 5"
-                stroke="#2c593e" stroke-width="1.35" />
+              <path d="M14 45l4-14M26 42l6-14M38 39l6-12M50 36l6-10M18 45l14 6M32 42l12 6M44 39l11 5" stroke="#2c593e"
+                stroke-width="1.35" />
             </g>
             <path d="M10 38c-2-10 4-20 13-22-1 7 2 13 8 16-4 7-13 10-21 6Z" fill="#214a32" opacity=".92" />
             <circle cx="22" cy="40" r="3.4" fill="#9c1c30" />
@@ -6339,8 +6579,8 @@
           <svg class="c27-bot-c br" viewBox="0 0 74 56" aria-hidden="true">
             <g fill="none" stroke-linecap="round">
               <path d="M6 48Q28 38 62 34" stroke="#1e3f2b" stroke-width="2" />
-              <path d="M14 45l4-14M26 42l6-14M38 39l6-12M50 36l6-10M18 45l14 6M32 42l12 6M44 39l11 5"
-                stroke="#2c593e" stroke-width="1.35" />
+              <path d="M14 45l4-14M26 42l6-14M38 39l6-12M50 36l6-10M18 45l14 6M32 42l12 6M44 39l11 5" stroke="#2c593e"
+                stroke-width="1.35" />
             </g>
             <path d="M10 38c-2-10 4-20 13-22-1 7 2 13 8 16-4 7-13 10-21 6Z" fill="#214a32" opacity=".92" />
             <circle cx="22" cy="40" r="3.4" fill="#9c1c30" />
@@ -6830,6 +7070,7 @@
         <div class="ph"><svg viewBox="0 0 100 92" aria-hidden="true"><use href="#heart"/></svg><span>ذكرى هنا</span></div>
         ${isVid ? `<span class="vbadge"><i class="vdot"></i>فيديو · بدون صوت</span>` : ''}
         <i class="tape tl"></i><i class="tape tr"></i>
+        <i class="p-mount bl"></i><i class="p-mount br"></i>
       </div>
       ${cap ? `<p class="cap${heartOnly ? ' heart' : ''}">${esc(cap)}</p>` : ''}
     </div>`;
@@ -6853,8 +7094,8 @@
           ph = Math.max(300, Math.min(430, vh - 250));
           pw = Math.min(310, (vw - 140) / 2, ph * .74);
         } else {
-          ph = Math.max(310, Math.min(vh - 255, 480));
-          pw = Math.min(vw - 52, 320, ph * .74);
+          ph = Math.max(280, Math.min(vh - 285, 430));
+          pw = Math.min(vw - 56, 310, ph * .76);
         }
         book.style.setProperty('--pw', Math.round(pw) + 'px');
         book.style.setProperty('--ph', Math.round(ph) + 'px');
@@ -6904,13 +7145,19 @@
         }
         return pad(pos + 1) + ' / ' + total;
       }
+      const albPrev = $('#albPrev'), albNext = $('#albNext'), albNextLbl = $('#albNextLbl');
       function updateHint() {
         countEl.textContent = ended ? '' : pageLabel();
+        if (albPrev) albPrev.disabled = ended || pos <= 0;
+        if (albNext) albNext.disabled = ended;
+        if (albNextLbl) albNextLbl.textContent = canNext() ? 'التالي' : 'تقفيل';
         if (ended) { hintEl.textContent = ''; return; }
         hintEl.textContent = canNext()
           ? 'اسحبي أو اضغطي لتقليب الصفحات'
           : 'اضغطي مرة كمان لتقفيل الألبوم';
       }
+      if (albPrev) albPrev.addEventListener('click', prev);
+      if (albNext) albNext.addEventListener('click', next);
 
       /* ---- curved page turn: one sheet split into 3 hinged segments bends while rotating around the spine ---- */
       function setCasts(l, r) {
@@ -7209,43 +7456,102 @@
         memRevealed = false;
       }
 
-      /* ---- together-since counter: starts when scrolled into view, counts 2s then ticks ---- */
+      /* ---- together-since counter: calendar-accurate 6 units + smooth changed-digit animation ---- */
       const START = new Date('2026-08-12T19:35:00+03:00');
       const cEls = {
-        d: counter.querySelector('[data-c="d"]'), h: counter.querySelector('[data-c="h"]'),
-        m: counter.querySelector('[data-c="m"]'), s: counter.querySelector('[data-c="s"]')
+        y: counter.querySelector('[data-c="y"]'),
+        mo: counter.querySelector('[data-c="mo"]'),
+        d: counter.querySelector('[data-c="d"]'),
+        h: counter.querySelector('[data-c="h"]'),
+        m: counter.querySelector('[data-c="m"]'),
+        s: counter.querySelector('[data-c="s"]')
       };
+      const cTotalEl = $('#cTotal');
       let cRevealed = false, cTimer = 0, cRaf = 0, cDelay = 0, counterIO = null;
       const pad2 = n => String(n).padStart(2, '0');
-      function elapsedNow() {
-        const total = Math.floor(Math.max(0, Date.now() - START.getTime()) / 1000);
-        return { d: Math.floor(total / 86400), h: Math.floor((total % 86400) / 3600), m: Math.floor((total % 3600) / 60), s: total % 60 };
+      function addMonthsClamped(base, m) {
+        const d = new Date(base.getTime());
+        const day = d.getDate();
+        d.setDate(1);
+        d.setMonth(d.getMonth() + m);
+        const maxDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        d.setDate(Math.min(day, maxDay));
+        return d;
       }
-      function paintElapsed() {
+      function elapsedNow() {
+        const nowMs = Date.now(), startMs = START.getTime();
+        if (nowMs <= startMs) return { y: 0, mo: 0, d: 0, h: 0, m: 0, s: 0, totalDays: 0 };
+        const totalSec = Math.floor((nowMs - startMs) / 1000);
+        const totalDays = Math.floor(totalSec / 86400);
+        const now = new Date(nowMs);
+        let months = (now.getFullYear() - START.getFullYear()) * 12 + (now.getMonth() - START.getMonth());
+        let anchor = addMonthsClamped(START, months);
+        if (anchor.getTime() > nowMs) {
+          months -= 1;
+          anchor = addMonthsClamped(START, months);
+        }
+        months = Math.max(0, months);
+        const remSec = Math.floor(Math.max(0, nowMs - anchor.getTime()) / 1000);
+        return {
+          y: Math.floor(months / 12),
+          mo: months % 12,
+          d: Math.floor(remSec / 86400),
+          h: Math.floor((remSec % 86400) / 3600),
+          m: Math.floor((remSec % 3600) / 60),
+          s: remSec % 60,
+          totalDays
+        };
+      }
+      function setDigit(el, val, animate) {
+        if (!el) return;
+        const txt = String(val);
+        if (el.textContent === txt) return;
+        el.textContent = txt;
+        if (animate && !still) {
+          el.classList.remove('tick');
+          void el.offsetWidth;
+          el.classList.add('tick');
+        }
+      }
+      function paintElapsed(animate = true) {
         const v = elapsedNow();
-        cEls.d.textContent = String(v.d); cEls.h.textContent = pad2(v.h);
-        cEls.m.textContent = pad2(v.m); cEls.s.textContent = pad2(v.s);
+        setDigit(cEls.y, v.y, animate);
+        setDigit(cEls.mo, v.mo, animate);
+        setDigit(cEls.d, v.d, animate);
+        setDigit(cEls.h, pad2(v.h), animate);
+        setDigit(cEls.m, pad2(v.m), animate);
+        setDigit(cEls.s, pad2(v.s), animate);
+        if (cTotalEl) cTotalEl.textContent = `إجمالي ${v.totalDays} يوم سوا`;
       }
       function resetCounterDigits() {
-        cEls.d.textContent = '0'; cEls.h.textContent = '00'; cEls.m.textContent = '00'; cEls.s.textContent = '00';
+        Object.entries(cEls).forEach(([k, el]) => {
+          if (!el) return;
+          el.classList.remove('tick');
+          el.textContent = (k === 'h' || k === 'm' || k === 's') ? '00' : '0';
+        });
+        if (cTotalEl) cTotalEl.textContent = 'إجمالي 0 يوم سوا';
       }
       function tickCounter() {
-        if (!document.hidden) paintElapsed();
+        clearTimeout(cTimer);
+        if (!document.hidden && cRevealed) paintElapsed(true);
         cTimer = setTimeout(tickCounter, 1000 - (Date.now() % 1000) + 15);
       }
       function startCounting() {
         stopCounting();
-        if (still) { paintElapsed(); cTimer = setTimeout(tickCounter, 1000 - (Date.now() % 1000) + 15); return; }
-        const v = elapsedNow(), fromTotal = v.d * 86400 + v.h * 3600 + v.m * 60 + v.s;
-        const t0 = performance.now(), dur = 2000;
+        if (still) { paintElapsed(false); tickCounter(); return; }
+        const target = elapsedNow();
+        const t0 = performance.now(), dur = 1600;
         function frame(now) {
           const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-          const total = Math.floor(fromTotal * e);
-          cEls.d.textContent = String(Math.floor(total / 86400));
-          cEls.h.textContent = pad2(Math.floor((total % 86400) / 3600));
-          cEls.m.textContent = pad2(Math.floor((total % 3600) / 60));
-          cEls.s.textContent = pad2(total % 60);
-          if (p < 1) cRaf = requestAnimationFrame(frame); else { cRaf = 0; tickCounter(); }
+          setDigit(cEls.y, Math.floor(target.y * e), false);
+          setDigit(cEls.mo, Math.floor(target.mo * e), false);
+          setDigit(cEls.d, Math.floor(target.d * e), false);
+          setDigit(cEls.h, pad2(Math.floor(target.h * e)), false);
+          setDigit(cEls.m, pad2(Math.floor(target.m * e)), false);
+          setDigit(cEls.s, pad2(Math.floor(target.s * e)), false);
+          if (cTotalEl) cTotalEl.textContent = `إجمالي ${Math.floor(target.totalDays * e)} يوم سوا`;
+          if (p < 1) cRaf = requestAnimationFrame(frame);
+          else { cRaf = 0; paintElapsed(false); tickCounter(); }
         }
         cRaf = requestAnimationFrame(frame);
       }
@@ -7942,7 +8248,7 @@
             s.envEl.style.setProperty('--hlx', s.hlx.toFixed(1) + '%');
             s.envEl.style.setProperty('--hly', s.hly.toFixed(1) + '%');
             if (Math.abs(s.vx) > .015 || Math.abs(s.vy) > .015 || Math.abs(s.vz) > .03 ||
-                Math.abs(s.trx - s.rx) > .02 || Math.abs(s.try_ - s.ry) > .02 || Math.abs(s.ttz - s.tz) > .05) {
+              Math.abs(s.trx - s.rx) > .02 || Math.abs(s.try_ - s.ry) > .02 || Math.abs(s.ttz - s.tz) > .05) {
               active = true;
             }
           }
@@ -8057,11 +8363,14 @@
         }
       }
 
-      // Pause/resume active loops cleanly when tab is hidden
+      // Pause/resume active loops cleanly when tab is hidden & resync counter
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) { stopFx(); stop27Fx(); Lighting.pause(); EnvPhysics.pause(); }
-        else if (view === 'l2' && c27.classList.contains('open')) start27Fx();
-        else startFx();
+        if (document.hidden) { stopFx(); stop27Fx(); Lighting.pause(); EnvPhysics.pause(); clearTimeout(cTimer); }
+        else {
+          if (cRevealed && !counter.classList.contains('locked')) { paintElapsed(false); tickCounter(); }
+          if (view === 'l2' && c27.classList.contains('open')) start27Fx();
+          else startFx();
+        }
       });
 
       hubCard1.addEventListener('click', () => enterLetter1(true));
