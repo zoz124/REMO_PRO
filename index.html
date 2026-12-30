@@ -1791,11 +1791,11 @@
     }
 
     .book.desktop.shut {
-      transform: translateX(calc(var(--pw) / -2)) translateY(-5vh) scale(.82)
+      transform: translateX(calc(var(--pw) / -2)) translateY(-5vh) scale(.96)
     }
 
     .book.mobile.shut {
-      transform: translateY(-8vh) scale(.78)
+      transform: translateY(-8vh) scale(.92)
     }
 
     .book.busy .curl {
@@ -8535,7 +8535,6 @@ EOF
         ${isVid ? `<span class="vbadge"><i class="vdot"></i>فيديو · بدون صوت</span>` : ''}
         <i class="tape tl"></i><i class="tape tr"></i>
         <i class="p-mount bl"></i><i class="p-mount br"></i>
-        ${cap ? `<p class="cap${heartOnly ? ' heart' : ''}">${esc(cap)}</p>` : ''}
       </div>`;
       }
       function pageHTML(indices) {
@@ -8561,11 +8560,11 @@ EOF
         const vw = innerWidth, vh = innerHeight;
         let pw, ph;
         if (desktop) {
-          ph = Math.max(300, Math.min(430, vh - 250));
-          pw = Math.min(310, (vw - 140) / 2, ph * .74);
+          ph = Math.max(320, Math.min(560, vh - 250));
+          pw = Math.min(390, (vw - 140) / 2, ph * .74);
         } else {
-          ph = Math.max(280, Math.min(vh - 285, 430));
-          pw = Math.min(vw - 56, 310, ph * .76);
+          ph = Math.max(300, Math.min(vh - 280, 520));
+          pw = Math.min(vw - 56, 380, ph * .76);
         }
         book.style.setProperty('--pw', Math.round(pw) + 'px');
         book.style.setProperty('--ph', Math.round(ph) + 'px');
