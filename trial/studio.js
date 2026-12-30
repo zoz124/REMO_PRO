@@ -18,6 +18,68 @@
     clearTimeout(t._tm);
     t._tm = setTimeout(() => t.classList.remove('show'), 2800);
   }
+  function fmtDate(ts) {
+    try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ts)); } catch (_) { return ''; }
+  }
+  function fmtDateTime(ts) {
+    try { return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)); } catch (_) { return ''; }
+  }
+  function toLocalInput(ts) {
+    if (!ts) return '';
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '';
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function fmtCountdown(ms) {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(total / 86400), h = Math.floor((total % 86400) / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    const p = n => String(n).padStart(2, '0');
+    if (d) return `${d} يوم ${p(h)}:${p(m)}:${p(s)}`;
+    return `${p(h)}:${p(m)}:${p(s)}`;
+  }
+  function occasionGreeting() {
+    const now = new Date(), mo = now.getMonth() + 1, day = now.getDate();
+    if ((mo === 12 && day >= 24) || (mo === 1 && day <= 7)) return 'كل سنة وأنتم بخير… سنة جديدة مليانة حب ورسائل.';
+    if (mo === 2 && day >= 10 && day <= 18) return 'كل سنة وأنت الحب… عيد حب سعيد.';
+    if (mo === 3 && day >= 18 && day <= 24) return 'كل سنة وأنت طيب… عيد الأم سعيد.';
+    if (mo === 5 && day >= 1 && day <= 5) return 'ربيع سعيد… ورسائل أحلى.';
+    if (mo === 10 && day >= 1 && day <= 7) return 'ذكرى جميلة… وأيام أحلى.';
+    return '';
+  }
+
+  const THEME_STYLES = {
+    rose: { bg: ['#fff8f6', '#fbeae8', '#f4d9da'], ink: '#2c1a20', accent: '#8c3550', border: 'rgba(190,110,130,.38)', deco: '#e8a9bb' },
+    ivory: { bg: ['#fffdf5', '#f8f0dd', '#efe2c3'], ink: '#3b2c1d', accent: '#8a6430', border: 'rgba(170,130,70,.38)', deco: '#d9b27c' },
+    night: { bg: ['#2a1330', '#1b0d22', '#0f0715'], ink: '#f6eaf2', accent: '#f0c17d', border: 'rgba(232,190,140,.4)', deco: '#a86d9d' },
+    garden: { bg: ['#f8fcf5', '#e9f2e4', '#d7e6d2'], ink: '#213220', accent: '#4e6b4a', border: 'rgba(96,130,90,.38)', deco: '#e6a9bb' },
+    moon: { bg: ['#f6f8ff', '#eaefff', '#dce4f9'], ink: '#20253a', accent: '#4a5a8c', border: 'rgba(100,120,170,.38)', deco: '#b9c6ee' },
+    lace: { bg: ['#ffffff', '#fbf7f7', '#f2e9ea'], ink: '#2e2428', accent: '#8b5a68', border: 'rgba(150,110,120,.34)', deco: '#e5c7cf' }
+  };
+  const ROSE_SVG = `<svg viewBox="0 0 140 126" aria-hidden="true">
+    <defs>
+      <radialGradient id="rmRosA" cx="42%" cy="34%" r="72%"><stop offset="0" stop-color="#ffe8f0"/><stop offset=".42" stop-color="#f0a0ba"/><stop offset="1" stop-color="#8f3052"/></radialGradient>
+      <radialGradient id="rmRosB" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#fbd2df"/><stop offset=".55" stop-color="#dc7d9c"/><stop offset="1" stop-color="#7e2645"/></radialGradient>
+      <linearGradient id="rmLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8aa682"/><stop offset="1" stop-color="#3c5945"/></linearGradient>
+    </defs>
+    <g class="rm-rose-stem">
+      <path d="M70 120C68 98 72 82 70 64" fill="none" stroke="#5f7d62" stroke-width="3" stroke-linecap="round"/>
+      <path d="M69 96C56 89 45 91 36 100c12 7 25 5 33-4Z" fill="url(#rmLeaf)"/>
+      <path d="M71 91c13-9 25-8 36-2-11 9-25 10-36 2Z" fill="url(#rmLeaf)"/>
+    </g>
+    <g class="rm-rose-bloom">
+      <ellipse cx="70" cy="50" rx="33" ry="29" fill="url(#rmRosB)"/>
+      <ellipse cx="47" cy="42" rx="20" ry="23" fill="url(#rmRosA)" transform="rotate(-28 47 42)"/>
+      <ellipse cx="93" cy="42" rx="20" ry="23" fill="url(#rmRosA)" transform="rotate(28 93 42)"/>
+      <ellipse cx="52" cy="64" rx="20" ry="17" fill="url(#rmRosB)" transform="rotate(18 52 64)"/>
+      <ellipse cx="88" cy="64" rx="20" ry="17" fill="url(#rmRosB)" transform="rotate(-18 88 64)"/>
+      <ellipse cx="70" cy="38" rx="17" ry="15" fill="url(#rmRosA)"/>
+      <path d="M58 48c3-10 11-16 12-16 2 0 10 6 12 16-5 6-19 6-24 0Z" fill="#ffdbe7" opacity=".85"/>
+      <path d="M63 48c2-5 6-9 7-9 2 0 5 4 7 9-3 3-11 3-14 0Z" fill="#e47f9f"/>
+      <path d="M70 44c-2 5-2 10 0 14 2-4 2-9 0-14Z" fill="#b95072"/>
+      <path d="M50 49c4 9 12 15 20 15s16-6 20-15" fill="none" stroke="rgba(255,235,242,.5)" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+  </svg>`;
 
   /* ---------- small helpers ---------- */
   function h(tag, cls, attrs) {
@@ -203,17 +265,26 @@
     const inner = document.querySelector('#hub .hub-inner');
     if (!inner || document.getElementById('rmSection')) return;
     const sec = h('section', 'rm-section', { id: 'rmSection', 'aria-label': "Rahma's letters" });
-    sec.innerHTML = `<div class="rm-head">
+    sec.innerHTML = `<canvas class="rm-hub-canvas" id="rmHubCanvas" aria-hidden="true"></canvas>
+    <div class="rm-head">
+      <div class="rm-hub-rose">${ROSE_SVG}</div>
       <span class="rm-kicker">From Rahma</span>
       <h3 class="rm-h" lang="ar" dir="rtl">رسائل رحمة</h3>
       <p class="rm-sub" lang="ar" dir="rtl">اكتبي جوابك بنفسك… بباسورد وصور ميمورز</p>
+      <p class="rm-occasion" id="rmOccasion" lang="ar" dir="rtl"></p>
     </div>
     <div class="rm-search"><input id="rmSearch" type="search" placeholder="ابحثي في الرسائل…" aria-label="بحث" dir="rtl" autocomplete="off"></div>
+    <div class="rm-hub-tools"><button type="button" class="rm-bk-btn" id="rmBackupBtn" lang="ar" dir="rtl">نسخة احتياطية</button></div>
     <div class="rm-grid" id="rmGrid"></div>`;
     const note = inner.querySelector('.hub-note');
     inner.insertBefore(sec, note || null);
+    const occ = sec.querySelector('#rmOccasion');
+    const greet = occasionGreeting();
+    if (occ && greet) occ.textContent = greet;
+    sec.querySelector('#rmBackupBtn').addEventListener('click', openBackupModal);
     renderHub();
     loadLetters();
+    requestAnimationFrame(startHubPetals);
   }
 
   function renderHub() {
@@ -249,8 +320,9 @@
       b.querySelector('.hub-name').textContent = l.title;
       const desc = b.querySelector('.hub-desc');
       const n = l.photoCount || 0;
+      const locked = l.unlockAt && Number(l.unlockAt) > Date.now();
       desc.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span></span>';
-      desc.querySelector('span').textContent = (l.sender || 'Rahma') + (n ? ' · Memories ×' + n : '') + (l.hasSong ? ' · ♪' : '');
+      desc.querySelector('span').textContent = (l.sender || 'Rahma') + (n ? ' · Memories ×' + n : '') + (l.hasSong ? ' · ♪' : '') + (l.openCount ? ' · فُتحت ' + l.openCount : '') + (locked ? ' · مقفولة مؤقتًا' : '');
       b.addEventListener('click', () => openLetterById(l.id));
       grid.appendChild(b);
     });
@@ -271,7 +343,7 @@
   function buildOverlays() {
     if (document.getElementById('rmOverlay')) return;
 
-    const ov = h('div', 'rm-ov', { id: 'rmOverlay' });
+    const ov = h('div', 'rm-ov', { id: 'rmOverlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'قراءة الرسالة' });
     ov.innerHTML = `<canvas class="rm-petals" aria-hidden="true"></canvas><div class="rm-bokeh" aria-hidden="true">
         <i style="--x:-6%;--y:8%;--s:300px;--t:17s;--d:-3s;--dx:20px;--dy:-14px"></i>
         <i style="--x:70%;--y:2%;--s:240px;--t:14s;--d:-8s;--dx:-18px;--dy:16px"></i>
@@ -285,7 +357,7 @@
     ov.hidden = true;
     $('#rmClose').addEventListener('click', closeViewer);
 
-    const ed = h('div', 'rm-ed', { id: 'rmEditor' });
+    const ed = h('div', 'rm-ed', { id: 'rmEditor', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'كتابة الجواب' });
     ed.innerHTML = `<canvas class="rm-petals" aria-hidden="true"></canvas><form class="rm-form" id="rmForm" novalidate>
       <div class="rm-ed-head">
         <div class="rm-ed-orn" aria-hidden="true"><i></i><span>${IC.heart}</span><i></i></div>
@@ -307,11 +379,14 @@
         <input class="rm-i" id="rmECode" name="deleteCode" type="password" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false" dir="ltr" placeholder="15240212" aria-label="كود المسح" aria-describedby="rmECodeHint">
         <small class="rm-ed-hint" id="rmECodeHint" lang="ar" dir="rtl">للتعديل لازم كود المسح (15240212).</small>
       </label>
+      <label class="rm-f"><span lang="ar" dir="rtl">يتفتح في (اختياري)</span>
+        <input class="rm-i rm-date" id="rmEUnlock" name="unlockAt" type="datetime-local" lang="ar" dir="ltr" autocomplete="off" aria-describedby="rmEUnlockHint">
+        <small class="rm-ed-hint" id="rmEUnlockHint" lang="ar" dir="rtl">سيبه فاضي لو عايزاه يفتح فورًا. لو حد حاول قبله هيشوف عدّاد.</small></label>
       <fieldset class="rm-fs">
         <legend lang="ar" dir="rtl">Memories · صور</legend>
         <div class="rm-ephotos" id="rmEPhotos"></div>
-        <label class="rm-addphoto"><input type="file" id="rmEFiles" accept="image/*" multiple><span lang="ar" dir="rtl">＋ ضيفي صور</span></label>
-        <p class="rm-ed-hint" lang="ar" dir="rtl">الصور تظهر تحت الجواب في قسم Memories. اسحبي الصورة أو استخدمي الأسهم لترتيبها.</p>
+        <label class="rm-addphoto"><input type="file" id="rmEFiles" accept="image/*,video/*" multiple><span lang="ar" dir="rtl">＋ ضيفي صور أو فيديوهات</span></label>
+        <p class="rm-ed-hint" lang="ar" dir="rtl">الصور والفيديوهات تظهر تحت الجواب في Memories. اسحبيها أو استخدمي الأسهم لترتيبها.</p>
       </fieldset>
       <fieldset class="rm-fs rm-fs-song">
         <legend lang="ar" dir="rtl">أغنية الجواب · اختياري</legend>
@@ -329,13 +404,18 @@
         </div>
         <small class="rm-ed-hint" lang="ar" dir="rtl">أغنية أو تسجيل صوتي قصير يشتغل مع الجواب. أقصى حجم 15 ميجا.</small>
       </fieldset>
-      <section class="rm-answer" aria-label="مكان كتابة الجواب">
-        <div class="rm-tpls" role="group" aria-label="قوالب سريعة للبداية">
-          <button type="button" class="rm-tpl" data-tpl="إلى أغلى شخص في الدنيا…&#10;&#10;">إلى أغلى شخص…</button>
-          <button type="button" class="rm-tpl" data-tpl="في يوم زي النهارده…&#10;&#10;">في يوم زي النهارده…</button>
-          <button type="button" class="rm-tpl" data-tpl="لو الكلام كان بيوصف…&#10;&#10;">لو الكلام كان بيوصف…</button>
-          <button type="button" class="rm-tpl" data-tpl="كل سنة وأنت طيب…&#10;&#10;">كل سنة وأنت طيب…</button>
+      <fieldset class="rm-fs rm-fs-theme">
+        <legend lang="ar" dir="rtl">شكل الورقة</legend>
+        <div class="rm-themes" id="rmEThemes" role="group" aria-label="شكل الورقة">
+          <button type="button" class="rm-theme-opt" data-theme="rose" aria-pressed="true"><span class="rm-theme-sw sw-rose"></span><span lang="ar" dir="rtl">وردي</span></button>
+          <button type="button" class="rm-theme-opt" data-theme="ivory" aria-pressed="false"><span class="rm-theme-sw sw-ivory"></span><span lang="ar" dir="rtl">عاجي</span></button>
+          <button type="button" class="rm-theme-opt" data-theme="night" aria-pressed="false"><span class="rm-theme-sw sw-night"></span><span lang="ar" dir="rtl">ليلي</span></button>
+          <button type="button" class="rm-theme-opt" data-theme="garden" aria-pressed="false"><span class="rm-theme-sw sw-garden"></span><span lang="ar" dir="rtl">حديقة</span></button>
+          <button type="button" class="rm-theme-opt" data-theme="moon" aria-pressed="false"><span class="rm-theme-sw sw-moon"></span><span lang="ar" dir="rtl">قمر</span></button>
+          <button type="button" class="rm-theme-opt" data-theme="lace" aria-pressed="false"><span class="rm-theme-sw sw-lace"></span><span lang="ar" dir="rtl">دانتيل</span></button>
         </div>
+      </fieldset>
+      <section class="rm-answer" aria-label="مكان كتابة الجواب">
         <label class="rm-f rm-answer-field"><span lang="ar" dir="rtl">الجواب</span>
           <textarea class="rm-i" id="rmEBody" name="body" rows="9" maxlength="20000" lang="ar" dir="rtl" placeholder="اكتبي جوابك هنا…" autocomplete="off" aria-describedby="rmECount"></textarea></label>
         <div class="rm-answer-foot">
@@ -370,16 +450,47 @@
     document.body.appendChild(del);
     del.hidden = true;
 
-    const li = h('div', 'rm-light', { id: 'rmLight', role: 'dialog', 'aria-label': 'Photo' });
-    li.innerHTML = '<img alt="">';
+    const li = h('div', 'rm-light', { id: 'rmLight', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'معرض الصور' });
+    li.innerHTML = `<button type="button" class="rm-light-x" id="rmLightX" aria-label="إغلاق المعرض">×</button>
+      <button type="button" class="rm-light-nav prev" id="rmLightPrev" aria-label="السابق">‹</button>
+      <button type="button" class="rm-light-nav next" id="rmLightNext" aria-label="التالي">›</button>
+      <div class="rm-light-stage" id="rmLightStage">
+        <img id="rmLightImg" alt="" draggable="false">
+        <video id="rmLightVid" controls playsinline hidden></video>
+      </div>
+      <p class="rm-light-cap" id="rmLightCap" lang="ar" dir="rtl"></p>
+      <div class="rm-light-tools"><button type="button" id="rmLightOut" aria-label="تصغير">−</button><button type="button" id="rmLightIn" aria-label="تكبير">＋</button></div>`;
     document.body.appendChild(li);
     li.hidden = true;
-    li.addEventListener('click', () => { li.hidden = true; li.querySelector('img').removeAttribute('src'); });
+    bindLightbox(li);
 
     const pv = h('div', 'rm-prev', { id: 'rmPrev', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rmPrevT' });
     document.body.appendChild(pv);
     pv.hidden = true;
     pv.addEventListener('click', e => { if (e.target === pv) closePreview(); });
+
+    const exp = h('div', 'rm-prev', { id: 'rmExp', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'تصدير الجواب' });
+    document.body.appendChild(exp);
+    exp.hidden = true;
+    exp.addEventListener('click', e => { if (e.target === exp) exp.hidden = true; });
+
+    const bk = h('div', 'rm-del rm-bk', { id: 'rmBk', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rmBkT' });
+    bk.innerHTML = `<form class="rm-del-card" id="rmBkForm" novalidate>
+      <div class="rm-del-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></div>
+      <h3 class="rm-del-t" id="rmBkT" lang="ar" dir="rtl">نسخة احتياطية</h3>
+      <p class="rm-del-p" lang="ar" dir="rtl">اكتبي كود المسح لتحميل ملف فيه كل الرسائل والصور والأغاني.</p>
+      <input class="rm-lock-in" id="rmBkIn" type="password" inputmode="numeric" maxlength="20" autocomplete="off" dir="ltr" placeholder="• • • • • • • •" aria-label="كود المسح">
+      <p class="rm-lock-e" id="rmBkErr" role="alert" lang="ar" dir="rtl"></p>
+      <div class="rm-ed-actions">
+        <button type="button" class="rm-btn ghost" id="rmBkCancel" lang="ar" dir="rtl">إلغاء</button>
+        <button type="submit" class="rm-btn" id="rmBkGo" lang="ar" dir="rtl">تحميل النسخة</button>
+      </div>
+    </form>`;
+    document.body.appendChild(bk);
+    bk.hidden = true;
+    $('#rmBkForm').addEventListener('submit', submitBackup);
+    $('#rmBkCancel').addEventListener('click', () => { bk.hidden = true; });
+    $('#rmBkIn').addEventListener('input', () => $('#rmBkErr').classList.remove('show'));
 
     const toast = h('div', 'rm-toast', { id: 'rmToast', role: 'status', 'aria-live': 'polite' });
     document.body.appendChild(toast);
@@ -399,8 +510,8 @@
     $('#rmESongFile').addEventListener('change', onSongPicked);
     $('#rmESongRec').addEventListener('click', toggleRecord);
     $('#rmESongDel').addEventListener('click', removeSong);
-    document.querySelectorAll('.rm-tpl').forEach(btn => btn.addEventListener('click', () => applyTemplate(btn.dataset.tpl || '')));
-    ['rmETitle', 'rmEFrom', 'rmEBody', 'rmEPw', 'rmECode'].forEach(id => {
+    document.querySelectorAll('.rm-theme-opt').forEach(btn => btn.addEventListener('click', () => setEditorTheme(btn.dataset.theme || 'rose')));
+    ['rmETitle', 'rmEFrom', 'rmEBody', 'rmEPw', 'rmECode', 'rmEUnlock'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', () => {
         edDirty = true;
@@ -414,11 +525,43 @@
     $('#rmDelIn').addEventListener('input', () => $('#rmDelErr').classList.remove('show'));
   }
 
+  function activeDialog() {
+    const order = ['rmLight', 'rmExp', 'rmDel', 'rmBk', 'rmPrev', 'rmEditor', 'rmOverlay'];
+    for (const id of order) {
+      const el = document.getElementById(id);
+      if (el && !el.hidden) return el;
+    }
+    return null;
+  }
+  function trapFocus(container, e) {
+    const sel = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),video[controls],audio[controls],[tabindex]:not([tabindex="-1"])';
+    const items = Array.from(container.querySelectorAll(sel)).filter(el => el.getClientRects().length && !el.closest('[hidden]'));
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    const cur = document.activeElement;
+    if (e.shiftKey) {
+      if (cur === first || !container.contains(cur)) { e.preventDefault(); last.focus(); }
+    } else if (cur === last || !container.contains(cur)) {
+      e.preventDefault(); first.focus();
+    }
+  }
   window.addEventListener('keydown', e => {
+    const lightEl = $('#rmLight'), del = $('#rmDel'), pv = $('#rmPrev'), exp = $('#rmExp'), bk = $('#rmBk'), ed = $('#rmEditor'), ov = $('#rmOverlay');
+    if (e.key === 'Tab') {
+      const d = activeDialog();
+      if (d) trapFocus(d, e);
+      return;
+    }
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && lightEl && !lightEl.hidden && light.items && light.items.length > 1) {
+      e.preventDefault();
+      lightNav(e.key === 'ArrowRight' ? 1 : -1);
+      return;
+    }
     if (e.key !== 'Escape') return;
-    const light = $('#rmLight'), del = $('#rmDel'), pv = $('#rmPrev'), ed = $('#rmEditor'), ov = $('#rmOverlay');
-    if (light && !light.hidden) { light.hidden = true; e.stopPropagation(); return; }
+    if (lightEl && !lightEl.hidden) { closeLightbox(); e.stopPropagation(); return; }
+    if (exp && !exp.hidden) { exp.hidden = true; e.stopPropagation(); return; }
     if (del && !del.hidden) { if (!delBusy) closeDeleteModal(); e.stopPropagation(); return; }
+    if (bk && !bk.hidden) { bk.hidden = true; e.stopPropagation(); return; }
     if (pv && !pv.hidden) { closePreview(); e.stopPropagation(); return; }
     if (ed && !ed.hidden) { if (!edBusy) closeEditor(); e.stopPropagation(); return; }
     if (ov && !ov.hidden) { closeViewer(); e.stopPropagation(); }
@@ -427,22 +570,26 @@
   /* ---------- reader ---------- */
   const stage = () => $('#rmStage');
   const showOverlay = () => { const ov = $('#rmOverlay'); ov.hidden = false; startPetals(ov); };
+  let lockTimer = 0;
+  const clearLockTimer = () => { if (lockTimer) { clearInterval(lockTimer); lockTimer = 0; } };
   function closeViewer() {
     const ov = $('#rmOverlay');
     if (!ov) return;
     clearStageTimers();
+    clearLockTimer();
+    closeLightbox();
     stopSheetAudio();
     stopPetals();
     ov.hidden = true;
     stage().textContent = '';
     state.current = null;
-    const li = $('#rmLight');
-    if (li && !li.hidden) { li.hidden = true; li.querySelector('img').removeAttribute('src'); }
     const dl = $('#rmDel');
     if (dl && !dl.hidden) dl.hidden = true;
+    const exp = $('#rmExp'); if (exp) exp.hidden = true;
   }
 
   function renderLock(id, meta) {
+    clearLockTimer();
     const form = h('form', 'rm-lock');
     form.setAttribute('novalidate', '');
     form.innerHTML = `<div class="rm-lock-ic">${IC.lock}</div>
@@ -459,6 +606,20 @@
     st.appendChild(form);
 
     const inp = form.querySelector('#rmPw'), err = form.querySelector('#rmPwErr'), btn = form.querySelector('#rmPwBtn');
+    const startRate = until => {
+      clearLockTimer();
+      const tick = () => {
+        const left = Number(until) - Date.now();
+        if (left <= 0) {
+          clearLockTimer(); btn.disabled = false; btn.textContent = 'افتحي الجواب';
+          err.textContent = ''; err.classList.remove('show'); return;
+        }
+        btn.disabled = true; btn.textContent = 'مقفول مؤقتًا…';
+        err.textContent = 'محاولات كتير… جربي تاني بعد ' + fmtCountdown(left);
+        err.classList.add('show');
+      };
+      tick(); lockTimer = setInterval(tick, 1000);
+    };
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (btn.disabled) return;
@@ -468,7 +629,17 @@
       const r = await api(`/letters/${id}/open`, { method: 'POST', body: { password: pw } });
       btn.disabled = false; btn.textContent = 'افتحي الجواب';
       if (!r.ok) {
-        err.textContent = r.status === 403 ? 'الباسورد مش صح… جربي تاني' : 'حصلت مشكلة، جربي تاني';
+        if (r.status === 423 && r.data && r.data.error === 'locked') { renderLocked(id, meta, r.data.unlockAt); return; }
+        if (r.status === 429 && r.data && r.data.retryAt) {
+          startRate(r.data.retryAt);
+          form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+          inp.value = '';
+          return;
+        }
+        if (r.status === 403) {
+          const left = r.data && typeof r.data.attemptsLeft === 'number' ? r.data.attemptsLeft : null;
+          err.textContent = left !== null && left > 0 ? 'الباسورد مش صح… فاضلك ' + left + ' محاولة' : 'الباسورد مش صح… جربي تاني';
+        } else err.textContent = 'حصلت مشكلة، جربي تاني';
         err.classList.add('show');
         form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
         inp.value = '';
@@ -481,6 +652,31 @@
     });
     inp.addEventListener('input', () => err.classList.remove('show'));
     setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (_) { } }, still ? 30 : 160);
+  }
+
+  function renderLocked(id, meta, unlockAt) {
+    clearLockTimer();
+    const wrap = h('div', 'rm-lock rm-locked');
+    wrap.innerHTML = `<div class="rm-lock-ic">${IC.lock}</div>
+      <p class="rm-lock-k" lang="ar" dir="rtl"></p>
+      <h2 class="rm-lock-t"></h2>
+      <p class="rm-lock-l" lang="ar" dir="rtl">الجواب مقفول لحد ما يحين الوقت</p>
+      <div class="rm-lock-cd" id="rmLockCd" dir="ltr" role="timer"></div>
+      <p class="rm-lock-when" id="rmLockWhen" lang="ar" dir="rtl"></p>`;
+    wrap.querySelector('.rm-lock-k').textContent = 'رسالة من ' + ((meta && meta.sender) || 'Rahma');
+    wrap.querySelector('.rm-lock-t').textContent = (meta && meta.title) || '';
+    const when = wrap.querySelector('#rmLockWhen');
+    if (when) when.textContent = 'هيتفتح ' + fmtDateTime(unlockAt);
+    const st = stage();
+    st.textContent = '';
+    st.appendChild(wrap);
+    const cd = wrap.querySelector('#rmLockCd');
+    const tick = () => {
+      const left = Number(unlockAt) - Date.now();
+      if (left <= 0) { clearLockTimer(); openLetterById(id); return; }
+      cd.textContent = fmtCountdown(left);
+    };
+    tick(); lockTimer = setInterval(tick, 1000);
   }
 
   function renderEnvStage() {
@@ -521,11 +717,108 @@
     setTimeout(() => { try { btn.focus({ preventScroll: true }); } catch (_) { } }, still ? 30 : 90);
   }
 
-  function openLight(url) {
+  const light = { items: [], idx: 0, scale: 1, tx: 0, ty: 0, drag: null };
+  function resetLightZoom() { light.scale = 1; light.tx = 0; light.ty = 0; }
+  function applyLightTransform() {
+    const img = $('#rmLightImg');
+    if (img) img.style.transform = `translate(${light.tx}px, ${light.ty}px) scale(${light.scale})`;
+    const st = $('#rmLightStage');
+    if (st) st.classList.toggle('zoomed', light.scale > 1);
+  }
+  function renderLight() {
+    const item = light.items[light.idx];
+    if (!item) return;
+    const img = $('#rmLightImg'), vid = $('#rmLightVid'), cap = $('#rmLightCap');
+    const isVid = item.kind === 'video';
+    if (isVid) {
+      img.hidden = true; img.removeAttribute('src');
+      vid.hidden = false; vid.src = item.url; try { vid.load(); } catch (_) { }
+    } else {
+      try { vid.pause(); } catch (_) { }
+      vid.hidden = true; vid.removeAttribute('src');
+      img.hidden = false; img.src = item.url; img.alt = item.caption || 'Memory photo';
+    }
+    if (cap) cap.textContent = item.caption || '';
+    const prev = $('#rmLightPrev'), next = $('#rmLightNext');
+    const multi = light.items.length > 1;
+    if (prev) prev.hidden = !multi;
+    if (next) next.hidden = !multi;
+    const tools = document.querySelector('.rm-light-tools');
+    if (tools) tools.hidden = isVid;
+    resetLightZoom(); applyLightTransform();
+  }
+  function openLight(items, idx) {
     const li = $('#rmLight');
     if (!li) return;
-    li.querySelector('img').src = url;
+    light.items = (items || []).map(m => ({ url: m.url, kind: m.kind || 'image', caption: m.caption || '' }));
+    light.idx = Math.max(0, Math.min(Number(idx) || 0, Math.max(0, light.items.length - 1)));
     li.hidden = false;
+    renderLight();
+    setTimeout(() => { try { $('#rmLightX').focus({ preventScroll: true }); } catch (_) { } }, 40);
+  }
+  function closeLightbox() {
+    const li = $('#rmLight');
+    if (!li || li.hidden) return;
+    const vid = $('#rmLightVid');
+    if (vid) { try { vid.pause(); } catch (_) { } vid.removeAttribute('src'); vid.hidden = true; }
+    const img = $('#rmLightImg');
+    if (img) { img.removeAttribute('src'); img.hidden = false; }
+    li.hidden = true;
+    light.items = []; light.drag = null;
+    resetLightZoom();
+  }
+  function lightNav(dir) {
+    if (light.items.length < 2) return;
+    light.idx = (light.idx + dir + light.items.length) % light.items.length;
+    renderLight();
+  }
+  function lightZoom(delta) {
+    const item = light.items[light.idx];
+    if (!item || item.kind === 'video') return;
+    light.scale = Math.max(1, Math.min(3, Math.round((light.scale + delta) * 100) / 100));
+    if (light.scale === 1) { light.tx = 0; light.ty = 0; }
+    applyLightTransform();
+  }
+  function bindLightbox(li) {
+    $('#rmLightX', li).addEventListener('click', closeLightbox);
+    $('#rmLightPrev', li).addEventListener('click', () => lightNav(-1));
+    $('#rmLightNext', li).addEventListener('click', () => lightNav(1));
+    $('#rmLightIn', li).addEventListener('click', () => lightZoom(.5));
+    $('#rmLightOut', li).addEventListener('click', () => lightZoom(-.5));
+    const stageEl = $('#rmLightStage', li);
+    li.addEventListener('click', e => { if (e.target === li || e.target === stageEl) closeLightbox(); });
+    stageEl.addEventListener('pointerdown', e => {
+      const item = light.items[light.idx];
+      if (!item || item.kind === 'video') return;
+      light.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: light.tx, ty: light.ty };
+      try { stageEl.setPointerCapture(e.pointerId); } catch (_) { }
+    });
+    stageEl.addEventListener('pointermove', e => {
+      const d = light.drag;
+      if (!d) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (light.scale > 1) { light.tx = d.tx + dx; light.ty = d.ty + dy; applyLightTransform(); }
+    });
+    const endDrag = e => {
+      const d = light.drag;
+      light.drag = null;
+      if (!d) return;
+      if (light.scale <= 1) {
+        const dx = e.clientX - d.x;
+        if (Math.abs(dx) > 55) lightNav(dx < 0 ? 1 : -1);
+      }
+    };
+    stageEl.addEventListener('pointerup', endDrag);
+    stageEl.addEventListener('pointercancel', () => { light.drag = null; });
+    stageEl.addEventListener('wheel', e => {
+      if (light.items[light.idx] && light.items[light.idx].kind === 'video') return;
+      e.preventDefault(); lightZoom(e.deltaY < 0 ? .25 : -.25);
+    }, { passive: false });
+    stageEl.addEventListener('dblclick', () => {
+      if (light.items[light.idx] && light.items[light.idx].kind === 'video') return;
+      if (light.scale > 1) resetLightZoom(); else light.scale = 2;
+      applyLightTransform();
+    });
   }
 
   function renderSheet() {
@@ -534,7 +827,8 @@
     clearStageTimers();
     stopSheetAudio();
     const L = cur.letter, M = cur.media || [];
-    const sheet = h('article', 'rm-sheet');
+    const theme = L.theme || 'rose';
+    const sheet = h('article', 'rm-sheet theme-' + theme);
     sheet.innerHTML = SHEET_DECO;
 
     const head = h('header', 'rm-s-head');
@@ -546,18 +840,33 @@
     head.append(title, div);
     sheet.appendChild(head);
 
+    let songAudioEl = null;
     if (cur.song) {
       const sc = h('div', 'rm-song-card');
       sc.innerHTML = `<div class="rm-song-head"><span class="rm-song-note" aria-hidden="true">♪</span>
-        <div class="rm-song-info"><span class="rm-song-k" lang="ar" dir="rtl">أغنية الجواب</span><b class="rm-song-t"></b></div></div>
-        <audio class="rm-song-audio rm-sheet-audio" controls preload="metadata" playsinline></audio>`;
+        <div class="rm-song-info"><span class="rm-song-k" lang="ar" dir="rtl">أغنية الجواب</span><b class="rm-song-t"></b></div>
+        <button type="button" class="rm-loop-btn" aria-pressed="false" aria-label="تكرار الأغنية" title="تكرار">↻</button></div>
+        <audio class="rm-song-audio rm-sheet-audio" controls preload="metadata" playsinline aria-label="أغنية الجواب"></audio>`;
       sc.querySelector('.rm-song-t').textContent = cur.song.name || 'أغنية الجواب';
       const audio = sc.querySelector('audio');
       audio.src = cur.song.url;
+      let loopPref = false;
+      try { loopPref = localStorage.getItem('rm_loop') === '1'; } catch (_) { }
+      audio.loop = loopPref;
+      const loopBtn = sc.querySelector('.rm-loop-btn');
+      loopBtn.setAttribute('aria-pressed', String(loopPref));
+      loopBtn.classList.toggle('on', loopPref);
+      loopBtn.addEventListener('click', () => {
+        audio.loop = !audio.loop;
+        loopBtn.setAttribute('aria-pressed', String(audio.loop));
+        loopBtn.classList.toggle('on', audio.loop);
+        try { localStorage.setItem('rm_loop', audio.loop ? '1' : '0'); } catch (_) { }
+      });
       audio.addEventListener('play', () => { if (sheetAudio && sheetAudio !== audio) { try { sheetAudio.pause(); } catch (_) { } } sheetAudio = audio; sc.classList.add('playing'); });
       audio.addEventListener('pause', () => sc.classList.remove('playing'));
       audio.addEventListener('ended', () => sc.classList.remove('playing'));
       sheet.appendChild(sc);
+      songAudioEl = audio;
     }
 
     const body = h('div', 'rm-s-body');
@@ -581,13 +890,20 @@
       M.forEach((m, idx) => {
         const fig = h('figure', 'rm-photo');
         fig.style.setProperty('--i', idx);
-        const pb = h('button', 'rm-photo-btn', { type: 'button', 'aria-label': 'تكبير الصورة' });
-        const img = h('img', '', { alt: m.caption || 'Memory photo', loading: 'lazy', decoding: 'async' });
-        img.src = m.url;
-        pb.appendChild(img);
-        pb.addEventListener('click', () => openLight(m.url));
+        if (m.kind === 'video') {
+          const vid = h('video', 'rm-mem-video', { controls: '', playsinline: '', preload: 'metadata' });
+          vid.src = m.url;
+          fig.appendChild(vid);
+        } else {
+          const pb = h('button', 'rm-photo-btn', { type: 'button', 'aria-label': 'تكبير الصورة' });
+          const img = h('img', '', { alt: m.caption || 'Memory photo', loading: 'lazy', decoding: 'async' });
+          img.src = m.url;
+          pb.appendChild(img);
+          pb.addEventListener('click', () => openLight(M, idx));
+          fig.appendChild(pb);
+        }
         const cap = h('figcaption', '', { text: m.caption || '' });
-        fig.append(pb, cap);
+        fig.appendChild(cap);
         grid.appendChild(fig);
       });
       mem.append(mh, grid);
@@ -603,26 +919,36 @@
         const edited = new Date(L.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
         date.textContent += ' · عدّلت في ' + edited;
       }
+      if (L.openCount) date.textContent += ' · فُتحت ' + L.openCount + ' مرة';
     } catch (_) { }
     const edit = h('button', 'rm-btn line small', { type: 'button', text: 'تعديل الجواب', lang: 'ar', dir: 'rtl' });
     const copy = h('button', 'rm-btn line small', { type: 'button', text: 'نسخ الجواب', lang: 'ar', dir: 'rtl' });
+    const expBtn = h('button', 'rm-btn line small', { type: 'button', text: 'تصدير', lang: 'ar', dir: 'rtl' });
     const del = h('button', 'rm-btn line small', { type: 'button', text: 'مسح الجواب', lang: 'ar', dir: 'rtl' });
     edit.addEventListener('click', () => openEditor({
       id: L.id, title: L.title, sender: L.sender, body: L.body,
-      media: M.map(m => ({ mid: m.id, url: m.url, caption: m.caption || '' })),
-      song: cur.song || null
+      media: M.map(m => ({ mid: m.id, url: m.url, caption: m.caption || '', kind: m.kind || 'image', mime: m.mime || '' })),
+      song: cur.song || null, theme: theme, unlockAt: L.unlockAt || 0
     }));
     copy.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(L.title + '\n\n' + L.body); copy.textContent = 'تم النسخ ✓'; setTimeout(() => { copy.textContent = 'نسخ الجواب'; }, 1400); } catch (_) { }
     });
+    expBtn.addEventListener('click', openExportModal);
     del.addEventListener('click', deleteCurrent);
-    foot.append(date, edit, copy, del);
+    foot.append(date, edit, copy, expBtn, del);
     sheet.appendChild(foot);
 
     const st = stage();
     st.textContent = '';
     st.appendChild(sheet);
     try { $('#rmOverlay').scrollTop = 0; } catch (_) { }
+    if (songAudioEl) {
+      const playIt = () => {
+        if (state.current !== cur || $('#rmOverlay').hidden) return;
+        try { const p = songAudioEl.play(); if (p && p.catch) p.catch(() => { }); } catch (_) { }
+      };
+      if (still) playIt(); else setTimeout(playIt, 180);
+    }
   }
 
   /* ---------- delete (needs the delete code) ---------- */
@@ -671,6 +997,191 @@
   }
   function deleteCurrent() { openDeleteModal(); }
 
+  /* ---------- export image / PDF, backup ---------- */
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) { } }, 2000);
+  }
+  function openExportModal() {
+    if (!state.current) return;
+    const exp = $('#rmExp');
+    if (!exp) return;
+    exp.innerHTML = `<div class="rm-prev-card rm-exp-card">
+      <div class="rm-prev-top"><span class="rm-prev-k" lang="ar" dir="rtl">تصدير الجواب</span>
+        <button type="button" class="rm-prev-x" id="rmExpX" aria-label="إغلاق التصدير">×</button></div>
+      <h3 class="rm-prev-title" lang="ar" dir="rtl">حمّلي الجواب</h3>
+      <p class="rm-prev-sub" lang="ar" dir="rtl">اختاري تحميله صورة أنيقة أو طبعة PDF.</p>
+      <div class="rm-exp-btns">
+        <button type="button" class="rm-btn" id="rmExpImg" lang="ar" dir="rtl">تحميل كصورة PNG</button>
+        <button type="button" class="rm-btn line" id="rmExpPdf" lang="ar" dir="rtl">طباعة / PDF</button>
+      </div>
+    </div>`;
+    exp.hidden = false;
+    $('#rmExpX').addEventListener('click', () => { exp.hidden = true; });
+    $('#rmExpImg').addEventListener('click', () => { exp.hidden = true; exportImage(); });
+    $('#rmExpPdf').addEventListener('click', () => { exp.hidden = true; exportPdf(); });
+    setTimeout(() => { try { $('#rmExpImg').focus({ preventScroll: true }); } catch (_) { } }, 50);
+  }
+  async function exportImage() {
+    if (!state.current) return;
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) { }
+    const cur = state.current, L = cur.letter, T = THEME_STYLES[L.theme || 'rose'] || THEME_STYLES.rose;
+    const W = 1080, pad = 86;
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    const bodyFont = '30px Amiri, "Noto Naskh Arabic", serif';
+    ctx.font = bodyFont;
+    const maxW = W - pad * 2;
+    const wrap = text => {
+      const out = [];
+      for (const para of String(text || '').split(/\r?\n/)) {
+        if (!para.trim()) { out.push(''); continue; }
+        const words = para.split(/\s+/);
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; } else line = test;
+        }
+        out.push(line);
+      }
+      return out;
+    };
+    const lines = wrap(L.body || '');
+    const lineH = 52, bodyStart = 390;
+    let bodyEnd = bodyStart + Math.max(1, lines.length) * lineH;
+    const photos = [];
+    const medias = (cur.media || []).filter(m => (m.kind || 'image') === 'image').slice(0, 3);
+    for (const m of medias) {
+      try {
+        const img = await new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = m.url; });
+        photos.push({ img, caption: m.caption || '' });
+      } catch (_) { }
+    }
+    const photoH = photos.length ? 290 : 0;
+    const H = Math.max(1400, bodyEnd + 170 + photoH);
+    c.width = W; c.height = H;
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, T.bg[0]); g.addColorStop(.58, T.bg[1]); g.addColorStop(1, T.bg[2]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const rg = ctx.createRadialGradient(W * .2, H * .08, 20, W * .2, H * .08, W * .9);
+    rg.addColorStop(0, 'rgba(255,255,255,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = T.border; ctx.lineWidth = 2; ctx.strokeRect(38, 38, W - 76, H - 76);
+    ctx.lineWidth = 1; ctx.strokeRect(50, 50, W - 100, H - 100);
+    ctx.beginPath(); ctx.arc(W / 2, 132, 36, 0, Math.PI * 2);
+    ctx.fillStyle = T.deco; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = T.accent; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '32px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('♥', W / 2, 134);
+    let titleSize = 56;
+    do { ctx.font = `600 ${titleSize}px "Cormorant Garamond", Georgia, serif`; titleSize -= 2; } while (ctx.measureText(L.title || '').width > maxW && titleSize > 28);
+    ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.accent; ctx.fillText(L.title || '', W / 2, 252);
+    ctx.font = '40px "Pinyon Script", cursive'; ctx.fillStyle = T.accent; ctx.fillText(L.sender || 'Rahma', W / 2, 314);
+    ctx.strokeStyle = T.border; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(W / 2 - 100, 348); ctx.lineTo(W / 2 + 100, 348); ctx.stroke();
+    ctx.font = bodyFont; ctx.fillStyle = T.ink; ctx.direction = 'rtl'; ctx.textAlign = 'right';
+    let y = bodyStart;
+    for (const ln of lines) {
+      if (ln) ctx.fillText(ln, W - pad, y);
+      y += lineH;
+    }
+    if (photos.length) {
+      const gap = 24, rawW = (maxW - gap * (photos.length - 1)) / photos.length;
+      const pw = Math.min(280, rawW), ph = 190;
+      let total = pw * photos.length + gap * (photos.length - 1);
+      let x = (W - total) / 2, py = bodyEnd + 50;
+      for (const p of photos) {
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, py, pw, ph, 10) : ctx.rect(x, py, pw, ph);
+        ctx.clip();
+        const s = Math.max(pw / p.img.width, ph / p.img.height);
+        const dw = p.img.width * s, dh = p.img.height * s;
+        ctx.drawImage(p.img, x + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 4; ctx.strokeRect(x, py, pw, ph);
+        if (p.caption) { ctx.font = '22px Amiri, serif'; ctx.fillStyle = T.ink; ctx.textAlign = 'center'; ctx.fillText(p.caption.slice(0, 40), x + pw / 2, py + ph + 32); }
+        x += pw + gap;
+      }
+    }
+    ctx.font = '24px Amiri, serif'; ctx.fillStyle = T.accent; ctx.textAlign = 'center';
+    let foot = 'كُتب في ' + fmtDate(L.createdAt);
+    if (cur.song) foot += ' · ♪ ' + (cur.song.name || 'أغنية الجواب');
+    ctx.fillText(foot, W / 2, H - 78);
+    c.toBlob(blob => {
+      if (!blob) { toast('مقدرتش أجهز الصورة'); return; }
+      downloadBlob(blob, 'letter-' + String(L.title || 'letter').replace(/[^\w\u0600-\u06FF-]+/g, '_').slice(0, 40) + '.png');
+      toast('تم تحميل صورة الجواب ✓');
+    }, 'image/png');
+  }
+  function exportPdf() {
+    if (!state.current) return;
+    const cur = state.current, L = cur.letter, T = THEME_STYLES[L.theme || 'rose'] || THEME_STYLES.rose;
+    const abs = u => { try { return new URL(u, location.href).href; } catch (_) { return u; } };
+    const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const photos = (cur.media || []).map(m => {
+      const media = m.kind === 'video'
+        ? `<video src="${abs(m.url)}" controls></video>`
+        : `<img src="${abs(m.url)}" alt="">`;
+      return `<figure>${media}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
+    }).join('');
+    const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(L.title)}</title><style>
+      @page{size:A4;margin:14mm}
+      *{box-sizing:border-box}
+      body{margin:0;font-family:Amiri,"Noto Naskh Arabic",serif;color:${T.ink};background:linear-gradient(160deg,${T.bg[0]},${T.bg[1]} 58%,${T.bg[2]});-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .sheet{min-height:267mm;padding:20mm 16mm;border:1px solid ${T.border};position:relative}
+      .seal{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;background:${T.deco};border:3px solid ${T.accent};display:grid;place-items:center;color:#fff;font-size:24px}
+      h1{text-align:center;color:${T.accent};font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;margin:6px 0 2px}
+      .from{text-align:center;color:${T.accent};font-family:"Pinyon Script",cursive;font-size:28px;margin:0 0 10px}
+      .song{text-align:center;color:${T.accent};font-size:15px;margin:0 0 12px}
+      .rule{width:120px;height:1px;background:${T.border};margin:0 auto 20px}
+      .body{font-size:20px;line-height:2;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+      .mem{margin-top:24px;border-top:1px solid ${T.border};padding-top:10px}
+      .mem h2{font-family:"Pinyon Script",cursive;color:${T.accent};font-weight:400;text-align:center;margin:0 0 10px;font-size:28px}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+      figure{margin:0;background:#fff;padding:6px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+      figure img,figure video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+      figcaption{font-size:12px;text-align:center;padding-top:5px}
+      .date{text-align:center;color:${T.accent};font-size:13px;margin:22px 0 0}
+    </style></head><body><main class="sheet"><div class="seal">♥</div><h1>${esc(L.title)}</h1><p class="from">من ${esc(L.sender || 'Rahma')}</p>${cur.song ? `<p class="song">♪ ${esc(cur.song.name || 'أغنية الجواب')}</p>` : ''}<div class="rule"></div><div class="body">${esc(L.body).replace(/\n/g, '<br>')}</div>${photos ? `<section class="mem"><h2>Memories</h2><div class="grid">${photos}</div></section>` : ''}<p class="date">كُتب في ${fmtDate(L.createdAt)}</p></main></body></html>`;
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0';
+    document.body.appendChild(iframe);
+    iframe.onload = () => {
+      try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (_) { }
+      setTimeout(() => { try { iframe.remove(); } catch (_) { } }, 60000);
+    };
+    iframe.srcdoc = html;
+    toast('اختاري «حفظ كـ PDF» من نافذة الطباعة');
+  }
+  function openBackupModal() {
+    const bk = $('#rmBk');
+    if (!bk) return;
+    $('#rmBkIn').value = '';
+    const e = $('#rmBkErr'); e.textContent = ''; e.classList.remove('show');
+    bk.hidden = false;
+    setTimeout(() => { try { $('#rmBkIn').focus({ preventScroll: true }); } catch (_) { } }, 80);
+  }
+  async function submitBackup(e) {
+    e.preventDefault();
+    const code = $('#rmBkIn').value.trim(), err = $('#rmBkErr');
+    if (!code) { err.textContent = 'اكتبي كود المسح'; err.classList.add('show'); return; }
+    const btn = $('#rmBkGo');
+    btn.disabled = true; btn.textContent = 'جاري التجهيز…';
+    const r = await api('/backup', { method: 'POST', headers: { 'x-delete-code': code }, body: {} });
+    btn.disabled = false; btn.textContent = 'تحميل النسخة';
+    if (!r.ok) {
+      err.textContent = r.status === 403 ? 'كود المسح مش صح' : 'حصلت مشكلة، جربي تاني';
+      err.classList.add('show');
+      return;
+    }
+    const blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, 'rahma-letters-backup-' + new Date().toISOString().slice(0, 10) + '.json');
+    $('#rmBk').hidden = true;
+    toast('تم تحميل النسخة الاحتياطية ✓');
+  }
+
   async function openLetterById(id) {
     state.current = null;
     showOverlay();
@@ -682,6 +1193,9 @@
     if (tok) {
       const r = await api(`/letters/${id}/open`, { method: 'POST', token: tok, body: {} });
       if (r.ok) { state.current = r.data; setTok(id, r.data.token || tok); renderEnvStage(); return; }
+      if (r.status === 423 && r.data && r.data.error === 'locked') {
+        renderLocked(id, state.letters.find(l => l.id === id), r.data.unlockAt); return;
+      }
       if (r.status === 403 || r.status === 404) setTok(id, '');
       if (r.status === 404) { ld.textContent = 'الجواب دا مش موجود.'; await loadLetters(); return; }
       if (r.status !== 403) { ld.textContent = 'حصلت مشكلة في الاتصال، جربي تاني.'; return; }
@@ -697,6 +1211,7 @@
   let edBusy = false;
   let edSong = null;
   let edSongRemoved = false;
+  let edTheme = 'rose';
   let edDraftTimer = 0;
   let dragPhotoIdx = -1;
   let recorder = null, recStream = null, recStarting = false;
@@ -719,10 +1234,20 @@
     try {
       localStorage.setItem(draftKey(), JSON.stringify({
         title: $('#rmETitle').value, sender: $('#rmEFrom').value,
-        body: $('#rmEBody').value, at: Date.now()
+        body: $('#rmEBody').value, theme: edTheme,
+        unlock: $('#rmEUnlock') ? $('#rmEUnlock').value : '', at: Date.now()
       }));
       draftStatus('اتحفظت المسودة تلقائيًا ✓');
     } catch (_) { }
+  }
+  function setEditorTheme(theme, silent) {
+    edTheme = THEME_STYLES[theme] ? theme : 'rose';
+    document.querySelectorAll('.rm-theme-opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === edTheme)));
+    if (!silent) { edDirty = true; saveDraftSoon(); }
+  }
+  function isVideoItem(p) {
+    if (p.kind === 'old') return p.mediaKind === 'video';
+    return !!(p.file && p.file.type && p.file.type.startsWith('video/'));
   }
 
   function openEditor(init) {
@@ -730,7 +1255,7 @@
     stopRecording();
     closePreview();
     editing = init ? { id: init.id } : null;
-    edPhotos = init ? (init.media || []).map(m => ({ kind: 'old', mid: m.mid, url: m.url, caption: m.caption || '' })) : [];
+    edPhotos = init ? (init.media || []).map(m => ({ kind: 'old', mid: m.mid, url: m.url, caption: m.caption || '', mediaKind: m.kind || 'image', mime: m.mime || '' })) : [];
     edRemoved = [];
     edDirty = false;
     clearTimeout(edDraftTimer);
@@ -746,6 +1271,8 @@
     $('#rmETitle').value = hasDraft ? (draft.title || '') : (init ? (init.title || '') : '');
     $('#rmEFrom').value = hasDraft ? (draft.sender || '') : (init ? (init.sender || '') : '');
     $('#rmEBody').value = hasDraft ? (draft.body || '') : (init ? (init.body || '') : '');
+    setEditorTheme(hasDraft ? (draft.theme || 'rose') : ((init && init.theme) || 'rose'), true);
+    $('#rmEUnlock').value = hasDraft ? (draft.unlock || '') : toLocalInput(init && init.unlockAt);
     draftStatus(hasDraft ? 'اترجع مسودة محفوظة ✓' : '');
     $('#rmEPw').value = '';
     $('#rmEPwLabel').textContent = editing ? 'باسورد جديد (اختياري)' : 'الباسورد (من اختيارك)';
@@ -778,7 +1305,7 @@
     edPhotos.forEach(p => { if (p.kind === 'new' && p.url) { try { URL.revokeObjectURL(p.url); } catch (_) { } } });
     if (edSong && edSong.kind === 'new' && edSong.url) { try { URL.revokeObjectURL(edSong.url); } catch (_) { } }
     edPhotos = []; edRemoved = []; editing = null; edBusy = false; edDirty = false;
-    edSong = null; edSongRemoved = false;
+    edSong = null; edSongRemoved = false; edTheme = 'rose';
     stopPetals();
     const ov = document.getElementById('rmOverlay');
     if (ov && !ov.hidden) startPetals(ov);
@@ -792,9 +1319,17 @@
       const card = h('div', 'rm-ep');
       card.draggable = true;
       card.dataset.idx = String(idx);
-      const img = h('img', '', { alt: p.caption || 'Memory photo' });
-      img.src = p.url;
-      const x = h('button', 'rm-ep-x', { type: 'button', 'aria-label': 'شيل الصورة', text: '×' });
+      const isVid = isVideoItem(p);
+      let mediaEl;
+      if (isVid) {
+        mediaEl = h('video', 'rm-ep-video', { controls: '', playsinline: '', preload: 'metadata' });
+        mediaEl.muted = true;
+        mediaEl.src = p.url;
+      } else {
+        mediaEl = h('img', '', { alt: p.caption || 'Memory photo' });
+        mediaEl.src = p.url;
+      }
+      const x = h('button', 'rm-ep-x', { type: 'button', 'aria-label': isVid ? 'شيل الفيديو' : 'شيل الصورة', text: '×' });
       x.addEventListener('click', (e) => {
         e.preventDefault();
         if (p.kind === 'old') edRemoved.push(p.mid);
@@ -827,7 +1362,7 @@
         if (from < 0) { try { from = Number(e.dataTransfer.getData('text/plain')); } catch (_) { from = -1; } }
         if (Number.isInteger(from) && from >= 0 && from < edPhotos.length && from !== idx) movePhoto(from, idx, 0);
       });
-      card.append(img, x, move, cap);
+      card.append(mediaEl, x, move, cap);
       box.appendChild(card);
     });
   }
@@ -850,8 +1385,11 @@
     const files = Array.from(e.target.files || []);
     e.target.value = '';
     for (const f of files) {
-      if (!f.type || !f.type.startsWith('image/')) continue;
-      if (edPhotos.length >= 24) { edMsg('أقصى عدد صور هو 24 صورة'); break; }
+      const isImg = f.type && f.type.startsWith('image/');
+      const isVid = f.type && f.type.startsWith('video/');
+      if (!isImg && !isVid) continue;
+      if (edPhotos.length >= 24) { edMsg('أقصى عدد صور/فيديوهات هو 24'); break; }
+      if (isVid && f.size > 40 * 1024 * 1024) { edMsg('الفيديو أكبر من 40 ميجا'); break; }
       edPhotos.push({ kind: 'new', file: f, url: URL.createObjectURL(f), caption: '', blob: null });
       edDirty = true;
     }
@@ -970,18 +1508,7 @@
     } finally { recStarting = false; }
   }
 
-  /* ---------- templates + preview ---------- */
-  function applyTemplate(tpl) {
-    const t = document.getElementById('rmEBody');
-    if (!t || !tpl) return;
-    if (t.value.trim()) {
-      t.value += (t.value.endsWith('\n') ? '\n' : '\n\n') + tpl;
-    } else t.value = tpl;
-    edDirty = true;
-    updateCount();
-    saveDraftSoon();
-    try { t.focus({ preventScroll: true }); t.selectionStart = t.selectionEnd = t.value.length; t.scrollTop = t.scrollHeight; } catch (_) { }
-  }
+  /* ---------- preview ---------- */
   function closePreview() {
     const pv = $('#rmPrev');
     if (pv) pv.hidden = true;
@@ -993,11 +1520,14 @@
     const title = $('#rmETitle').value.trim() || 'بدون عنوان';
     const sender = $('#rmEFrom').value.trim() || 'Rahma';
     const body = $('#rmEBody').value.trim();
-    pv.innerHTML = `<div class="rm-prev-card">
+    const unlockVal = ($('#rmEUnlock') && $('#rmEUnlock').value || '').trim();
+    const unlockTs = unlockVal ? new Date(unlockVal).getTime() : 0;
+    pv.innerHTML = `<div class="rm-prev-card theme-${edTheme}">
       <div class="rm-prev-top"><span class="rm-prev-k" lang="ar" dir="rtl">معاينة قبل الحفظ</span>
         <button type="button" class="rm-prev-x" id="rmPrevX" aria-label="إغلاق المعاينة">×</button></div>
       <h3 class="rm-prev-title" id="rmPrevT"></h3>
       <p class="rm-prev-sub" lang="ar" dir="rtl"></p>
+      <p class="rm-prev-unlock" lang="ar" dir="rtl" hidden></p>
       <div class="rm-prev-song" lang="ar" dir="rtl" hidden></div>
       <div class="rm-prev-body" lang="ar" dir="rtl"></div>
       <div class="rm-prev-photos"></div>
@@ -1008,6 +1538,11 @@
     </div>`;
     $('#rmPrevT').textContent = title;
     $('.rm-prev-sub', pv).textContent = 'من ' + sender;
+    if (unlockTs && unlockTs > Date.now()) {
+      const u = $('.rm-prev-unlock', pv);
+      u.hidden = false;
+      u.textContent = 'هيتفتح ' + fmtDateTime(unlockTs);
+    }
     const bodyEl = $('.rm-prev-body', pv);
     bodyEl.textContent = body || 'لسه مفيش كلام مكتوب…';
     if (!body) bodyEl.classList.add('empty');
@@ -1019,9 +1554,15 @@
     const ph = $('.rm-prev-photos', pv);
     edPhotos.forEach(p => {
       const fig = h('figure', 'rm-prev-ph');
-      const img = h('img', '', { alt: p.caption || 'Memory photo' });
-      img.src = p.url;
-      fig.appendChild(img);
+      let mediaEl;
+      if (isVideoItem(p)) {
+        mediaEl = h('video', '', { muted: '', playsinline: '', preload: 'metadata' });
+        mediaEl.src = p.url;
+      } else {
+        mediaEl = h('img', '', { alt: p.caption || 'Memory photo' });
+        mediaEl.src = p.url;
+      }
+      fig.appendChild(mediaEl);
       if (p.caption) fig.appendChild(h('figcaption', '', { text: p.caption }));
       ph.appendChild(fig);
     });
@@ -1069,6 +1610,9 @@
     const sender = $('#rmEFrom').value.trim() || 'Rahma';
     const body = $('#rmEBody').value.trim();
     const pw = $('#rmEPw').value.trim();
+    const theme = edTheme;
+    const rawUnlock = ($('#rmEUnlock') && $('#rmEUnlock').value || '').trim();
+    const unlockAt = rawUnlock ? new Date(rawUnlock).getTime() : 0;
     let deleteCode = '';
     if (editing) {
       deleteCode = (document.getElementById('rmECode')?.value || '').trim();
@@ -1077,6 +1621,7 @@
     edMsg('');
     if (!title) { edMsg('اكتبي اسم للجواب'); return; }
     if (!body) { edMsg('اكتبي الجواب الأول'); return; }
+    if (rawUnlock && (!Number.isFinite(unlockAt) || unlockAt <= Date.now())) { edMsg('تاريخ الفتح لازم يكون في المستقبل'); return; }
     if (!editing && pw.length < 3) { edMsg('الباسورد لازم 3 حروف على الأقل'); return; }
     if (editing && pw && pw.length < 3) { edMsg('الباسورد الجديد لازم 3 حروف على الأقل'); return; }
 
@@ -1085,12 +1630,12 @@
     try {
       let token = id ? getTok(id) : '';
       if (!editing) {
-        const r = await api('/letters', { method: 'POST', body: { title, sender, body, password: pw } });
+        const r = await api('/letters', { method: 'POST', body: { title, sender, body, password: pw, theme, unlockAt } });
         if (!r.ok) throw new Error(r.data && r.data.error === 'full' ? 'الحد الأقصى للرسائل اتعدى' : 'مش قادر أحفظ الجواب');
         id = r.data.id; token = r.data.token;
         setTok(id, token);
       } else {
-        const patch = { title, sender, body };
+        const patch = { title, sender, body, theme, unlockAt };
         if (pw) patch.password = pw;
         const r = await api(`/letters/${id}`, { method: 'PUT', token, body: patch, headers: { 'x-delete-code': deleteCode } });
         if (r.status === 403 && r.data && r.data.error === 'delete-code') throw new Error('كود المسح مش صح (15240212)');
@@ -1110,13 +1655,15 @@
       }
       for (const p of edPhotos) {
         if (p.kind !== 'new') continue;
-        if (!p.blob) p.blob = await resizeImage(p.file);
-        const type = (p.blob && p.blob.type) || p.file.type || 'image/jpeg';
+        const isVid = !!(p.file && p.file.type && p.file.type.startsWith('video/'));
+        if (!isVid && !p.blob) p.blob = await resizeImage(p.file);
+        const rawBlob = isVid ? p.file : p.blob;
+        const type = (rawBlob && rawBlob.type) || p.file.type || 'image/jpeg';
         const up = await api(`/letters/${id}/media`, {
-          method: 'POST', token, raw: p.blob,
+          method: 'POST', token, raw: rawBlob,
           headers: { 'content-type': type, 'x-caption': encodeURIComponent((p.caption || '').trim()) }
         });
-        if (!up.ok) throw new Error(up.status === 413 ? 'فيه صورة كبيرة أوي (أقصى حجم 8 ميجا)' : 'مش قادر أرفع صورة');
+        if (!up.ok) throw new Error(up.status === 413 ? (isVid ? 'فيه فيديو كبير أوي (أقصى حجم 40 ميجا)' : 'فيه صورة كبيرة أوي (أقصى حجم 8 ميجا)') : (isVid ? 'مش قادر أرفع الفيديو' : 'مش قادر أرفع صورة'));
         if (up.data && up.data.id) p.mid = up.data.id;
       }
       const ordered = edPhotos.map(p => p.mid).filter(Boolean);
@@ -1266,6 +1813,56 @@
       ctx.drawImage(sp, -s / 2, -s / 2, s, s);
       ctx.restore();
     }
+  }
+  let hubRaf = 0, hubPetals = [], hubSize = null;
+  function startHubPetals() {
+    const c = document.getElementById('rmHubCanvas');
+    if (!c) return;
+    buildPetals();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const measure = () => {
+      const w = c.clientWidth, hh = c.clientHeight;
+      if (!w || !hh) return null;
+      c.width = Math.floor(w * dpr); c.height = Math.floor(hh * dpr);
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, hh, ctx };
+    };
+    hubSize = measure();
+    if (!hubSize) return;
+    hubPetals = [];
+    const n = still ? 10 : 20;
+    for (let i = 0; i < n; i++) hubPetals.push({
+      x: Math.random() * hubSize.w, y: Math.random() * hubSize.hh,
+      r: 3.5 + Math.random() * 5.5,
+      vy: 0.16 + Math.random() * 0.34,
+      vx: -0.12 + Math.random() * 0.24,
+      rot: Math.random() * Math.PI * 2,
+      vr: -0.008 + Math.random() * 0.018,
+      sway: 0.35 + Math.random() * 0.55,
+      ph: Math.random() * Math.PI * 2,
+      a: 0.22 + Math.random() * 0.34,
+      sprite: petalSprites[Math.floor(Math.random() * petalSprites.length)]
+    });
+    cancelAnimationFrame(hubRaf);
+    const draw = t => {
+      const w = c.clientWidth, hh = c.clientHeight;
+      if (w !== hubSize.w || hh !== hubSize.hh) { hubSize = measure(); if (!hubSize) return; }
+      const { ctx } = hubSize;
+      ctx.clearRect(0, 0, hubSize.w, hubSize.hh);
+      for (const p of hubPetals) {
+        if (!still) {
+          p.y += p.vy;
+          p.x += p.vx + Math.sin((t || 0) / 2600 + p.ph) * p.sway * 0.22;
+          p.rot += p.vr;
+          if (p.y > hubSize.hh + 14) { p.y = -14; p.x = Math.random() * hubSize.w; }
+          if (p.x < -14) p.x = hubSize.w + 14; else if (p.x > hubSize.w + 14) p.x = -14;
+        }
+        drawPetal(ctx, p);
+      }
+      if (!still) hubRaf = requestAnimationFrame(draw);
+    };
+    draw(0);
   }
   function tickPetals(t) {
     if (!activePetal) return;
