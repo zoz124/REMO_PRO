@@ -6752,6 +6752,14 @@ EOF
     }
     #hubCard2 .hub-meta > * { position: relative; z-index: 1; }
 
+
+    /* hub reused-effect canvases */
+    .hub-card { position: relative; }
+    .fx-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .hub-card > .hub-env-wrap, .hub-card > .hub-meta { position: relative; z-index: 1; }
+    #hubCard1 .fx-cv { mask-image: linear-gradient(90deg, #000 60%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent 100%); }
+    #hubCard2 .fx-cv { mask-image: linear-gradient(90deg, transparent 0%, #000 40%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
+
   </style>
 </head>
 
@@ -6809,6 +6817,7 @@ EOF
       <div class="hub-pair">
         <!-- Envelope 01 : Original Letter -->
         <button class="hub-card" id="hubCard1" type="button" aria-label="Open Letter 01: To My Fav Person">
+          <canvas class="fx-cv fx-cv-1" aria-hidden="true"></canvas>
           <div class="hub-env-wrap">
             <div class="hub-glow" aria-hidden="true"></div>
             <div class="hub-contact" aria-hidden="true"></div>
@@ -6856,6 +6865,7 @@ EOF
         <!-- Envelope 02 : 2027 Christmas Edition -->
         <button class="hub-card" id="hubCard2" type="button"
           aria-label="Open Letter 02: 2027 Christmas letter (password protected)">
+          <canvas class="fx-cv fx-cv-2" aria-hidden="true"></canvas>
           <div class="hub-env-wrap">
             <div class="hub-glow" aria-hidden="true"></div>
             <div class="hub-contact" aria-hidden="true"></div>
@@ -9832,6 +9842,7 @@ EOF
           picked.style.removeProperty('--pick-dx');
           picked.style.removeProperty('--pick-dy');
           hubBusy = false;
+          stopHubReuseFx();
           cb();
         }, still ? 40 : 660);
       }
@@ -9883,6 +9894,7 @@ EOF
         hub.style.setProperty('--spot-x', '50%');
         hub.classList.remove('hidden', 'picked-1', 'picked-2');
         startFx();
+        startHubReuseFx();
         if (!fromHistory) setRouteHash('');
         const target = restoreEl || lastTriggerEl;
         if (target) setTimeout(() => focusEl(target), still ? 10 : 60);
@@ -10110,8 +10122,183 @@ EOF
         else if (!location.hash && view !== 'hub') showHub(fromHistory);
         syncingHistory = false;
       }
+      // ===== HUB REUSED EFFECTS (reuse opened-letter canvas effects, fewer particles) =====
+      const hubL1Cv = document.querySelector('.fx-cv-1');
+      const hubL2Cv = document.querySelector('.fx-cv-2');
+      let hubL1Ctx = null, hubL1W = 0, hubL1H = 0, hubL1Raf = 0;
+      let hubL1Dots = [], hubL1Bokeh = [];
+      let hubL2Ctx = null, hubL2W = 0, hubL2H = 0, hubL2Raf = 0;
+      let hubL2Particles = [], hubL2Stars = [], hubL2Bokeh = [];
+      const hubReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function sizeHubL1() {
+        if (!hubL1Cv) return;
+        const d = Math.min(devicePixelRatio || 1, 2);
+        const r = hubL1Cv.getBoundingClientRect();
+        hubL1W = r.width || hubL1Cv.clientWidth || 1; hubL1H = r.height || hubL1Cv.clientHeight || 1;
+        hubL1Cv.width = hubL1W * d; hubL1Cv.height = hubL1H * d;
+        hubL1Ctx = hubL1Cv.getContext('2d');
+        hubL1Ctx.setTransform(d, 0, 0, d, 0, 0);
+      }
+      function initHubL1Fx() {
+        sizeHubL1(); if (!hubL1Ctx) return;
+        hubL1Dots = []; hubL1Bokeh = [];
+        const lite = document.documentElement.classList.contains('lite');
+        const dotN = lite ? 6 : 12, bokehN = lite ? 2 : 3;
+        for (let i = 0; i < dotN; i++) hubL1Dots.push({
+          x: Math.random() * hubL1W, y: Math.random() * hubL1H, r: .5 + Math.random() * 1.45,
+          vy: .06 + Math.random() * .16, ph: Math.random() * 6.28, a: .14 + Math.random() * .32,
+          spark: Math.random() < .18
+        });
+        for (let i = 0; i < bokehN; i++) hubL1Bokeh.push({
+          x: Math.random() * hubL1W, y: Math.random() * hubL1H, r: 22 + Math.random() * 44,
+          vx: (Math.random() - .5) * .08, vy: -(0.04 + Math.random() * .09),
+          ph: Math.random() * 6.28, a: .035 + Math.random() * .045
+        });
+      }
+      function tickHubL1(t) {
+        if (!hubL1Ctx || document.hidden) { hubL1Raf = 0; return; }
+        hubL1Ctx.clearRect(0, 0, hubL1W, hubL1H);
+        for (const b of hubL1Bokeh) {
+          if (!hubReduced) { b.x += b.vx; b.y += b.vy; if (b.y < -b.r * 2) { b.y = hubL1H + b.r; b.x = Math.random() * hubL1W; } if (b.x < -b.r * 2) b.x = hubL1W + b.r; else if (b.x > hubL1W + b.r * 2) b.x = -b.r; }
+          const op = b.a * (.7 + .3 * Math.sin(t / 2200 + b.ph));
+          const gr = hubL1Ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+          gr.addColorStop(0, 'rgba(248,218,150,' + op.toFixed(3) + ')');
+          gr.addColorStop(1, 'rgba(201,165,106,0)');
+          hubL1Ctx.fillStyle = gr; hubL1Ctx.beginPath(); hubL1Ctx.arc(b.x, b.y, b.r, 0, 6.283); hubL1Ctx.fill();
+        }
+        for (const d of hubL1Dots) {
+          if (!hubReduced) { d.y += d.vy; d.x += Math.sin(t / 2400 + d.ph) * .15; if (d.y > hubL1H + 4) { d.y = -4; d.x = Math.random() * hubL1W; } }
+          const tw = .55 + .45 * Math.sin(t / 1300 + d.ph);
+          hubL1Ctx.globalAlpha = d.a * tw;
+          hubL1Ctx.fillStyle = d.spark ? 'rgba(246,216,138,1)' : 'rgba(182,126,56,1)';
+          hubL1Ctx.beginPath(); hubL1Ctx.arc(d.x, d.y, d.r, 0, 6.283); hubL1Ctx.fill();
+          hubL1Ctx.globalAlpha = 1;
+        }
+        if (!hubReduced) hubL1Raf = requestAnimationFrame(tickHubL1);
+      }
+      function startHubL1Fx() {
+        if (hubReduced) { initHubL1Fx(); tickHubL1(performance.now()); return; }
+        cancelAnimationFrame(hubL1Raf); initHubL1Fx(); hubL1Raf = requestAnimationFrame(tickHubL1);
+      }
+      function stopHubL1Fx() { cancelAnimationFrame(hubL1Raf); hubL1Raf = 0; if (hubL1Ctx) hubL1Ctx.clearRect(0,0,hubL1W,hubL1H); }
+
+      function sizeHubL2() {
+        if (!hubL2Cv) return;
+        const d = Math.min(devicePixelRatio || 1, 2);
+        const r = hubL2Cv.getBoundingClientRect();
+        hubL2W = r.width || hubL2Cv.clientWidth || 1; hubL2H = r.height || hubL2Cv.clientHeight || 1;
+        hubL2Cv.width = hubL2W * d; hubL2Cv.height = hubL2H * d;
+        hubL2Ctx = hubL2Cv.getContext('2d');
+        hubL2Ctx.setTransform(d, 0, 0, d, 0, 0);
+      }
+      function initHubL2Fx() {
+        sizeHubL2(); if (!hubL2Ctx) return;
+        const lite = document.documentElement.classList.contains('lite');
+        const snowN = lite ? 9 : 18, starN = lite ? 4 : 8, bokehN = lite ? 1 : 2;
+        hubL2Particles = [];
+        for (let i = 0; i < snowN; i++) {
+          const gold = Math.random() < .24;
+          const depth = .4 + Math.random() * .9;
+          hubL2Particles.push({
+            x: Math.random() * hubL2W, y: Math.random() * hubL2H,
+            r: gold ? (.7 + Math.random() * 1.5) : (.8 + depth * 2.1),
+            vy: gold ? (-(.12 + Math.random() * .26)) : (.22 + depth * .48),
+            vx: (Math.random() - .5) * .18,
+            ph: Math.random() * 6.28, sw: .35 + Math.random() * .9,
+            a: gold ? (.2 + Math.random() * .34) : (.14 + depth * .32),
+            gold, crystal: !gold && depth > 1.12 && Math.random() < .35
+          });
+        }
+        hubL2Stars = [];
+        for (let i = 0; i < starN; i++) hubL2Stars.push({
+          x: Math.random() * hubL2W, y: Math.random() * (hubL2H * .72),
+          s: 2 + Math.random() * 4.5, ph: Math.random() * 6.28, sp: .9 + Math.random() * 1.4
+        });
+        hubL2Bokeh = [];
+        for (let i = 0; i < bokehN; i++) hubL2Bokeh.push({
+          x: Math.random() * hubL2W, y: Math.random() * hubL2H,
+          r: 28 + Math.random() * 52, vx: (Math.random() - .5) * .06, vy: -(0.04 + Math.random() * .07),
+          ph: Math.random() * 6.28, a: .035 + Math.random() * .045
+        });
+      }
+      function drawCrystalHub(ctx, x, y, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * r * 1.8, y + Math.sin(a) * r * 1.8);
+        }
+        ctx.stroke();
+      }
+      function tickHubL2(t) {
+        if (!hubL2Ctx || document.hidden) { hubL2Raf = 0; return; }
+        hubL2Ctx.clearRect(0, 0, hubL2W, hubL2H);
+        for (const b of hubL2Bokeh) {
+          if (!hubReduced) { b.x += b.vx; b.y += b.vy; if (b.y < -b.r * 2) { b.y = hubL2H + b.r; b.x = Math.random() * hubL2W; } if (b.x < -b.r * 2) b.x = hubL2W + b.r; else if (b.x > hubL2W + b.r * 2) b.x = -b.r; }
+          const op = b.a * (.7 + .3 * Math.sin(t / 2200 + b.ph));
+          const gr = hubL2Ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+          gr.addColorStop(0, 'rgba(248,218,150,' + op.toFixed(3) + ')');
+          gr.addColorStop(1, 'rgba(201,165,106,0)');
+          hubL2Ctx.fillStyle = gr; hubL2Ctx.beginPath(); hubL2Ctx.arc(b.x, b.y, b.r, 0, 6.283); hubL2Ctx.fill();
+        }
+        for (const s of hubL2Stars) {
+          const op = .14 + .45 * (0.5 + 0.5 * Math.sin(t / 1000 * s.sp + s.ph));
+          hubL2Ctx.save();
+          hubL2Ctx.translate(s.x, s.y);
+          hubL2Ctx.fillStyle = 'rgba(248,228,176,' + op.toFixed(3) + ')';
+          hubL2Ctx.beginPath();
+          const k = s.s * (.7 + .3 * op);
+          hubL2Ctx.moveTo(0, -k); hubL2Ctx.quadraticCurveTo(0, 0, k, 0);
+          hubL2Ctx.quadraticCurveTo(0, 0, 0, k); hubL2Ctx.quadraticCurveTo(0, 0, -k, 0);
+          hubL2Ctx.quadraticCurveTo(0, 0, 0, -k);
+          hubL2Ctx.fill();
+          hubL2Ctx.restore();
+        }
+        for (const p of hubL2Particles) {
+          if (!hubReduced) {
+            p.y += p.vy;
+            p.x += p.vx + Math.sin(t / 2800 + p.ph) * p.sw * .22;
+            if (p.gold && p.y < -12) { p.y = hubL2H + 12; p.x = Math.random() * hubL2W; }
+            else if (!p.gold && p.y > hubL2H + 12) { p.y = -12; p.x = Math.random() * hubL2W; }
+            if (p.x < -16) p.x = hubL2W + 16; else if (p.x > hubL2W + 16) p.x = -16;
+          }
+          if (p.gold) {
+            hubL2Ctx.beginPath(); hubL2Ctx.arc(p.x, p.y, p.r, 0, 6.283);
+            hubL2Ctx.fillStyle = 'rgba(232,196,122,' + (p.a * (.65 + .35 * Math.sin(t / 1300 + p.ph))).toFixed(3) + ')';
+            hubL2Ctx.fill();
+          } else if (p.crystal) {
+            hubL2Ctx.strokeStyle = 'rgba(255,248,236,' + (p.a * .75).toFixed(3) + ')';
+            hubL2Ctx.lineWidth = .75;
+            drawCrystalHub(hubL2Ctx, p.x, p.y, p.r);
+          } else {
+            hubL2Ctx.beginPath(); hubL2Ctx.arc(p.x, p.y, p.r, 0, 6.283);
+            hubL2Ctx.fillStyle = 'rgba(255,247,232,' + p.a.toFixed(3) + ')';
+            hubL2Ctx.fill();
+          }
+        }
+        if (!hubReduced) hubL2Raf = requestAnimationFrame(tickHubL2);
+      }
+      function startHubL2Fx() {
+        if (hubReduced) { initHubL2Fx(); tickHubL2(performance.now()); return; }
+        cancelAnimationFrame(hubL2Raf); initHubL2Fx(); hubL2Raf = requestAnimationFrame(tickHubL2);
+      }
+      function stopHubL2Fx() { cancelAnimationFrame(hubL2Raf); hubL2Raf = 0; if (hubL2Ctx) hubL2Ctx.clearRect(0,0,hubL2W,hubL2H); }
+
+      function startHubReuseFx() { startHubL1Fx(); startHubL2Fx(); }
+      function stopHubReuseFx() { stopHubL1Fx(); stopHubL2Fx(); }
+
+      const _origStartFx3 = startFx, _origStopFx3 = stopFx;
+      startFx = function() { _origStartFx3(); if (!hub.classList.contains('hidden')) startHubReuseFx(); };
+      stopFx = function() { _origStopFx3(); stopHubReuseFx(); };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopHubReuseFx(); else if (!hub.classList.contains('hidden')) startHubReuseFx();
+      });
+
       addEventListener('hashchange', () => applyHash(true));
       addEventListener('popstate', () => applyHash(true));
+      startFx();
+      startHubReuseFx();
       applyHash(true);
     })();
   </script>
