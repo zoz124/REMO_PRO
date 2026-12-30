@@ -6756,57 +6756,59 @@ EOF
     #hubCard2 .hub-meta > * { position: relative; z-index: 1; }
 
 
-    /* ===== HUB BACKGROUND PARTICLE LAYERS (letter selection) ===== */
+    /* ===== HUB BACKGROUND PARTICLE SCENE (letter selection) ===== */
     .hub-card { position: relative; }
-    .fx-layer {
-      position: fixed; top: 0; bottom: 0; overflow: hidden; pointer-events: none;
-      z-index: 0;
+    .fx-scene {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      overflow: hidden;
     }
-    .fx-hearts { left: 0; width: 50vw; }
-    .fx-snow { right: 0; width: 50vw; }
-    #hub .fx-hearts { mask-image: linear-gradient(90deg, #000 60%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent 100%); }
-    #hub .fx-snow { mask-image: linear-gradient(90deg, transparent 0%, #000 40%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
+    .fx-region {
+      position: absolute; overflow: hidden; pointer-events: none;
+    }
+    .fx-region.fx-hearts { left: 0; top: 0; width: 50%; height: 100dvh; }
+    .fx-region.fx-snow   { left: 50%; top: 0; width: 50%; height: 100dvh; }
+    @media (max-width: 780px) {
+      .fx-region.fx-hearts { left: 0; top: 0; width: 100%; height: 50dvh; }
+      .fx-region.fx-snow   { left: 0; top: 50%; width: 100%; height: 50dvh; }
+    }
+    /* soft center seam fade */
+    .fx-region.fx-hearts { mask-image: linear-gradient(90deg, #000 70%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent 100%); }
+    .fx-region.fx-snow   { mask-image: linear-gradient(90deg, transparent 0%, #000 30%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%); }
     .hub-card > .hub-env-wrap, .hub-card > .hub-meta { position: relative; z-index: 1; }
-    /* ensure #hub doesn't clip fixed layers */
-    #hub { overflow: visible; }
+    #hub { overflow-x: visible; }
     /* particles */
-    .fx-layer i { position: absolute; display: block; will-change: transform, opacity; }
-    /* snow flakes depth layers */
-    .fx-snow .flake.near { width: 4px; height: 4px; background: rgba(255,250,240,.95); box-shadow: 0 0 6px rgba(255,250,240,.6); }
-    .fx-snow .flake.mid  { width: 2.5px; height: 2.5px; background: rgba(255,250,240,.75); }
-    .fx-snow .flake.far  { width: 1.5px; height: 1.5px; background: rgba(255,250,240,.5); }
-    /* hearts */
-    .fx-hearts .heart { color: rgba(212,175,55,1); font-size: 12px; line-height: 1; }
-    .fx-hearts .heart.near { font-size: 15px; }
+    .fx-region i { position: absolute; display: block; will-change: transform, opacity; }
+    /* snow flakes depth layers: 3-9px */
+    .fx-snow .flake.far  { width: 3px; height: 3px; background: rgba(255,250,240,.5); }
+    .fx-snow .flake.mid  { width: 5px; height: 5px; background: rgba(255,250,240,.75); }
+    .fx-snow .flake.near { width: 9px; height: 9px; background: rgba(255,250,240,.95); box-shadow: 0 0 6px rgba(255,250,240,.6); border-radius: 50%; }
+    /* hearts: 6-18px */
+    .fx-hearts .heart.far  { font-size: 6px; }
     .fx-hearts .heart.mid  { font-size: 11px; }
-    .fx-hearts .heart.far  { font-size: 8px; }
-    /* keyframes */
+    .fx-hearts .heart.near { font-size: 18px; }
+    .fx-hearts .heart { color: rgba(212,175,55,1); line-height: 1; }
+    /* keyframes: full-height fall */
     @keyframes snowFall {
-      0%   { transform: translate3d(0, -8vh, 0); opacity: 0; }
+      0%   { transform: translate3d(0, -10%, 0); opacity: 0; }
       8%   { opacity: var(--o); }
       92%  { opacity: var(--o); }
-      100% { transform: translate3d(var(--drift), 108vh, 0); opacity: 0; }
+      100% { transform: translate3d(var(--drift), 110%, 0); opacity: 0; }
     }
-    @keyframes heartRise {
-      0%   { transform: translate3d(0, 108vh, 0) scale(.85); opacity: 0; }
+    @keyframes heartFall {
+      0%   { transform: translate3d(0, -10%, 0) rotate(var(--rot0)) scale(.85); opacity: 0; }
       12%  { opacity: var(--o); }
       88%  { opacity: var(--o); }
-      100% { transform: translate3d(var(--sway), -8vh, 0) scale(1.05); opacity: 0; }
+      100% { transform: translate3d(var(--sway), 110%, 0) rotate(var(--rot1)) scale(1.05); opacity: 0; }
     }
     .fx-snow .flake { border-radius: 50%; animation: snowFall var(--dur) linear var(--delay) infinite; }
-    .fx-hearts .heart { animation: heartRise var(--dur) ease-in-out var(--delay) infinite; }
+    .fx-hearts .heart { animation: heartFall var(--dur) ease-in-out var(--delay) infinite; }
     /* hover/focus brighten */
-    #hub:hover .fx-layer, #hub:focus-within .fx-layer { filter: brightness(1.35); transition: filter .25s ease; }
-    /* reduced motion: static, no movement */
+    #hub:hover .fx-scene, #hub:focus-within .fx-scene { filter: brightness(1.35); transition: filter .25s ease; }
+    /* reduced motion: static */
     @media (prefers-reduced-motion: reduce) {
       .fx-snow .flake, .fx-hearts .heart { animation: none !important; opacity: var(--o, .3); }
     }
 
-
-    @media (max-width: 780px) {
-      .fx-hearts { left: 0; right: 0; width: 100vw; top: 0; bottom: 50vh; height: 50vh; }
-      .fx-snow { left: 0; right: 0; width: 100vw; top: 50vh; bottom: 0; height: 50vh; }
-    }
 
   </style>
 </head>
@@ -6853,8 +6855,10 @@ EOF
       <i style="--x:-6%;--y:66%;--s:300px;--t:15s;--d:-10s"></i>
     </div>
     <div class="hub-spot" aria-hidden="true"></div>
-    <div class="fx-layer fx-hearts" aria-hidden="true"></div>
-    <div class="fx-layer fx-snow" aria-hidden="true"></div>
+    <div class="fx-scene" aria-hidden="true">
+      <div class="fx-region fx-hearts"></div>
+      <div class="fx-region fx-snow"></div>
+    </div>
     <div class="hub-inner">
       <header class="hub-head">
         <p class="hub-eyebrow">Zeyad &amp; Reomty</p>
@@ -8378,71 +8382,103 @@ EOF
       /* ===== HUB BG PARTICLE SYSTEM ===== */
       let hubBgFxBuilt = false;
       function isMobileFx() { return matchMedia('(max-width: 780px)').matches; }
+      // deterministic PRNG
+      function makeRng(seed) {
+        let s = seed >>> 0;
+        return function() { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
+      }
+      // avoidance rects (percent of region): reduce density/opacity, no hard empty rects
+      const AVOID = [[40,8,60,22],[35,22,65,34],[30,42,70,72],[35,74,65,90]];
+      function inAvoid(x, y) {
+        for (const r of AVOID) { if (x>=r[0] && x<=r[2] && y>=r[1] && y<=r[3]) return true; }
+        return false;
+      }
       function buildHubBgFx() {
         if (hubBgFxBuilt) return;
         hubBgFxBuilt = true;
-        const snowLayer = document.querySelector('.fx-snow');
-        const heartLayer = document.querySelector('.fx-hearts');
-        const flakeCount = isMobileFx() ? 16 : 30;
-        const heartCount = isMobileFx() ? 8 : 14;
+        const snowRegion = document.querySelector('.fx-region.fx-snow');
+        const heartRegion = document.querySelector('.fx-region.fx-hearts');
+        const mobile = isMobileFx();
+        const flakeCount = mobile ? 20 : 40;
+        const heartCount = mobile ? 14 : 28;
         const layers = ['far','mid','near'];
-        if (snowLayer) {
+        // snow
+        if (snowRegion) {
+          const rng = makeRng(12345);
           const frag = document.createDocumentFragment();
           for (let i = 0; i < flakeCount; i++) {
             const l = layers[i % 3];
             const el = document.createElement('i');
             el.className = 'flake ' + l;
-            const dur = (l === 'near' ? 9 : l === 'mid' ? 13 : 18) + Math.random() * 4;
-            const delay = -Math.random() * dur;
-            const drift = (Math.random() * 40 - 20).toFixed(1) + 'vw';
-            const o = l === 'near' ? 0.85 : l === 'mid' ? 0.6 : 0.35;
-            el.style.left = (Math.random() * 100).toFixed(1) + '%';
+            const dur = 7 + rng() * 9; // 7-16s
+            const delay = -rng() * dur;
+            const drift = (rng() * 24 - 12).toFixed(1);
+            let x = rng() * 100, y = rng() * 100;
+            if (inAvoid(x, y)) x = (x + 18) % 100;
+            const o = (0.25 + rng() * 0.5) * (inAvoid(x,y) ? 0.55 : 1);
+            el.style.left = x.toFixed(1) + '%';
+            el.style.top = '0';
             el.style.setProperty('--dur', dur.toFixed(2) + 's');
             el.style.setProperty('--delay', delay.toFixed(2) + 's');
-            el.style.setProperty('--drift', drift);
-            el.style.setProperty('--o', o.toFixed(2));
+            el.style.setProperty('--drift', drift + 'vw');
+            el.style.setProperty('--o', Math.min(0.75, o).toFixed(2));
             frag.appendChild(el);
           }
-          snowLayer.appendChild(frag);
+          snowRegion.appendChild(frag);
         }
-        if (heartLayer) {
+        // hearts
+        if (heartRegion) {
+          const rng = makeRng(67890);
           const frag = document.createDocumentFragment();
           for (let i = 0; i < heartCount; i++) {
             const l = layers[i % 3];
             const el = document.createElement('i');
             el.className = 'heart ' + l;
-            el.textContent = '♥';
-            const dur = (l === 'near' ? 11 : l === 'mid' ? 15 : 20) + Math.random() * 5;
-            const delay = -Math.random() * dur;
-            const sway = (Math.random() * 30 - 15).toFixed(1) + 'vw';
-            const o = l === 'near' ? 0.45 : l === 'mid' ? 0.3 : 0.15;
-            el.style.left = (Math.random() * 100).toFixed(1) + '%';
+            el.textContent = '\u2665';
+            const dur = 7 + rng() * 9;
+            const delay = -rng() * dur;
+            const sway = (rng() * 16 - 8).toFixed(1);
+            const rot0 = (rng() * 20 - 10).toFixed(1);
+            const rot1 = (rng() * 30 - 15).toFixed(1);
+            let x = rng() * 100, y = rng() * 100;
+            if (inAvoid(x, y)) x = (x + 18) % 100;
+            const o = (0.25 + rng() * 0.5) * (inAvoid(x,y) ? 0.55 : 1);
+            el.style.left = x.toFixed(1) + '%';
+            el.style.top = '0';
             el.style.setProperty('--dur', dur.toFixed(2) + 's');
             el.style.setProperty('--delay', delay.toFixed(2) + 's');
-            el.style.setProperty('--sway', sway);
-            el.style.setProperty('--o', o.toFixed(2));
+            el.style.setProperty('--sway', sway + 'vw');
+            el.style.setProperty('--rot0', rot0 + 'deg');
+            el.style.setProperty('--rot1', rot1 + 'deg');
+            el.style.setProperty('--o', Math.min(0.75, o).toFixed(2));
             frag.appendChild(el);
           }
-          heartLayer.appendChild(frag);
+          heartRegion.appendChild(frag);
         }
       }
       function clearHubBgFx() {
-        document.querySelectorAll('.fx-layer').forEach(el => { el.innerHTML = ''; });
+        document.querySelectorAll('.fx-region').forEach(el => { el.innerHTML = ''; });
         hubBgFxBuilt = false;
       }
       function startHubBgFx() {
         buildHubBgFx();
-        document.querySelectorAll('.fx-layer').forEach(el => el.style.animationPlayState = 'running');
+        document.querySelectorAll('.fx-region').forEach(el => el.style.animationPlayState = 'running');
       }
       function stopHubBgFx() {
-        document.querySelectorAll('.fx-layer').forEach(el => el.style.animationPlayState = 'paused');
+        document.querySelectorAll('.fx-region').forEach(el => el.style.animationPlayState = 'paused');
       }
       // pause when tab hidden
-      const _origVis = document.visibilityState;
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stopHubBgFx(); else if (!hub.classList.contains('hidden')) startHubBgFx();
       });
-
+      // rebuild on resize/orientation
+      let _fxResizeT = 0;
+      addEventListener('resize', () => {
+        clearTimeout(_fxResizeT);
+        _fxResizeT = setTimeout(() => {
+          if (!hub.classList.contains('hidden')) { clearHubBgFx(); startHubBgFx(); }
+        }, 250);
+      });
       // hook into existing startFx/stopFx by wrapping
       const _startFxOrig = startFx;
       const _stopFxOrig = stopFx;
