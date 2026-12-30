@@ -555,8 +555,12 @@
     }
 
     /* Envelope tap-skip cursor hint once seal breaks */
-    #s1[data-can-skip="true"],
+    #s1[data-can-skip="true"] {
+      cursor: pointer
+    }
+
     #c27[data-can-skip="true"] .c27-env-stage {
+      pointer-events: auto;
       cursor: pointer
     }
 
@@ -7775,50 +7779,138 @@
         rs.setProperty('--py', ((e.clientY / innerHeight - .5) * -26) + 'px');
       });
 
-      /* ---------- OPENING ---------- */
+      /* ---------- UNIFIED LETTER 01 STATE MACHINE (4.5s open, 1.5x replay, 0.8s close) ---------- */
       let openTimers = [];
+      let l1State = 'closed', l1CanSkip = false, l1Closing = false;
       const later = (fn, ms) => { const id = setTimeout(fn, ms); openTimers.push(id); return id; };
       function clearOpenTimers() { openTimers.forEach(clearTimeout); openTimers = []; }
+      function setL1State(st, stage = st) {
+        l1State = st;
+        s1.dataset.state = st;
+        s1.dataset.stage = stage;
+        s1.dataset.canSkip = String(st === 'opening' && l1CanSkip);
+      }
 
-      function flipIn() {
+      function focusEl(el) {
+        if (!el) return;
+        try { el.focus({ preventScroll: true }); } catch (_) { }
+      }
+
+      function flipIn(unfoldMs = 1200) {
         const lr = envLetter.getBoundingClientRect();
         sheet.style.transition = 'none'; sheet.style.transform = 'none';
         const sr = sheet.getBoundingClientRect();
-        const dx = (lr.left + lr.width / 2) - (sr.left + sr.width / 2);
-        const dy = (lr.top + lr.height / 2) - (sr.top + sr.height / 2);
-        const sx = lr.width / sr.width, sy = lr.height / sr.height;
+        const hasRect = lr.width > 40 && sr.width > 40;
+        const dx = hasRect ? (lr.left + lr.width / 2) - (sr.left + sr.width / 2) : 0;
+        const dy = hasRect ? (lr.top + lr.height / 2) - (sr.top + sr.height / 2) : 50;
+        const sx = hasRect ? lr.width / sr.width : .6;
+        const sy = hasRect ? lr.height / sr.height : .6;
         s2.style.transition = 'none'; s2.style.visibility = 'visible'; s2.style.opacity = '1';
-        sheet.style.transform = `translate(${dx}px,${dy}px) scale(${sx},${sy}) rotate(-1.2deg)`;
+        sheet.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)}) perspective(1300px) rotateX(18deg) rotate(-1.2deg)`;
         s2.classList.add('show');
         document.body.classList.add('reading');
         s1.classList.add('leave');
         void sheet.offsetWidth;
-        sheet.style.transition = 'transform 1.5s cubic-bezier(.16,1,.3,1)';
+        sheet.style.transition = `transform ${Math.max(10, unfoldMs)}ms cubic-bezier(.16,1,.3,1)`;
         sheet.style.transform = 'none';
         s2.style.transition = ''; s2.style.visibility = ''; s2.style.opacity = '';
-        later(() => { sheet.style.transition = ''; sheet.style.transform = ''; }, 1650);
+        later(() => { sheet.style.transition = ''; sheet.style.transform = ''; }, unfoldMs + 80);
         boost();
         armLetterFinish();
       }
 
-      function open() {
-        if (opened) return; opened = true;
-        document.body.classList.add('started', 'in-l1');
-        s1.classList.remove('dormant');
-        startMusic();
-        env.setAttribute('aria-label', 'Opening the envelope');
-        sfx('snap');
-        later(() => sfx('flap'), T.flap + 40);
-        later(() => sfx('paper'), T.slide + 60);
-        if (typeof emitSealDust === 'function') emitSealDust();
-        env.classList.add('breaking');                                 // 1. seal cracks into two halves
-        later(() => { env.classList.add('open'); s1.classList.add('go'); setScene('ENVELOPE_OPENING'); }, T.flap); // 2. flap opens in 3D
-        later(() => flap.classList.add('behind'), T.flap + 520);       //    flap passes behind the letter
-        later(() => { env.classList.add('slide'); setScene('PAPER_EMERGENCE'); }, T.slide); // 3. torn letter slides out of the pocket
-        later(() => { flipIn(); setScene('LETTER_REVEAL'); }, T.flip); // 4. letter grows into the final sheet
-        later(() => { s1.style.display = 'none'; }, T.flip + 1700);
+      function completeL1OpenInstant(thenClose = false) {
+        clearOpenTimers();
+        l1CanSkip = false;
+        s2.classList.add('instant');
+        s1.style.display = 'none';
+        s1.classList.add('leave', 'go');
+        env.classList.remove('flap-half');
+        env.classList.add('breaking', 'open', 'slide');
+        s2.classList.add('show', 'ready');
+        document.body.classList.add('reading');
+        sheet.style.transition = ''; sheet.style.transform = '';
+        finishLetter();
+        setL1State('open', 'open');
+        void s2.offsetWidth;
+        requestAnimationFrame(() => {
+          s2.classList.remove('instant');
+          if (thenClose) closeLetter1ToHub();
+          else focusEl($('#l1Sheet'));
+        });
       }
-      env.addEventListener('click', open);
+
+      function open(speed = 1) {
+        if (l1State !== 'closed' || l1Closing) return;
+        const mul = still ? 0 : (1 / speed);
+        const ms = v => Math.round(v * mul);
+        opened = true;
+        l1CanSkip = false;
+        s2.classList.toggle('fast-replay', speed > 1.01);
+        document.body.classList.add('started', 'in-l1');
+        s1.classList.remove('dormant', 'closing', 'leave', 'go');
+        s1.style.display = '';
+        env.classList.remove('breaking', 'flap-half', 'open', 'slide');
+        env.setAttribute('aria-label', 'Opening the envelope');
+        startMusic();
+        setL1State('opening', 'anticipation');
+        if (still) {
+          completeL1OpenInstant(false);
+          return;
+        }
+        // 1) Anticipation (0.4s) -> 2) Seal break (0.6s) -> 3) Flap opens (0.8s, 2-stage Z handoff at 90°)
+        // 4) Emerge (1.0s) -> 5) Unfold (1.2s) -> 6) Settle (0.5s)  [TOTAL = 4.5s @ 1x, 3.0s @ 1.5x]
+        later(() => {
+          setL1State('opening', 'seal');
+          env.classList.add('breaking');
+          sfx('snap');
+          if (typeof emitSealDust === 'function') emitSealDust();
+        }, ms(400));
+        later(() => {
+          l1CanSkip = true;
+          s1.dataset.canSkip = 'true';
+        }, ms(480));
+        later(() => {
+          setL1State('opening', 'flap');
+          s1.classList.add('go');
+          env.classList.add('flap-half');
+          sfx('flap');
+          setScene('ENVELOPE_OPENING');
+        }, ms(1000));
+        later(() => {
+          env.classList.remove('flap-half');
+          env.classList.add('open');
+        }, ms(1400));
+        later(() => {
+          setL1State('opening', 'emerge');
+          env.classList.add('slide');
+          sfx('paper');
+          setScene('PAPER_EMERGENCE');
+        }, ms(1800));
+        later(() => {
+          setL1State('opening', 'unfold');
+          flipIn(ms(1200));
+          setScene('LETTER_REVEAL');
+        }, ms(2800));
+        later(() => {
+          setL1State('opening', 'settle');
+          s1.style.display = 'none';
+        }, ms(4000));
+        later(() => {
+          l1CanSkip = false;
+          setL1State('open', 'open');
+          finishLetter();
+          focusEl($('#l1Sheet'));
+        }, ms(4500));
+      }
+
+      env.addEventListener('click', () => {
+        if (l1State === 'closed') open(1);
+        else if (l1State === 'opening' && l1CanSkip) completeL1OpenInstant(false);
+      });
+      s1.addEventListener('click', e => {
+        if (e.target === s1 && l1State === 'opening' && l1CanSkip) completeL1OpenInstant(false);
+      });
 
       /* ---------- LETTER FINISH / SCROLL FLOW ---------- */
       const htmlEl = document.documentElement;
@@ -8583,28 +8675,13 @@
       }
       counterNext.addEventListener('click', goAlbum);
 
-      /* ---- read the letter again ---- */
+      /* ---- read the letter again (1.5x replay speed) ---- */
       function replayLetter() {
-        disarm();
-        htmlEl.classList.remove('can-scroll');
-        window.scrollTo(0, 0);
-        letterFinished = true; clearTimeout(finishFallback);
-        finaleEl.classList.add('noanim');
-        album.classList.add('noanim');
-        resetAlbum();
-        resetCounterEntrance();
-        resetMemoriesEntrance();
-        void finaleEl.offsetWidth; void album.offsetWidth;
-        finaleEl.classList.remove('noanim');
-        album.classList.remove('noanim');
-        s2.classList.remove('show', 'ready');
-        sheet.style.transition = ''; sheet.style.transform = '';
-        s2.classList.add('reset');
-        void s2.offsetWidth;
-        s2.classList.remove('reset');
-        void s2.offsetWidth;
-        s2.classList.add('show');
-        armLetterFinish();
+        resetLetter1();
+        s1.classList.remove('dormant');
+        document.body.classList.add('started', 'in-l1');
+        void s1.offsetWidth;
+        open(1.5);
       }
       $('#replayBtn').addEventListener('click', replayLetter);
 
@@ -8717,6 +8794,8 @@
         disarm();
         clearTimeout(finishFallback);
         letterFinished = false; sigNameDone = false; sigPathDone = false; opened = false;
+        l1CanSkip = false; l1Closing = false;
+        setL1State('closed', 'closed');
         htmlEl.classList.remove('can-scroll');
         window.scrollTo(0, 0);
         document.body.classList.remove('reading', 'in-l1');
@@ -8725,16 +8804,15 @@
         void finaleEl.offsetWidth; void album.offsetWidth;
         finaleEl.classList.remove('noanim'); album.classList.remove('noanim');
         s2.classList.add('reset');
-        s2.classList.remove('show', 'ready');
+        s2.classList.remove('show', 'ready', 'closing', 'instant', 'fast-replay');
         sheet.style.transition = ''; sheet.style.transform = '';
         void s2.offsetWidth;
         s2.classList.remove('reset');
         s1.style.display = '';
-        s1.classList.remove('leave', 'go', 'from-hub');
+        s1.classList.remove('leave', 'go', 'from-hub', 'closing');
         s1.classList.add('dormant');
-        env.classList.remove('breaking', 'open', 'slide');
+        env.classList.remove('breaking', 'flap-half', 'open', 'slide');
         env.setAttribute('aria-label', 'Open the envelope');
-        flap.classList.remove('behind');
         // Reset cracked wax seal clones cleanly
         document.querySelectorAll('#env .seal').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
       }
@@ -8976,9 +9054,41 @@
         c27PenRaf = requestAnimationFrame(step);
       }
 
-      function playLetter27Sequence(flipFromEnv = false) {
+      let l2State = 'closed', l2CanSkip = false, l2Closing = false, l2Speed = 1;
+      function setL2State(st, stage = st) {
+        l2State = st;
+        c27.dataset.state = st;
+        c27.dataset.stage = stage;
+        c27.dataset.canSkip = String(st === 'opening' && l2CanSkip);
+      }
+      function completeL2OpenInstant(thenClose = false) {
         clear27Timers();
-        c27.classList.remove('letter-in', 'text-in', 'complete', 'sig-sweep');
+        l2CanSkip = false;
+        c27.classList.add('instant');
+        c27.classList.remove('unlocking', 'env-phase', 'env-ready', 'env-fade');
+        c27.classList.add('unlocked', 'letter-in', 'text-in', 'sig-sweep', 'complete');
+        if (!c27Body.innerHTML.trim()) buildLetter27DOM();
+        const nm = $('#c27Nm2'), path = $('#c27SigPath'), nib = $('#c27Nib');
+        if (nm) nm.style.clipPath = 'inset(-30% -8% -30% -5%)';
+        if (path) path.style.strokeDashoffset = '0';
+        if (nib) nib.style.opacity = '0';
+        c27Sheet.style.transition = ''; c27Sheet.style.transform = ''; c27Sheet.style.opacity = ''; c27Sheet.style.filter = '';
+        setL2State('open', 'open');
+        void c27.offsetWidth;
+        requestAnimationFrame(() => {
+          c27.classList.remove('instant');
+          if (thenClose) closeLetter2ToHub();
+          else focusEl(c27Sheet);
+        });
+      }
+
+      function playLetter27Sequence(flipFromEnv = false, speed = 1) {
+        clear27Timers();
+        l2Speed = speed;
+        const mul = still ? 0 : (1 / speed);
+        const ms = v => Math.round(v * mul);
+        c27.classList.toggle('fast-replay', speed > 1.01);
+        c27.classList.remove('letter-in', 'text-in', 'complete', 'sig-sweep', 'closing');
         c27.scrollTop = 0;
         let lr = null;
         if (flipFromEnv && c27Epaper) {
@@ -8987,12 +9097,11 @@
         buildLetter27DOM();
         void c27Body.offsetWidth;
         if (still) {
-          c27.classList.remove('env-phase', 'env-ready', 'env-fade');
-          c27.classList.add('unlocked', 'letter-in', 'text-in');
-          animateSignature27(() => { c27.classList.add('sig-sweep', 'complete'); });
+          completeL2OpenInstant(false);
           return;
         }
         if (flipFromEnv && lr && lr.width > 40) {
+          setL2State('opening', 'unfold');
           c27Sheet.style.transition = 'none';
           c27Sheet.style.transform = 'none';
           c27Sheet.style.opacity = '1';
@@ -9002,36 +9111,48 @@
           const dx = (lr.left + lr.width / 2) - (sr.left + sr.width / 2);
           const dy = (lr.top + lr.height / 2) - (sr.top + sr.height / 2);
           const sx = lr.width / sr.width, sy = lr.height / sr.height;
-          c27Sheet.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)}) rotate(1.4deg)`;
+          c27Sheet.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)}) perspective(1300px) rotateX(18deg) rotate(1.4deg)`;
           c27.classList.add('env-fade');
           void c27Sheet.offsetWidth;
-          c27Sheet.style.transition = 'transform 1.45s cubic-bezier(.16,1,.3,1)';
+          c27Sheet.style.transition = `transform ${ms(1200)}ms cubic-bezier(.16,1,.3,1)`;
           c27Sheet.style.transform = 'none';
           c27.classList.add('letter-in');
           later27(() => {
+            setL2State('opening', 'settle');
             c27.classList.remove('env-phase', 'env-ready', 'env-fade');
             c27Sheet.style.transition = '';
             c27Sheet.style.transform = '';
             c27Sheet.style.opacity = '';
             c27Sheet.style.filter = '';
-          }, 1500);
-          later27(() => { c27.classList.add('text-in'); }, 1150);
+          }, ms(1200));
+          later27(() => { c27.classList.add('text-in'); }, ms(520));
+          later27(() => {
+            l2CanSkip = false;
+            setL2State('open', 'open');
+            focusEl(c27Sheet);
+          }, ms(1700));
           later27(() => {
             animateSignature27(() => {
               c27.classList.add('sig-sweep');
-              later27(() => c27.classList.add('complete'), 220);
+              later27(() => c27.classList.add('complete'), ms(200));
             });
-          }, 6320);
+          }, ms(5400));
           return;
         }
-        later27(() => { c27.classList.add('letter-in'); sfx('paper'); }, 80);
-        later27(() => { c27.classList.add('text-in'); }, 1550);
+        // Replay (1.5x) re-runs envelope & unfold smoothly
+        later27(() => { c27.classList.add('letter-in'); sfx('paper'); }, ms(80));
+        later27(() => { c27.classList.add('text-in'); }, ms(900));
+        later27(() => {
+          l2CanSkip = false;
+          setL2State('open', 'open');
+          focusEl(c27Sheet);
+        }, ms(1400));
         later27(() => {
           animateSignature27(() => {
             c27.classList.add('sig-sweep');
-            later27(() => c27.classList.add('complete'), 220);
+            later27(() => c27.classList.add('complete'), ms(200));
           });
-        }, 6760);
+        }, ms(5200));
       }
 
       function emit27EnvBurst() {
@@ -9052,12 +9173,13 @@
 
       function resetLock27UI() {
         c27Unlocked = false;
-        c27.classList.remove('unlocking', 'env-phase', 'env-ready', 'env-fade', 'unlocked', 'letter-in', 'text-in', 'complete', 'sig-sweep');
+        l2CanSkip = false; l2Closing = false;
+        setL2State('closed', 'closed');
+        c27.classList.remove('unlocking', 'env-phase', 'env-ready', 'env-fade', 'unlocked', 'letter-in', 'text-in', 'complete', 'sig-sweep', 'closing', 'instant', 'fast-replay');
         if (c27Env) {
-          c27Env.classList.remove('glint', 'breaking', 'open', 'slide');
+          c27Env.classList.remove('glint', 'breaking', 'flap-half', 'open', 'slide');
           c27Env.querySelectorAll('.c27-eseal').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
         }
-        if (c27Eflap) c27Eflap.classList.remove('behind');
         if (c27Sheet) { c27Sheet.style.transition = ''; c27Sheet.style.transform = ''; c27Sheet.style.opacity = ''; c27Sheet.style.filter = ''; }
         c27Body.innerHTML = '';
         c27Pass.value = '';
@@ -9281,7 +9403,31 @@
           }
         } catch (_) { }
       }
-      function showHub(fromHistory = false) {
+      let lastTriggerEl = null;
+      function closeLetter1ToHub() {
+        if (l1Closing) return;
+        if (l1State === 'opening') { completeL1OpenInstant(true); return; }
+        l1Closing = true;
+        setL1State('closing', 'closing');
+        s2.classList.add('closing');
+        s1.classList.add('closing');
+        setTimeout(() => {
+          l1Closing = false;
+          showHub(false, hubCard1);
+        }, still ? 10 : 800);
+      }
+      function closeLetter2ToHub() {
+        if (l2Closing) return;
+        if (l2State === 'opening') { completeL2OpenInstant(true); return; }
+        l2Closing = true;
+        setL2State('closing', 'closing');
+        c27.classList.add('closing');
+        setTimeout(() => {
+          l2Closing = false;
+          showHub(false, hubCard2);
+        }, still ? 10 : 800);
+      }
+      function showHub(fromHistory = false, restoreEl = null) {
         view = 'hub';
         document.body.classList.remove('in-2027', 'in-finale');
         c27.setAttribute('aria-hidden', 'true');
@@ -9296,11 +9442,14 @@
         hub.classList.remove('hidden', 'picked-1', 'picked-2');
         startFx();
         if (!fromHistory) setRouteHash('');
+        const target = restoreEl || lastTriggerEl;
+        if (target) setTimeout(() => focusEl(target), still ? 10 : 60);
       }
 
       function enterLetter1(fromHub = true, fromHistory = false) {
         if (hubBusy) return;
         view = 'l1';
+        lastTriggerEl = hubCard1;
         if (fromHub) sfx('select');
         document.body.classList.add('started', 'in-l1');
         document.body.classList.remove('in-2027', 'in-finale');
@@ -9310,12 +9459,12 @@
         if (!fromHistory) setRouteHash('#letter1');
         const go = () => {
           s1.style.display = '';
-          s1.classList.remove('dormant', 'leave', 'go');
+          s1.classList.remove('dormant', 'leave', 'go', 'closing');
           if (fromHub) s1.classList.add('from-hub');
           else s1.classList.remove('from-hub');
           void s1.offsetWidth;
-          if (fromHub) later(open, still ? 0 : 260);
-          else open();
+          if (fromHub) later(() => open(1), still ? 0 : 120);
+          else open(1);
         };
         if (fromHub) hideHubWithPick('picked-1', go);
         else { hub.classList.add('hidden'); go(); }
@@ -9324,6 +9473,7 @@
       function enterLetter2(fromHub = true, fromHistory = false) {
         if (hubBusy) return;
         view = 'l2';
+        lastTriggerEl = hubCard2;
         if (fromHub) sfx('select');
         document.body.classList.add('started', 'in-2027');
         document.body.classList.remove('in-finale');
@@ -9336,7 +9486,7 @@
           c27.setAttribute('aria-hidden', 'false');
           c27.classList.add('open');
           start27Fx();
-          setTimeout(() => { try { c27Pass.focus({ preventScroll: true }); } catch (_) { } }, still ? 20 : 750);
+          setTimeout(() => focusEl(c27Pass), still ? 20 : 750);
         };
         if (fromHub) hideHubWithPick('picked-2', go);
         else {
@@ -9359,12 +9509,12 @@
 
       hubCard1.addEventListener('click', () => enterLetter1(true));
       hubCard2.addEventListener('click', () => enterLetter2(true));
-      hubBackDock.addEventListener('click', () => showHub(false));
-      finaleToHub.addEventListener('click', () => showHub(false));
+      hubBackDock.addEventListener('click', () => closeLetter1ToHub());
+      finaleToHub.addEventListener('click', () => closeLetter1ToHub());
       finaleTo27.addEventListener('click', () => enterLetter2(false));
-      c27BackTop.addEventListener('click', () => showHub(false));
-      c27ToHub.addEventListener('click', () => showHub(false));
-      c27Replay.addEventListener('click', () => { if (c27Unlocked) playLetter27Sequence(false); });
+      c27BackTop.addEventListener('click', () => closeLetter2ToHub());
+      c27ToHub.addEventListener('click', () => closeLetter2ToHub());
+      c27Replay.addEventListener('click', () => { if (c27Unlocked) startLetter27Envelope(1.5); });
       c27Relock.addEventListener('click', () => {
         clear27Timers();
         resetLock27UI();
@@ -9378,6 +9528,63 @@
         c27Pass.type = show ? 'text' : 'password';
         c27Pass.focus({ preventScroll: true });
       });
+
+      function startLetter27Envelope(speed = 1) {
+        clear27Timers();
+        const mul = still ? 0 : (1 / speed);
+        const ms = v => Math.round(v * mul);
+        l2CanSkip = false;
+        c27.classList.remove('unlocked', 'letter-in', 'text-in', 'complete', 'sig-sweep', 'env-fade', 'closing', 'instant');
+        c27.classList.toggle('fast-replay', speed > 1.01);
+        c27Env.classList.remove('glint', 'breaking', 'flap-half', 'open', 'slide');
+        c27Env.querySelectorAll('.c27-eseal').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+        setL2State('opening', 'anticipation');
+        if (still) {
+          c27.classList.remove('unlocking');
+          playLetter27Sequence(false, speed);
+          return;
+        }
+        // Bring in 3D envelope -> 0.4s anticipation -> 0.6s seal break -> 0.8s 2-stage Z flap -> 1.0s emerge -> 1.2s unfold -> 0.5s settle
+        c27.classList.remove('unlocking');
+        c27.classList.add('env-phase');
+        void c27Env.offsetWidth;
+        c27.classList.add('env-ready');
+        setScene('ENVELOPE_OPENING');
+        later27(() => { c27Env.classList.add('glint'); }, ms(220));
+        later27(() => {
+          setL2State('opening', 'seal');
+          c27Env.classList.add('breaking');
+          sfx('snap');
+          emit27EnvBurst();
+        }, ms(400));
+        later27(() => { l2CanSkip = true; c27.dataset.canSkip = 'true'; }, ms(480));
+        later27(() => {
+          setL2State('opening', 'flap');
+          c27Env.classList.add('flap-half');
+          sfx('flap');
+        }, ms(1000));
+        later27(() => {
+          c27Env.classList.remove('flap-half');
+          c27Env.classList.add('open');
+        }, ms(1400));
+        later27(() => {
+          setL2State('opening', 'emerge');
+          setScene('PAPER_EMERGENCE');
+          c27Env.classList.add('slide');
+          sfx('paper');
+        }, ms(1800));
+        later27(() => {
+          setScene('LETTER_REVEAL');
+          playLetter27Sequence(true, speed);
+        }, ms(2800));
+      }
+
+      const c27EnvStage = $('#c27EnvStage');
+      if (c27EnvStage) {
+        c27EnvStage.addEventListener('click', () => {
+          if (l2State === 'opening' && l2CanSkip) completeL2OpenInstant(false);
+        });
+      }
 
       // Password form submit
       let c27Checking = false;
@@ -9403,7 +9610,7 @@
           c27Pass.focus({ preventScroll: true });
           return;
         }
-        // Correct password — dissolve lock card, open physical 2027 3D envelope, then FLIP paper into full letter!
+        // Correct password — dissolve lock card, then run exact 4.5s physical 3D envelope sequence!
         c27Unlocked = true;
         c27Err.classList.remove('show');
         c27Pass.blur();
@@ -9412,33 +9619,10 @@
         c27.classList.add('unlocking');
         if (still) {
           c27.classList.remove('unlocking');
-          playLetter27Sequence(false);
+          playLetter27Sequence(false, 1);
           return;
         }
-        // Step 1: Bring in the physical 2027 3D envelope
-        later27(() => {
-          setScene('ENVELOPE_OPENING');
-          c27.classList.remove('unlocking');
-          c27.classList.add('env-phase');
-          void c27Env.offsetWidth;
-          c27.classList.add('env-ready');
-        }, 720);
-        // Step 2: Brief golden reflection across the 2027 wax seal
-        later27(() => { c27Env.classList.add('glint'); }, 1350);
-        // Step 3: Crack wax seal into two halves + part satin ribbon + burst dust
-        later27(() => {
-          c27Env.classList.add('breaking');
-          sfx('snap');
-          emit27EnvBurst();
-        }, 1680);
-        // Step 4: Rotate gold-foil flap open in 3D
-        later27(() => { c27Env.classList.add('open'); sfx('flap'); }, 2040);
-        // Step 5: Drop flap behind emerging letter paper
-        later27(() => { if (c27Eflap) c27Eflap.classList.add('behind'); }, 2560);
-        // Step 6: Slide torn 2027 paper up out of the envelope pocket
-        later27(() => { setScene('PAPER_EMERGENCE'); c27Env.classList.add('slide'); sfx('paper'); }, 2680);
-        // Step 7: True FLIP morph directly from the emerging paper into #c27Sheet
-        later27(() => { setScene('LETTER_REVEAL'); playLetter27Sequence(true); }, 3960);
+        later27(() => startLetter27Envelope(1), 520);
       });
 
       // Clear error softly as user types
@@ -9446,9 +9630,11 @@
         if (c27Err.classList.contains('show')) c27Err.classList.remove('show');
       });
 
-      // Escape closes 2027 back to selection hub
+      // Escape closes active letter cleanly (skips to open first if currently opening, then closes 0.8s)
       addEventListener('keydown', e => {
-        if (e.key === 'Escape' && view === 'l2') showHub(false);
+        if (e.key !== 'Escape') return;
+        if (view === 'l2') closeLetter2ToHub();
+        else if (view === 'l1') closeLetter1ToHub();
       });
 
       // Subtle restrained magnetic pull (±4px max, fine-pointer hover devices only, never flees pointer)
