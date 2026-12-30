@@ -142,9 +142,11 @@ async function handleApi(req, env, url) {
   if (m !== 'GET' && badOrigin(req)) return J({ error: 'origin' }, 403);
   if (!(await tokenOk(bearer(req), id, row.hash))) return J({ error: 'auth' }, 403);
 
-  // ---- update letter ----
+  // ---- update letter ---- needs the delete code too
   if (!action && m === 'PUT') {
     const b = await readJson(req) || {};
+    const code = (req.headers.get('x-delete-code') || (typeof b.deleteCode === 'string' ? b.deleteCode : '')).trim();
+    if (code !== DELETE_CODE) return J({ error: 'delete-code' }, 403);
     const title = clean(b.title, 120);
     const sender = clean(b.sender, 120) || 'Rahma';
     const body = clean(b.body, 20000);

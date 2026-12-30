@@ -198,6 +198,7 @@
       <h3 class="rm-h" lang="ar" dir="rtl">رسائل رحمة</h3>
       <p class="rm-sub" lang="ar" dir="rtl">اكتبي جوابك بنفسك… بباسورد وصور ميمورز</p>
     </div>
+    <div class="rm-search"><input id="rmSearch" type="search" placeholder="ابحثي في الرسائل…" aria-label="بحث" dir="rtl" autocomplete="off"></div>
     <div class="rm-grid" id="rmGrid"></div>`;
     const note = inner.querySelector('.hub-note');
     inner.insertBefore(sec, note || null);
@@ -216,6 +217,18 @@
       <div class="hub-meta"><span class="hub-idx">New letter</span><span class="hub-name" lang="ar" dir="rtl">جواب جديد</span><span class="hub-desc" lang="ar" dir="rtl">بباسورد من اختيارك</span></div>`;
     newBtn.addEventListener('click', () => openEditor(null));
     grid.appendChild(newBtn);
+
+    const inp = document.getElementById('rmSearch');
+    if (inp && !inp._bound) {
+      inp._bound = true;
+      inp.addEventListener('input', () => {
+        const q = inp.value.trim().toLowerCase();
+        document.querySelectorAll('#rmGrid .rm-card').forEach(c => {
+          if (c.classList.contains('rm-newcard')) { c.style.display = ''; return; }
+          c.style.display = (!q || (c.textContent || '').toLowerCase().includes(q)) ? '' : 'none';
+        });
+      });
+    }
 
     state.letters.forEach((l, i) => {
       const b = h('button', 'hub-card rm-card', { type: 'button', 'aria-label': 'Open letter: ' + l.title });
@@ -249,7 +262,7 @@
     if (document.getElementById('rmOverlay')) return;
 
     const ov = h('div', 'rm-ov', { id: 'rmOverlay' });
-    ov.innerHTML = `<div class="rm-bokeh" aria-hidden="true">
+    ov.innerHTML = `<canvas class="rm-petals" aria-hidden="true"></canvas><div class="rm-bokeh" aria-hidden="true">
         <i style="--x:-6%;--y:8%;--s:300px;--t:17s;--d:-3s;--dx:20px;--dy:-14px"></i>
         <i style="--x:70%;--y:2%;--s:240px;--t:14s;--d:-8s;--dx:-18px;--dy:16px"></i>
         <i style="--x:78%;--y:58%;--s:340px;--t:19s;--d:-5s;--dx:-22px;--dy:-16px"></i>
@@ -263,17 +276,23 @@
     $('#rmClose').addEventListener('click', closeViewer);
 
     const ed = h('div', 'rm-ed', { id: 'rmEditor' });
-    ed.innerHTML = `<form class="rm-form" id="rmForm" novalidate>
+    ed.innerHTML = `<canvas class="rm-petals" aria-hidden="true"></canvas><form class="rm-form" id="rmForm" novalidate>
       <h3 class="rm-ed-h" id="rmEdTitle" lang="ar" dir="rtl">اكتبي جواب جديد</h3>
       <label class="rm-f"><span lang="ar" dir="rtl">اسم الجواب</span>
         <input class="rm-i" id="rmETitle" type="text" maxlength="120" placeholder="To My Fav Person" dir="auto" autocomplete="off"></label>
       <label class="rm-f"><span lang="ar" dir="rtl">من (التوقيع)</span>
         <input class="rm-i" id="rmEFrom" type="text" maxlength="120" placeholder="Rahma" dir="auto" autocomplete="off"></label>
       <label class="rm-f"><span lang="ar" dir="rtl">الجواب</span>
-        <textarea class="rm-i" id="rmEBody" rows="8" maxlength="20000" lang="ar" dir="rtl" placeholder="اكتبي جوابك هنا…"></textarea></label>
+        <textarea class="rm-i" id="rmEBody" rows="8" maxlength="20000" lang="ar" dir="rtl" placeholder="اكتبي جوابك هنا…"></textarea>
+        <small class="rm-ed-hint" id="rmECount" dir="ltr">0 / 20000</small></label>
       <label class="rm-f"><span lang="ar" dir="rtl" id="rmEPwLabel">الباسورد (من اختيارك)</span>
         <input class="rm-i" id="rmEPw" type="password" maxlength="100" autocomplete="new-password" dir="ltr">
         <small class="rm-ed-hint" lang="ar" dir="rtl" id="rmEPwHint">3 حروف على الأقل. اللي معاه الباسورد بس هو اللي يقدر يفتح الجواب.</small></label>
+      <div class="rm-f" id="rmECodeWrap" style="display:none">
+        <span lang="ar" dir="rtl">كود المسح (للتعديل)</span>
+        <input class="rm-i" id="rmECode" type="password" inputmode="numeric" maxlength="20" autocomplete="off" dir="ltr" placeholder="15240212">
+        <small class="rm-ed-hint" lang="ar" dir="rtl">للتعديل لازم كود المسح (15240212).</small>
+      </div>
       <fieldset class="rm-fs">
         <legend lang="ar" dir="rtl">Memories · صور</legend>
         <div class="rm-ephotos" id="rmEPhotos"></div>
@@ -313,6 +332,11 @@
     $('#rmForm').addEventListener('submit', saveEditor);
     $('#rmECancel').addEventListener('click', () => { if (!edBusy) closeEditor(); });
     $('#rmEFiles').addEventListener('change', onFilesPicked);
+    ['rmETitle', 'rmEFrom', 'rmEBody', 'rmEPw', 'rmECode'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => { edDirty = true; if (id === 'rmEBody') updateCount(); });
+    });
+    updateCount();
     $('#rmDelForm').addEventListener('submit', submitDelete);
     $('#rmDelCancel').addEventListener('click', () => { if (!delBusy) closeDeleteModal(); });
     $('#rmDelIn').addEventListener('input', () => $('#rmDelErr').classList.remove('show'));
@@ -329,11 +353,12 @@
 
   /* ---------- reader ---------- */
   const stage = () => $('#rmStage');
-  const showOverlay = () => { $('#rmOverlay').hidden = false; };
+  const showOverlay = () => { const ov = $('#rmOverlay'); ov.hidden = false; startPetals(ov); };
   function closeViewer() {
     const ov = $('#rmOverlay');
     if (!ov) return;
     clearStageTimers();
+    stopPetals();
     ov.hidden = true;
     stage().textContent = '';
     state.current = null;
@@ -482,15 +507,26 @@
 
     const foot = h('footer', 'rm-s-foot');
     const date = h('span', 'rm-s-date');
-    try { date.textContent = new Date(L.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { }
+    try {
+      const created = new Date(L.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      date.textContent = 'كتبت في ' + created;
+      if (L.updatedAt && Number(L.updatedAt) !== Number(L.createdAt)) {
+        const edited = new Date(L.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        date.textContent += ' · عدّلت في ' + edited;
+      }
+    } catch (_) { }
     const edit = h('button', 'rm-btn line small', { type: 'button', text: 'تعديل الجواب', lang: 'ar', dir: 'rtl' });
+    const copy = h('button', 'rm-btn line small', { type: 'button', text: 'نسخ الجواب', lang: 'ar', dir: 'rtl' });
     const del = h('button', 'rm-btn line small', { type: 'button', text: 'مسح الجواب', lang: 'ar', dir: 'rtl' });
     edit.addEventListener('click', () => openEditor({
       id: L.id, title: L.title, sender: L.sender, body: L.body,
       media: M.map(m => ({ mid: m.id, url: m.url, caption: m.caption || '' }))
     }));
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(L.title + '\n\n' + L.body); copy.textContent = 'تم النسخ ✓'; setTimeout(() => { copy.textContent = 'نسخ الجواب'; }, 1400); } catch (_) { }
+    });
     del.addEventListener('click', deleteCurrent);
-    foot.append(date, edit, del);
+    foot.append(date, edit, copy, del);
     sheet.appendChild(foot);
 
     const st = stage();
@@ -565,6 +601,7 @@
 
   /* ---------- editor ---------- */
   let editing = null;
+  let edDirty = false;
   let edPhotos = [];
   let edRemoved = [];
   let edBusy = false;
@@ -573,6 +610,11 @@
     editing = init ? { id: init.id } : null;
     edPhotos = init ? (init.media || []).map(m => ({ kind: 'old', mid: m.mid, url: m.url, caption: m.caption || '' })) : [];
     edRemoved = [];
+    edDirty = false;
+    const codeWrap = document.getElementById('rmECodeWrap');
+    if (codeWrap) codeWrap.style.display = editing ? '' : 'none';
+    const codeIn = document.getElementById('rmECode');
+    if (codeIn) codeIn.value = '';
     $('#rmEdTitle').textContent = editing ? 'تعديل الجواب' : 'اكتبي جواب جديد';
     $('#rmETitle').value = init ? (init.title || '') : '';
     $('#rmEFrom').value = init ? (init.sender || '') : '';
@@ -584,15 +626,23 @@
     $('#rmEFiles').value = '';
     renderEditorPhotos();
     const ed = $('#rmEditor');
+    stopPetals();
     ed.hidden = false;
     ed.scrollTop = 0;
+    startPetals(ed);
     setTimeout(() => { try { $('#rmETitle').focus({ preventScroll: true }); } catch (_) { } }, still ? 30 : 160);
   }
 
   function closeEditor() {
+    if (edDirty) {
+      if (!confirm('يوجد تغييرات غير محفوظة. إلغاء؟')) return;
+    }
     $('#rmEditor').hidden = true;
     edPhotos.forEach(p => { if (p.kind === 'new' && p.url) { try { URL.revokeObjectURL(p.url); } catch (_) { } } });
-    edPhotos = []; edRemoved = []; editing = null; edBusy = false;
+    edPhotos = []; edRemoved = []; editing = null; edBusy = false; edDirty = false;
+    stopPetals();
+    const ov = document.getElementById('rmOverlay');
+    if (ov && !ov.hidden) startPetals(ov);
   }
 
   function renderEditorPhotos() {
@@ -665,6 +715,11 @@
     const sender = $('#rmEFrom').value.trim() || 'Rahma';
     const body = $('#rmEBody').value.trim();
     const pw = $('#rmEPw').value.trim();
+    let deleteCode = '';
+    if (editing) {
+      deleteCode = (document.getElementById('rmECode')?.value || '').trim();
+      if (!deleteCode) { edMsg('اكتبي كود المسح (15240212) للتعديل'); return; }
+    }
     edMsg('');
     if (!title) { edMsg('اكتبي اسم للجواب'); return; }
     if (!body) { edMsg('اكتبي الجواب الأول'); return; }
@@ -683,7 +738,8 @@
       } else {
         const patch = { title, sender, body };
         if (pw) patch.password = pw;
-        const r = await api(`/letters/${id}`, { method: 'PUT', token, body: patch });
+        const r = await api(`/letters/${id}`, { method: 'PUT', token, body: patch, headers: { 'x-delete-code': deleteCode } });
+        if (r.status === 403 && r.data && r.data.error === 'delete-code') throw new Error('كود المسح مش صح (15240212)');
         if (r.status === 403) throw new Error('الجلسة انتهت، اقفلي الجواب وافتحيه تاني');
         if (!r.ok) throw new Error('مش قادر أحفظ التعديلات');
         if (r.data && r.data.token) { token = r.data.token; setTok(id, token); }
@@ -707,6 +763,7 @@
         });
         if (!up.ok) throw new Error(up.status === 413 ? 'فيه صورة كبيرة أوي (أقصى حجم 8 ميجا)' : 'مش قادر أرفع صورة');
       }
+      edDirty = false;
       closeEditor();
       await loadLetters();
       await openLetterById(id);
@@ -715,6 +772,98 @@
     } finally {
       setEdBusy(false);
     }
+  }
+
+  function updateCount() {
+    const t = document.getElementById('rmEBody');
+    const c = document.getElementById('rmECount');
+    if (t && c) c.textContent = t.value.length + ' / 20000';
+  }
+
+  /* ---------- falling petals background ---------- */
+  let petalRaf = 0, petals = [], activePetal = null;
+  function ensurePetal(container) {
+    let c = container.querySelector('.rm-petals');
+    if (!c) { c = h('canvas', 'rm-petals', { 'aria-hidden': 'true' }); container.insertBefore(c, container.firstChild); }
+    return { c, ctx: c.getContext('2d') };
+  }
+  function sizePetal(pc) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = pc.c.clientWidth || window.innerWidth;
+    const hh = pc.c.clientHeight || window.innerHeight;
+    pc.c.width = Math.max(1, Math.floor(w * dpr));
+    pc.c.height = Math.max(1, Math.floor(hh * dpr));
+    pc.c.style.width = w + 'px';
+    pc.c.style.height = hh + 'px';
+    pc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function initPetals(w, hh) {
+    petals = [];
+    const n = still ? 16 : 44;
+    for (let i = 0; i < n; i++) petals.push({
+      x: Math.random() * w, y: Math.random() * hh,
+      r: 4 + Math.random() * 7,
+      vy: 0.35 + Math.random() * 0.95,
+      vx: -0.22 + Math.random() * 0.44,
+      rot: Math.random() * Math.PI * 2,
+      vr: -0.016 + Math.random() * 0.032,
+      sway: 0.3 + Math.random() * 0.65,
+      ph: Math.random() * Math.PI * 2,
+      a: 0.38 + Math.random() * 0.42,
+      hue: Math.random() < 0.5 ? '#f3b3c6' : '#e89ab2'
+    });
+  }
+  function drawPetal(ctx, p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = p.a;
+    ctx.fillStyle = p.hue;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.r * 0.5, p.r, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = p.a * 0.5;
+    ctx.strokeStyle = 'rgba(255,238,245,.65)';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -p.r * 0.82);
+    ctx.lineTo(0, p.r * 0.82);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function tickPetals(t) {
+    if (!activePetal) return;
+    const { c, ctx } = activePetal;
+    const w = c.clientWidth || window.innerWidth;
+    const hh = c.clientHeight || window.innerHeight;
+    ctx.clearRect(0, 0, w, hh);
+    for (const p of petals) {
+      if (!still) {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(t / 1500 + p.ph) * p.sway * 0.3;
+        p.rot += p.vr;
+        if (p.y > hh + 18) { p.y = -18; p.x = Math.random() * w; }
+        if (p.x < -18) p.x = w + 18; else if (p.x > w + 18) p.x = -18;
+      }
+      drawPetal(ctx, p);
+    }
+    petalRaf = requestAnimationFrame(tickPetals);
+  }
+  function startPetals(container) {
+    stopPetals();
+    const pc = ensurePetal(container);
+    activePetal = pc;
+    sizePetal(pc);
+    activePetal._resize = () => sizePetal(pc);
+    window.addEventListener('resize', activePetal._resize);
+    initPetals(pc.c.clientWidth || window.innerWidth, pc.c.clientHeight || window.innerHeight);
+    petalRaf = requestAnimationFrame(tickPetals);
+  }
+  function stopPetals() {
+    if (petalRaf) cancelAnimationFrame(petalRaf);
+    petalRaf = 0;
+    if (activePetal && activePetal._resize) window.removeEventListener('resize', activePetal._resize);
+    activePetal = null;
   }
 
   /* ---------- init ---------- */

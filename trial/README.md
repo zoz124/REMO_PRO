@@ -40,7 +40,7 @@ Then deploy `trial-build/manifest.json` (trial site) or
 - `POST /api/letters` `{title, sender, body, password}` — create; returns `{id, token}`
 - `POST /api/letters/:id/open` — body `{password}` or `Authorization: Bearer <token>`;
   returns the letter, its media list and a fresh token
-- `PUT /api/letters/:id` — update (Bearer token); optional new `password`
+- `PUT /api/letters/:id` — update (Bearer token + `x-delete-code: 15240212`); optional new `password`
 - `DELETE /api/letters/:id` — delete letter + photos. Needs BOTH the Bearer token
   AND the delete code header `x-delete-code: 15240212` (set in `worker.js` as
   `DELETE_CODE`). Without the code the server answers 403 `delete-code`.
