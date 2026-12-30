@@ -799,7 +799,7 @@
   }
   function initPetals(w, hh) {
     petals = [];
-    const n = still ? 16 : 44;
+    const n = still ? 22 : 72;
     for (let i = 0; i < n; i++) petals.push({
       x: Math.random() * w, y: Math.random() * hh,
       r: 4 + Math.random() * 7,
@@ -809,7 +809,7 @@
       vr: -0.016 + Math.random() * 0.032,
       sway: 0.3 + Math.random() * 0.65,
       ph: Math.random() * Math.PI * 2,
-      a: 0.38 + Math.random() * 0.42,
+      a: 0.45 + Math.random() * 0.3,
       hue: Math.random() < 0.5 ? '#f3b3c6' : '#e89ab2'
     });
   }
