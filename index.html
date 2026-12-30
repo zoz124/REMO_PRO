@@ -6650,6 +6650,40 @@ EOF
     .paper::before { content:""; position:absolute; inset:12px; border:1px solid rgba(201,165,106,.22); border-radius:2px; pointer-events:none; }
     .sheet { box-shadow: 0 40px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(201,165,106,.18); }
 
+
+    /* hub: golden floating hearts behind Letter 01 text */
+    #hubCard1 .hub-meta { position: relative; overflow: hidden; }
+    #hubCard1 .hub-meta::before {
+      content: "♥   ♥     ♥   ♥"; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      color: rgba(212,175,55,.55); font-size: 1.1rem; line-height: 1.4; letter-spacing: .6em;
+      text-align: center; padding-top: 6px; white-space: pre;
+      animation: goldHeartsFloat 4.2s ease-in-out infinite;
+    }
+    @keyframes goldHeartsFloat {
+      0% { transform: translateY(0); opacity: .5; }
+      50% { transform: translateY(-10px); opacity: .9; }
+      100% { transform: translateY(0); opacity: .5; }
+    }
+    #hubCard1 .hub-meta > * { position: relative; z-index: 1; }
+    /* hub: light snow behind Letter 02 text */
+    #hubCard2 .hub-meta { position: relative; overflow: hidden; }
+    #hubCard2 .hub-meta::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(circle, rgba(255,255,255,.9) 0 1.5px, transparent 2px) 8% 0 / 4px 4px no-repeat,
+        radial-gradient(circle, rgba(255,255,255,.8) 0 1.2px, transparent 1.8px) 35% 10% / 3px 3px no-repeat,
+        radial-gradient(circle, rgba(255,255,255,.85) 0 1.5px, transparent 2px) 62% 5% / 4px 4px no-repeat,
+        radial-gradient(circle, rgba(255,255,255,.75) 0 1.2px, transparent 1.8px) 88% 15% / 3px 3px no-repeat;
+      animation: snowFall 5s linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-15px); opacity: 0; }
+      10% { opacity: .9; }
+      90% { opacity: .9; }
+      100% { transform: translateY(40px); opacity: 0; }
+    }
+    #hubCard2 .hub-meta > * { position: relative; z-index: 1; }
+
   </style>
 </head>
 
