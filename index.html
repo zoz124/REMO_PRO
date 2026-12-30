@@ -6752,6 +6752,50 @@ EOF
     }
     #hubCard2 .hub-meta > * { position: relative; z-index: 1; }
 
+
+    /* ===== HUB BACKGROUND PARTICLE LAYERS (letter selection) ===== */
+    .hub-card { position: relative; }
+    .fx-layer {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+      z-index: 0; border-radius: inherit;
+    }
+    .hub-card > .hub-env-wrap, .hub-card > .hub-meta { position: relative; z-index: 1; }
+    /* soft fade at the inner (center) edge so no hard seam */
+    #hubCard1 .fx-layer { mask-image: linear-gradient(90deg, #000 60%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent 100%); }
+    #hubCard2 .fx-layer { mask-image: linear-gradient(90deg, transparent 0%, #000 40%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
+    /* particles */
+    .fx-layer i { position: absolute; display: block; will-change: transform, opacity; }
+    /* snow flakes depth layers */
+    .fx-snow .flake.near { width: 4px; height: 4px; background: rgba(255,250,240,.95); box-shadow: 0 0 6px rgba(255,250,240,.6); }
+    .fx-snow .flake.mid  { width: 2.5px; height: 2.5px; background: rgba(255,250,240,.75); }
+    .fx-snow .flake.far  { width: 1.5px; height: 1.5px; background: rgba(255,250,240,.5); }
+    /* hearts */
+    .fx-hearts .heart { color: rgba(212,175,55,1); font-size: 12px; line-height: 1; }
+    .fx-hearts .heart.near { font-size: 15px; }
+    .fx-hearts .heart.mid  { font-size: 11px; }
+    .fx-hearts .heart.far  { font-size: 8px; }
+    /* keyframes */
+    @keyframes snowFall {
+      0%   { transform: translate3d(0, -8vh, 0); opacity: 0; }
+      8%   { opacity: var(--o); }
+      92%  { opacity: var(--o); }
+      100% { transform: translate3d(var(--drift), 108vh, 0); opacity: 0; }
+    }
+    @keyframes heartRise {
+      0%   { transform: translate3d(0, 108vh, 0) scale(.85); opacity: 0; }
+      12%  { opacity: var(--o); }
+      88%  { opacity: var(--o); }
+      100% { transform: translate3d(var(--sway), -8vh, 0) scale(1.05); opacity: 0; }
+    }
+    .fx-snow .flake { border-radius: 50%; animation: snowFall var(--dur) linear var(--delay) infinite; }
+    .fx-hearts .heart { animation: heartRise var(--dur) ease-in-out var(--delay) infinite; }
+    /* hover/focus brighten */
+    .hub-card:hover .fx-layer, .hub-card:focus-within .fx-layer { filter: brightness(1.35); transition: filter .25s ease; }
+    /* reduced motion: static, no movement */
+    @media (prefers-reduced-motion: reduce) {
+      .fx-snow .flake, .fx-hearts .heart { animation: none !important; opacity: var(--o, .3); }
+    }
+
   </style>
 </head>
 
@@ -6809,6 +6853,7 @@ EOF
       <div class="hub-pair">
         <!-- Envelope 01 : Original Letter -->
         <button class="hub-card" id="hubCard1" type="button" aria-label="Open Letter 01: To My Fav Person">
+          <div class="fx-layer fx-hearts" aria-hidden="true"></div>
           <div class="hub-env-wrap">
             <div class="hub-glow" aria-hidden="true"></div>
             <div class="hub-contact" aria-hidden="true"></div>
@@ -6856,6 +6901,7 @@ EOF
         <!-- Envelope 02 : 2027 Christmas Edition -->
         <button class="hub-card" id="hubCard2" type="button"
           aria-label="Open Letter 02: 2027 Christmas letter (password protected)">
+          <div class="fx-layer fx-snow" aria-hidden="true"></div>
           <div class="hub-env-wrap">
             <div class="hub-glow" aria-hidden="true"></div>
             <div class="hub-contact" aria-hidden="true"></div>
@@ -8316,7 +8362,80 @@ EOF
         }
       }
       function stopFx() { cancelAnimationFrame(fxRaf); fxRaf = 0; }
-      startFx();
+
+      /* ===== HUB BG PARTICLE SYSTEM ===== */
+      let hubBgFxBuilt = false;
+      function isMobileFx() { return matchMedia('(max-width: 780px)').matches; }
+      function buildHubBgFx() {
+        if (hubBgFxBuilt) return;
+        hubBgFxBuilt = true;
+        const snowLayer = document.querySelector('.fx-snow');
+        const heartLayer = document.querySelector('.fx-hearts');
+        const flakeCount = isMobileFx() ? 16 : 30;
+        const heartCount = isMobileFx() ? 8 : 14;
+        const layers = ['far','mid','near'];
+        if (snowLayer) {
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < flakeCount; i++) {
+            const l = layers[i % 3];
+            const el = document.createElement('i');
+            el.className = 'flake ' + l;
+            const dur = (l === 'near' ? 9 : l === 'mid' ? 13 : 18) + Math.random() * 4;
+            const delay = -Math.random() * dur;
+            const drift = (Math.random() * 40 - 20).toFixed(1) + 'vw';
+            const o = l === 'near' ? 0.85 : l === 'mid' ? 0.6 : 0.35;
+            el.style.left = (Math.random() * 100).toFixed(1) + '%';
+            el.style.setProperty('--dur', dur.toFixed(2) + 's');
+            el.style.setProperty('--delay', delay.toFixed(2) + 's');
+            el.style.setProperty('--drift', drift);
+            el.style.setProperty('--o', o.toFixed(2));
+            frag.appendChild(el);
+          }
+          snowLayer.appendChild(frag);
+        }
+        if (heartLayer) {
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < heartCount; i++) {
+            const l = layers[i % 3];
+            const el = document.createElement('i');
+            el.className = 'heart ' + l;
+            el.textContent = '♥';
+            const dur = (l === 'near' ? 11 : l === 'mid' ? 15 : 20) + Math.random() * 5;
+            const delay = -Math.random() * dur;
+            const sway = (Math.random() * 30 - 15).toFixed(1) + 'vw';
+            const o = l === 'near' ? 0.45 : l === 'mid' ? 0.3 : 0.15;
+            el.style.left = (Math.random() * 100).toFixed(1) + '%';
+            el.style.setProperty('--dur', dur.toFixed(2) + 's');
+            el.style.setProperty('--delay', delay.toFixed(2) + 's');
+            el.style.setProperty('--sway', sway);
+            el.style.setProperty('--o', o.toFixed(2));
+            frag.appendChild(el);
+          }
+          heartLayer.appendChild(frag);
+        }
+      }
+      function clearHubBgFx() {
+        document.querySelectorAll('.fx-layer').forEach(el => { el.innerHTML = ''; });
+        hubBgFxBuilt = false;
+      }
+      function startHubBgFx() {
+        buildHubBgFx();
+        document.querySelectorAll('.fx-layer').forEach(el => el.style.animationPlayState = 'running');
+      }
+      function stopHubBgFx() {
+        document.querySelectorAll('.fx-layer').forEach(el => el.style.animationPlayState = 'paused');
+      }
+      // pause when tab hidden
+      const _origVis = document.visibilityState;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopHubBgFx(); else if (!hub.classList.contains('hidden')) startHubBgFx();
+      });
+
+      // hook into existing startFx/stopFx by wrapping
+      const _startFxOrig = startFx;
+      const _stopFxOrig = stopFx;
+      startFx = function() { _startFxOrig(); if (!hub.classList.contains('hidden')) startHubBgFx(); };
+      stopFx = function() { _stopFxOrig(); stopHubBgFx(); };
 
       /* =====================================================================
          PHOTO ALBUM — edit this array only. No dates.
@@ -9832,6 +9951,7 @@ EOF
           picked.style.removeProperty('--pick-dx');
           picked.style.removeProperty('--pick-dy');
           hubBusy = false;
+          clearHubBgFx();
           cb();
         }, still ? 40 : 660);
       }
@@ -10112,6 +10232,7 @@ EOF
       }
       addEventListener('hashchange', () => applyHash(true));
       addEventListener('popstate', () => applyHash(true));
+      startFx();
       applyHash(true);
     })();
   </script>
