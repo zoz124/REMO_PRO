@@ -131,6 +131,99 @@
       outline-offset: 6px
     }
 
+    /* ---------- PHASE 1 : LETTER 01 AMBIENT BACKGROUND ANIMATION ---------- */
+    #l1Bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.1s ease
+    }
+
+    body.in-l1:not(.in-2027):not(.in-finale) #l1Bg {
+      opacity: 1
+    }
+
+    body.tab-hidden #l1Bg i,
+    body.tab-hidden #l1Bg b,
+    body.tab-hidden #l1Bg::before,
+    body.tab-hidden #l1Bg::after {
+      animation-play-state: paused !important
+    }
+
+    #l1Bg::before {
+      content: "";
+      position: absolute;
+      inset: -14%;
+      background:
+        radial-gradient(ellipse 52% 48% at 18% 16%, rgba(244, 206, 134, .18), rgba(168, 92, 42, .06) 42%, transparent 70%),
+        radial-gradient(ellipse 46% 42% at 84% 78%, rgba(128, 22, 44, .22), transparent 68%);
+      animation: l1Aura 11s ease-in-out infinite alternate;
+      will-change: transform, opacity
+    }
+
+    #l1Bg::after {
+      content: "";
+      position: absolute;
+      top: -25%;
+      bottom: -25%;
+      left: -30%;
+      width: 44%;
+      background: linear-gradient(108deg, transparent 0%, rgba(246, 214, 150, .065) 50%, transparent 100%);
+      transform: translateX(0) rotate(8deg);
+      animation: l1Beam 16s ease-in-out infinite;
+      will-change: transform, opacity
+    }
+
+    #l1Bg b {
+      position: absolute;
+      bottom: -140px;
+      left: var(--x);
+      width: var(--s);
+      height: var(--s);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(248, 218, 154, .17) 0%, rgba(201, 165, 106, .06) 48%, transparent 72%);
+      animation: l1Bokeh var(--t) linear var(--d) infinite;
+      will-change: transform, opacity
+    }
+
+    #l1Bg i {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--s);
+      height: var(--s);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 240, 198, .75), transparent 72%);
+      animation: l1Twinkle var(--t) ease-in-out var(--d) infinite alternate;
+      will-change: transform, opacity
+    }
+
+    @keyframes l1Aura {
+      from { transform: translate3d(-1.5%, -1%, 0) scale(1); opacity: .78 }
+      to { transform: translate3d(2%, 1.5%, 0) scale(1.06); opacity: 1 }
+    }
+
+    @keyframes l1Beam {
+      0%, 100% { transform: translateX(-18%) rotate(8deg); opacity: .2 }
+      45% { transform: translateX(190%) rotate(8deg); opacity: .9 }
+      75% { transform: translateX(240%) rotate(8deg); opacity: 0 }
+    }
+
+    @keyframes l1Bokeh {
+      0% { transform: translate3d(0, 0, 0) scale(.85); opacity: 0 }
+      18% { opacity: var(--o, .75) }
+      82% { opacity: var(--o, .55) }
+      100% { transform: translate3d(var(--dx, 32px), calc(-100dvh - 220px), 0) scale(1.1); opacity: 0 }
+    }
+
+    @keyframes l1Twinkle {
+      from { opacity: .12; transform: scale(.75) }
+      to { opacity: .72; transform: scale(1.22) }
+    }
+
     /* ---------- SCREEN 1 : ENVELOPE ---------- */
     #s1 {
       flex-direction: column;
@@ -2897,39 +2990,42 @@
       100% { opacity: 0; transform: translateX(130%) }
     }
 
+    /* Original c5a3c2a exact signature ink & underline style restored for Finale */
     .finale-sig {
+      display: inline-block;
       font-family: "Pinyon Script", cursive;
-      font-size: clamp(2.1rem, 6.6vw, 2.75rem);
-      line-height: 1.08;
-      color: #5d1020;
-      text-shadow: 0 1px 0 rgba(255, 250, 236, .6);
-      transform: rotate(-4deg);
+      font-size: clamp(2.4rem, 7.6vw, 2.9rem);
+      line-height: 1;
+      color: #16120f;
+      padding: 0 10px;
+      text-shadow: none;
+      transform: rotate(-5deg);
       opacity: 0;
-      clip-path: inset(-30% 100% -30% -6%);
-      transition: clip-path 1.65s cubic-bezier(.42, .05, .28, 1) 2.35s, opacity .35s ease 2.35s
+      clip-path: inset(-30% 100% -30% -5%);
+      transition: clip-path 2.1s cubic-bezier(.45, .05, .3, 1) 2.35s, opacity .35s ease 2.35s
     }
 
     .finale.show .finale-sig {
-      opacity: .96;
-      clip-path: inset(-30% -10% -30% -6%)
+      opacity: 1;
+      clip-path: inset(-30% -8% -30% -5%)
     }
 
     .fin-sig-ln {
       display: block;
-      width: 124px;
-      height: 14px;
-      margin-top: -3px;
+      width: 150px;
+      height: 16px;
+      margin: -4px auto 0;
       overflow: visible
     }
 
     .fin-sig-ln path {
       fill: none;
-      stroke: #9e7434;
-      stroke-width: 1.5;
+      stroke: #1f1c1a;
+      stroke-width: 1.6;
       stroke-linecap: round;
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      transition: stroke-dashoffset 1s cubic-bezier(.4, 0, .2, 1) 3.25s
+      transition: stroke-dashoffset 1.2s ease 3.65s
     }
 
     .finale.show .fin-sig-ln path {
@@ -6476,6 +6572,19 @@
     </div>
   </section>
 
+  <!-- LETTER 01 AMBIENT CANDLELIGHT & BOKEH BACKDROP -->
+  <div id="l1Bg" aria-hidden="true">
+    <b style="--x:8%;--s:170px;--t:26s;--d:-4s;--dx:36px;--o:.7"></b>
+    <b style="--x:28%;--s:120px;--t:31s;--d:-12s;--dx:-26px;--o:.55"></b>
+    <b style="--x:58%;--s:190px;--t:29s;--d:-19s;--dx:28px;--o:.62"></b>
+    <b style="--x:79%;--s:140px;--t:24s;--d:-7s;--dx:-30px;--o:.68"></b>
+    <b style="--x:91%;--s:110px;--t:34s;--d:-16s;--dx:-18px;--o:.48"></b>
+    <i style="--x:14%;--y:22%;--s:4px;--t:4.2s;--d:-.5s"></i>
+    <i style="--x:82%;--y:19%;--s:3.5px;--t:5.1s;--d:-1.8s"></i>
+    <i style="--x:21%;--y:71%;--s:3px;--t:4.7s;--d:-2.6s"></i>
+    <i style="--x:76%;--y:66%;--s:4px;--t:3.9s;--d:-1.1s"></i>
+  </div>
+
   <!-- SCREEN 1 -->
   <main class="screen dormant" id="s1">
     <p class="title">Open it</p>
@@ -9075,6 +9184,7 @@
 
       // Pause/resume active loops cleanly when tab is hidden & resync counter
       document.addEventListener('visibilitychange', () => {
+        document.body.classList.toggle('tab-hidden', document.hidden);
         if (document.hidden) { stopFx(); stop27Fx(); Lighting.pause(); EnvPhysics.pause(); clearTimeout(cTimer); }
         else {
           if (cRevealed && !counter.classList.contains('locked')) { paintElapsed(false); tickCounter(); }
