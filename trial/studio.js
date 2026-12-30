@@ -803,11 +803,11 @@
     for (let i = 0; i < n; i++) petals.push({
       x: Math.random() * w, y: Math.random() * hh,
       r: 5 + Math.random() * 7,
-      vy: 0.35 + Math.random() * 0.95,
+      vy: 0.75 + Math.random() * 1.35,
       vx: -0.22 + Math.random() * 0.44,
       rot: Math.random() * Math.PI * 2,
       vr: -0.016 + Math.random() * 0.032,
-      sway: 0.3 + Math.random() * 0.65,
+      sway: 0.45 + Math.random() * 0.8,
       ph: Math.random() * Math.PI * 2,
       a: 0.45 + Math.random() * 0.3,
       hue: (['#f3b3c6', '#e89ab2', '#fce4ec', '#f7c6d4'])[Math.floor(Math.random() * 4)]
