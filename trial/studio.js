@@ -260,22 +260,40 @@
   }
 
   const envCardHTML = () => `<div class="rm-env-wrap"><div class="rm-glow"></div><div class="rm-contact"></div><div class="rm-env">${CARD_ENV_HTML}</div></div>`;
+  const HUB_IC = {
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+    photo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>',
+    song: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    lock: IC.lock,
+    spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z"/></svg>',
+    download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+  };
+  const arPlural = (n, one, two, few) => (n === 1 ? one : (n === 2 ? two : few));
 
   function mountHub() {
     const inner = document.querySelector('#hub .hub-inner');
     if (!inner || document.getElementById('rmSection')) return;
     const sec = h('section', 'rm-section', { id: 'rmSection', 'aria-label': "Rahma's letters" });
     sec.innerHTML = `<canvas class="rm-hub-canvas" id="rmHubCanvas" aria-hidden="true"></canvas>
-    <div class="rm-head">
-      <div class="rm-hub-rose">${ROSE_SVG}</div>
-      <span class="rm-kicker">From Rahma</span>
-      <h3 class="rm-h" lang="ar" dir="rtl">رسائل رحمة</h3>
-      <p class="rm-sub" lang="ar" dir="rtl">اكتبي جوابك بنفسك… بباسورد وصور ميمورز</p>
-      <p class="rm-occasion" id="rmOccasion" lang="ar" dir="rtl"></p>
-    </div>
-    <div class="rm-search"><input id="rmSearch" type="search" placeholder="ابحثي في الرسائل…" aria-label="بحث" dir="rtl" autocomplete="off"></div>
-    <div class="rm-hub-tools"><button type="button" class="rm-bk-btn" id="rmBackupBtn" lang="ar" dir="rtl">نسخة احتياطية</button></div>
-    <div class="rm-grid" id="rmGrid"></div>`;
+    <div class="rm-shell">
+      <div class="rm-head">
+        <div class="rm-emblem"><div class="rm-hub-rose">${ROSE_SVG}</div></div>
+        <span class="rm-kicker">From Rahma · Letters &amp; Memories</span>
+        <h3 class="rm-h" lang="ar" dir="rtl">رسائل رحمة</h3>
+        <div class="rm-head-line" aria-hidden="true"><i></i>${IC.heart}<i></i></div>
+        <p class="rm-sub" lang="ar" dir="rtl">مساحة خاصة… اكتبي جوابك بباسورد، وزيّنيه بصور وذكريات وأغنية.</p>
+        <p class="rm-occasion" id="rmOccasion" lang="ar" dir="rtl"></p>
+      </div>
+      <div class="rm-stats" id="rmStats" aria-label="إحصائيات الرسائل"></div>
+      <div class="rm-toolbar">
+        <label class="rm-search">${HUB_IC.search}<input id="rmSearch" type="search" placeholder="ابحثي بين رسائل رحمة…" aria-label="بحث في الرسائل" dir="rtl" autocomplete="off"></label>
+        <button type="button" class="rm-bk-btn" id="rmBackupBtn" lang="ar" dir="rtl">${HUB_IC.download}نسخة احتياطية</button>
+      </div>
+      <div class="rm-grid" id="rmGrid"></div>
+      <p class="rm-hint" id="rmHint" lang="ar" dir="rtl" hidden>لسه مفيش رسائل… ابدأي بأول جواب من الكارت اللي فوق.</p>
+    </div>`;
     const note = inner.querySelector('.hub-note');
     inner.insertBefore(sec, note || null);
     const occ = sec.querySelector('#rmOccasion');
@@ -292,10 +310,30 @@
     if (!grid) return;
     grid.textContent = '';
 
+    const letters = state.letters || [];
+    const stats = document.getElementById('rmStats');
+    if (stats) {
+      const photos = letters.reduce((sum, l) => sum + (Number(l.photoCount) || 0), 0);
+      const songs = letters.filter(l => l.hasSong).length;
+      stats.innerHTML = `<div class="rm-stat">${HUB_IC.mail}<b></b><span>رسائل</span></div>
+        <div class="rm-stat">${HUB_IC.photo}<b></b><span>ذكريات</span></div>
+        <div class="rm-stat">${HUB_IC.song}<b></b><span>أغاني</span></div>`;
+      const nums = stats.querySelectorAll('.rm-stat b');
+      const labels = stats.querySelectorAll('.rm-stat span');
+      if (nums[0]) nums[0].textContent = String(letters.length);
+      if (nums[1]) nums[1].textContent = String(photos);
+      if (nums[2]) nums[2].textContent = String(songs);
+      if (labels[0]) labels[0].textContent = arPlural(letters.length, 'رسالة', 'رسالتين', 'رسائل');
+      if (labels[1]) labels[1].textContent = arPlural(photos, 'ذكرى', 'ذكرتين', 'ذكريات');
+      if (labels[2]) labels[2].textContent = arPlural(songs, 'أغنية', 'أغنيتين', 'أغاني');
+    }
+    const hint = document.getElementById('rmHint');
+    if (hint) hint.hidden = letters.length > 0;
+
     const newBtn = h('button', 'hub-card rm-card rm-newcard', { type: 'button', id: 'rmNewBtn', 'aria-label': 'Write a new letter' });
     newBtn.style.setProperty('--i', 0);
-    newBtn.innerHTML = `<div class="rm-new-box"><b>＋</b><span lang="ar" dir="rtl">اكتبي جواب جديد</span></div>
-      <div class="hub-meta"><span class="hub-idx">New letter</span><span class="hub-name" lang="ar" dir="rtl">جواب جديد</span><span class="hub-desc" lang="ar" dir="rtl">بباسورد من اختيارك</span></div>`;
+    newBtn.innerHTML = `<div class="rm-new-box"><span class="rm-new-plus" aria-hidden="true">＋</span><span class="rm-new-t" lang="ar" dir="rtl">اكتبي جواب جديد</span><small class="rm-new-s" lang="ar" dir="rtl">بباسورد وصور وذكريات</small></div>
+      <div class="hub-meta"><span class="hub-idx">New letter</span><span class="hub-name" lang="ar" dir="rtl">جواب جديد</span><span class="hub-desc" lang="ar" dir="rtl">ابدأي من هنا</span></div>`;
     newBtn.addEventListener('click', () => openEditor(null));
     grid.appendChild(newBtn);
 
@@ -311,18 +349,30 @@
       });
     }
 
-    state.letters.forEach((l, i) => {
+    letters.forEach((l, i) => {
       const b = h('button', 'hub-card rm-card', { type: 'button', 'aria-label': 'Open letter: ' + l.title });
       b.style.setProperty('--i', i + 1);
       b.dataset.id = l.id;
       b.innerHTML = `${envCardHTML()}
-        <div class="hub-meta"><span class="hub-idx">From Rahma</span><span class="hub-name"></span><span class="hub-desc" lang="ar" dir="rtl"></span></div>`;
+        <div class="hub-meta"><span class="hub-idx">From Rahma</span><span class="hub-name"></span><span class="hub-desc" lang="ar" dir="rtl"></span></div>
+        <div class="rm-badges"></div>`;
       b.querySelector('.hub-name').textContent = l.title;
-      const desc = b.querySelector('.hub-desc');
-      const n = l.photoCount || 0;
+      b.querySelector('.hub-desc').textContent = 'من ' + (l.sender || 'Rahma');
+      const badges = b.querySelector('.rm-badges');
+      const n = Number(l.photoCount) || 0;
       const locked = l.unlockAt && Number(l.unlockAt) > Date.now();
-      desc.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span></span>';
-      desc.querySelector('span').textContent = (l.sender || 'Rahma') + (n ? ' · Memories ×' + n : '') + (l.hasSong ? ' · ♪' : '') + (l.openCount ? ' · فُتحت ' + l.openCount : '') + (locked ? ' · مقفولة مؤقتًا' : '');
+      const addBadge = (ic, text, cls, title) => {
+        const el = h('span', 'rm-badge' + (cls ? ' ' + cls : ''));
+        el.innerHTML = ic;
+        el.appendChild(document.createTextNode(text));
+        if (title) el.title = title;
+        badges.appendChild(el);
+      };
+      if (n) addBadge(HUB_IC.photo, n + ' ' + arPlural(n, 'ذكرى', 'ذكرتين', 'ذكريات'));
+      if (l.hasSong) addBadge(HUB_IC.song, 'أغنية');
+      if (l.openCount) addBadge(HUB_IC.eye, 'فُتحت ' + l.openCount, 'rose');
+      if (locked) addBadge(HUB_IC.lock, 'مقفولة مؤقتًا', 'warn', 'تفتح ' + fmtDateTime(l.unlockAt));
+      if (!badges.children.length) addBadge(HUB_IC.spark, 'جاهزة للفتح');
       b.addEventListener('click', () => openLetterById(l.id));
       grid.appendChild(b);
     });
