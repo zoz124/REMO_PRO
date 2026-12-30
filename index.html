@@ -1777,8 +1777,8 @@
     }
 
     .book {
-      --pw: 280px;
-      --ph: 400px;
+      --pw: 360px;
+      --ph: 520px;
       position: relative;
       width: calc(var(--pw)*2);
       height: var(--ph);
@@ -1791,11 +1791,11 @@
     }
 
     .book.desktop.shut {
-      transform: translateX(calc(var(--pw) / -2)) translateY(-5vh) scale(.96)
+      transform: translateX(calc(var(--pw) / -2)) translateY(-5vh) scale(.82)
     }
 
     .book.mobile.shut {
-      transform: translateY(-8vh) scale(.92)
+      transform: translateY(-8vh) scale(.78)
     }
 
     .book.busy .curl {
@@ -2366,13 +2366,16 @@
     .cap {
       font-family: var(--arabic);
       direction: rtl;
-      font-size: clamp(.98rem, 3.8vw, 1.12rem);
-      line-height: 1.65;
-      color: #33211a;
+      font-size: clamp(1.05rem, 3.6vw, 1.22rem);
+      line-height: 1.75;
+      color: #2a1810;
       text-align: center;
       flex: 0 0 auto;
       text-wrap: balance;
-      padding: 0 4px
+      padding: 6px 10px;
+      font-weight: 500;
+      letter-spacing: .2px;
+      text-shadow: 0 1px 0 rgba(255,245,225,.6)
     }
 
     .cap.heart {
