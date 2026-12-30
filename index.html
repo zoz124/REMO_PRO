@@ -6756,13 +6756,16 @@ EOF
     /* ===== HUB BACKGROUND PARTICLE LAYERS (letter selection) ===== */
     .hub-card { position: relative; }
     .fx-layer {
-      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-      z-index: 0; border-radius: inherit;
+      position: fixed; top: 0; bottom: 0; overflow: hidden; pointer-events: none;
+      z-index: 0;
     }
+    .fx-hearts { left: 0; width: 50vw; }
+    .fx-snow { right: 0; width: 50vw; }
+    #hub .fx-hearts { mask-image: linear-gradient(90deg, #000 60%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent 100%); }
+    #hub .fx-snow { mask-image: linear-gradient(90deg, transparent 0%, #000 40%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
     .hub-card > .hub-env-wrap, .hub-card > .hub-meta { position: relative; z-index: 1; }
-    /* soft fade at the inner (center) edge so no hard seam */
-    #hubCard1 .fx-layer { mask-image: linear-gradient(90deg, #000 60%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent 100%); }
-    #hubCard2 .fx-layer { mask-image: linear-gradient(90deg, transparent 0%, #000 40%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
+    /* ensure #hub doesn't clip fixed layers */
+    #hub { overflow: visible; }
     /* particles */
     .fx-layer i { position: absolute; display: block; will-change: transform, opacity; }
     /* snow flakes depth layers */
@@ -6790,10 +6793,16 @@ EOF
     .fx-snow .flake { border-radius: 50%; animation: snowFall var(--dur) linear var(--delay) infinite; }
     .fx-hearts .heart { animation: heartRise var(--dur) ease-in-out var(--delay) infinite; }
     /* hover/focus brighten */
-    .hub-card:hover .fx-layer, .hub-card:focus-within .fx-layer { filter: brightness(1.35); transition: filter .25s ease; }
+    #hub:hover .fx-layer, #hub:focus-within .fx-layer { filter: brightness(1.35); transition: filter .25s ease; }
     /* reduced motion: static, no movement */
     @media (prefers-reduced-motion: reduce) {
       .fx-snow .flake, .fx-hearts .heart { animation: none !important; opacity: var(--o, .3); }
+    }
+
+
+    @media (max-width: 780px) {
+      .fx-hearts { left: 0; right: 0; width: 100vw; top: 0; bottom: 50vh; height: 50vh; }
+      .fx-snow { left: 0; right: 0; width: 100vw; top: 50vh; bottom: 0; height: 50vh; }
     }
 
   </style>
@@ -6841,6 +6850,8 @@ EOF
       <i style="--x:-6%;--y:66%;--s:300px;--t:15s;--d:-10s"></i>
     </div>
     <div class="hub-spot" aria-hidden="true"></div>
+    <div class="fx-layer fx-hearts" aria-hidden="true"></div>
+    <div class="fx-layer fx-snow" aria-hidden="true"></div>
     <div class="hub-inner">
       <header class="hub-head">
         <p class="hub-eyebrow">Zeyad &amp; Reomty</p>
@@ -6853,7 +6864,6 @@ EOF
       <div class="hub-pair">
         <!-- Envelope 01 : Original Letter -->
         <button class="hub-card" id="hubCard1" type="button" aria-label="Open Letter 01: To My Fav Person">
-          <div class="fx-layer fx-hearts" aria-hidden="true"></div>
           <div class="hub-env-wrap">
             <div class="hub-glow" aria-hidden="true"></div>
             <div class="hub-contact" aria-hidden="true"></div>
@@ -6901,7 +6911,6 @@ EOF
         <!-- Envelope 02 : 2027 Christmas Edition -->
         <button class="hub-card" id="hubCard2" type="button"
           aria-label="Open Letter 02: 2027 Christmas letter (password protected)">
-          <div class="fx-layer fx-snow" aria-hidden="true"></div>
           <div class="hub-env-wrap">
             <div class="hub-glow" aria-hidden="true"></div>
             <div class="hub-contact" aria-hidden="true"></div>
