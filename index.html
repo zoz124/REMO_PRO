@@ -1735,11 +1735,11 @@
     }
 
     .book.desktop.shut {
-      transform: translateX(calc(var(--pw) / -2)) translateY(-7vh) scale(.92)
+      transform: translateX(calc(var(--pw) / -2)) translateY(-5vh) scale(.96)
     }
 
     .book.mobile.shut {
-      transform: translateY(-12vh) scale(.88)
+      transform: translateY(-8vh) scale(.92)
     }
 
     .book.busy .curl {
@@ -6638,6 +6638,18 @@ EOF
     .page-inner.layout-3 .photo-wrap { height:100%; }
     .page-inner.layout-2 .cap, .page-inner.layout-3 .cap { font-size:.8rem; }
 
+
+    /* seal-break background pulse */
+    #s1.breaking::after { animation: bgBreak .9s ease-out; }
+    @keyframes bgBreak {
+      0% { opacity: .18; transform: scale(.9); }
+      40% { opacity: .55; transform: scale(1.15); }
+      100% { opacity: .18; transform: scale(1); }
+    }
+    /* Letter 01 paper: general antique decoration (not Christmas) */
+    .paper::before { content:""; position:absolute; inset:12px; border:1px solid rgba(201,165,106,.22); border-radius:2px; pointer-events:none; }
+    .sheet { box-shadow: 0 40px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(201,165,106,.18); }
+
   </style>
 </head>
 
@@ -6685,7 +6697,7 @@ EOF
     <div class="hub-spot" aria-hidden="true"></div>
     <div class="hub-inner">
       <header class="hub-head">
-        <p class="hub-eyebrow">Zeyad &amp; Reomty</p>
+        <p class="hub-eyebrow">Zeyad &amp; Riomty</p>
         <h2 class="hub-title">Two Letters, One Story</h2>
         <i class="hub-title-line" aria-hidden="true"></i>
         <p class="hub-sub-en">Choose the letter you want to open.</p>
@@ -6979,7 +6991,7 @@ EOF
             filter="url(#bl3)" />
         </svg>
       </div>
-      <h1 style="--i:0"><span class="to">TO MY FAV PERSON</span><span class="nm">Reomty</span></h1>
+      <h1 style="--i:0"><span class="to">TO MY FAV PERSON</span><span class="nm">Riomty</span></h1>
       <div class="l1-div" aria-hidden="true"><i></i><svg viewBox="0 0 100 92">
           <use href="#heart" />
         </svg><i></i></div>
@@ -7187,7 +7199,7 @@ EOF
             </div>
           </div>
 
-          <p class="finale-mono">Zeyad &amp; Reomty</p>
+          <p class="finale-mono">Zeyad &amp; Riomty</p>
           <svg class="finale-orn" viewBox="0 0 230 26" aria-hidden="true">
             <path d="M8 13h68c10 0 14-7 22-7 6 0 10 4 10 8 0 3-2 5-5 5s-5-2-5-5c0-5 5-9 14-9" />
             <path d="M222 13h-68c-10 0-14-7-22-7-6 0-10 4-10 8 0 3 2 5 5 5s5-2 5-5c0-5-5-9-14-9" />
@@ -7389,7 +7401,7 @@ EOF
 
           <p class="c27-lock-kicker">Letter 02 · 2027</p>
           <h2 class="c27-lock-title">A Little Secret</h2>
-          <span class="c27-lock-name">Reomty</span>
+          <span class="c27-lock-name">Riomty</span>
           <p class="c27-lock-sub-en">Enter the password to open your 2027 letter.</p>
           <p class="c27-lock-desc" lang="ar" dir="rtl">الرسالة دي محفوظة ليكي لوحدك</p>
 
@@ -7938,6 +7950,7 @@ EOF
         s1.classList.add('leave', 'go');
         env.classList.remove('flap-half');
         env.classList.add('breaking', 'open', 'slide');
+        s1.classList.add('breaking');
         s2.classList.add('show', 'ready');
         document.body.classList.add('reading');
         sheet.style.transition = ''; sheet.style.transform = '';
@@ -7962,6 +7975,7 @@ EOF
         s1.classList.remove('dormant', 'closing', 'leave', 'go');
         s1.style.display = '';
         env.classList.remove('breaking', 'flap-half', 'open', 'slide');
+        s1.classList.remove('breaking');
         env.setAttribute('aria-label', 'Opening the envelope');
         startMusic();
         setL1State('opening', 'anticipation');
@@ -9290,7 +9304,7 @@ EOF
         c27Body.innerHTML =
           `<div class="c27-h-xmas">` +
           `<span class="xh-top">A Christmas Letter for My</span>` +
-          `<span class="nm">Reomty</span>` +
+          `<span class="nm">Riomty</span>` +
           `</div>` +
           `<div class="c27-hdr-div" aria-hidden="true"><i></i><svg viewBox="0 0 38 14"><path d="M19 7C14 1 6 1 3 7c3 6 11 6 16 0Zm0 0c5-6 13-6 16 0-3 6-11 6-16 0Z" fill="#244f35" opacity=".88"/><circle cx="19" cy="7" r="2.6" fill="#a82036"/><circle cx="15.5" cy="8.2" r="1.8" fill="#851526"/><circle cx="22.5" cy="8.2" r="1.8" fill="#851526"/></svg><i></i></div>` +
           `<div class="c27-msg" lang="ar" dir="rtl">` +
@@ -9303,7 +9317,7 @@ EOF
           `</p>` +
           `<div class="c27-pdiv" style="--d:2.2s" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="#9e7434" stroke-width="1.6" stroke-linecap="round"/></svg><i></i></div>` +
           `<p class="c27-para">` +
-          `<span class="c27-ln" style="--d:2.62s">أنا فعلاً ماحبتش قدك يا ريمتي،</span>` +
+          `<span class="c27-ln" style="--d:2.62s">أنا فعلاً ماحبتش قدك يا ريومتي،</span>` +
           `<span class="c27-ln" style="--d:3.1s">وبجد عاوز أكمل معاكي الباقي،</span>` +
           `<span class="c27-ln" style="--d:3.56s">مش حتى مجرد سنة،</span>` +
           `<span class="c27-ln" style="--d:4.02s">وهفضل دايماً أحاول علشانك، مهما كان الناتج.</span>` +
