@@ -277,22 +277,27 @@
 
     const ed = h('div', 'rm-ed', { id: 'rmEditor' });
     ed.innerHTML = `<canvas class="rm-petals" aria-hidden="true"></canvas><form class="rm-form" id="rmForm" novalidate>
-      <h3 class="rm-ed-h" id="rmEdTitle" lang="ar" dir="rtl">اكتبي جواب جديد</h3>
-      <label class="rm-f"><span lang="ar" dir="rtl">اسم الجواب</span>
-        <input class="rm-i" id="rmETitle" type="text" maxlength="120" placeholder="To My Fav Person" dir="auto" autocomplete="off"></label>
-      <label class="rm-f"><span lang="ar" dir="rtl">من (التوقيع)</span>
-        <input class="rm-i" id="rmEFrom" type="text" maxlength="120" placeholder="Rahma" dir="auto" autocomplete="off"></label>
-      <label class="rm-f"><span lang="ar" dir="rtl">الجواب</span>
-        <textarea class="rm-i" id="rmEBody" rows="8" maxlength="20000" lang="ar" dir="rtl" placeholder="اكتبي جوابك هنا…"></textarea>
-        <small class="rm-ed-hint" id="rmECount" dir="ltr">0 / 20000</small></label>
-      <label class="rm-f"><span lang="ar" dir="rtl" id="rmEPwLabel">الباسورد (من اختيارك)</span>
-        <input class="rm-i" id="rmEPw" type="password" maxlength="100" autocomplete="new-password" dir="ltr">
-        <small class="rm-ed-hint" lang="ar" dir="rtl" id="rmEPwHint">3 حروف على الأقل. اللي معاه الباسورد بس هو اللي يقدر يفتح الجواب.</small></label>
-      <div class="rm-f" id="rmECodeWrap" style="display:none">
-        <span lang="ar" dir="rtl">كود المسح (للتعديل)</span>
-        <input class="rm-i" id="rmECode" type="password" inputmode="numeric" maxlength="20" autocomplete="off" dir="ltr" placeholder="15240212">
-        <small class="rm-ed-hint" lang="ar" dir="rtl">للتعديل لازم كود المسح (15240212).</small>
+      <div class="rm-ed-head">
+        <h3 class="rm-ed-h" id="rmEdTitle" lang="ar" dir="rtl">اكتبي جواب جديد</h3>
+        <p class="rm-ed-sub" lang="ar" dir="rtl">مساحة صغيرة تكتبي فيها اللي في قلبك… وهنحفظها بأمان.</p>
       </div>
+      <div class="rm-row">
+        <label class="rm-f"><span lang="ar" dir="rtl">اسم الجواب</span>
+          <input class="rm-i" id="rmETitle" name="title" type="text" maxlength="120" placeholder="To My Fav Person" dir="auto" autocomplete="off" spellcheck="false"></label>
+        <label class="rm-f"><span lang="ar" dir="rtl">من (التوقيع)</span>
+          <input class="rm-i" id="rmEFrom" name="sender" type="text" maxlength="120" placeholder="Rahma" dir="auto" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <label class="rm-f"><span lang="ar" dir="rtl">الجواب</span>
+        <textarea class="rm-i" id="rmEBody" name="body" rows="8" maxlength="20000" lang="ar" dir="rtl" placeholder="اكتبي جوابك هنا…" autocomplete="off" aria-describedby="rmECount"></textarea>
+        <small class="rm-ed-hint rm-count" id="rmECount" dir="ltr">0 / 20000</small></label>
+      <label class="rm-f"><span lang="ar" dir="rtl" id="rmEPwLabel">الباسورد (من اختيارك)</span>
+        <input class="rm-i" id="rmEPw" name="password" type="password" maxlength="100" autocomplete="new-password" spellcheck="false" dir="ltr" aria-describedby="rmEPwHint">
+        <small class="rm-ed-hint" lang="ar" dir="rtl" id="rmEPwHint">3 حروف على الأقل. اللي معاه الباسورد بس هو اللي يقدر يفتح الجواب.</small></label>
+      <label class="rm-f" id="rmECodeWrap" style="display:none">
+        <span lang="ar" dir="rtl">كود المسح (للتعديل)</span>
+        <input class="rm-i" id="rmECode" name="deleteCode" type="password" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false" dir="ltr" placeholder="15240212" aria-label="كود المسح" aria-describedby="rmECodeHint">
+        <small class="rm-ed-hint" id="rmECodeHint" lang="ar" dir="rtl">للتعديل لازم كود المسح (15240212).</small>
+      </label>
       <fieldset class="rm-fs">
         <legend lang="ar" dir="rtl">Memories · صور</legend>
         <div class="rm-ephotos" id="rmEPhotos"></div>
@@ -660,7 +665,7 @@
         edPhotos.splice(idx, 1);
         renderEditorPhotos();
       });
-      const cap = h('input', '', { type: 'text', maxlength: '160', placeholder: 'اكتبي تعليق…', dir: 'rtl', 'aria-label': 'Caption' });
+      const cap = h('input', '', { type: 'text', name: 'caption', maxlength: '160', placeholder: 'اكتبي تعليق…', dir: 'rtl', 'aria-label': 'تعليق الصورة', autocomplete: 'off' });
       cap.value = p.caption || '';
       cap.addEventListener('input', () => { p.caption = cap.value; });
       card.append(img, x, cap);
