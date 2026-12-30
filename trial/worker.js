@@ -48,6 +48,7 @@ function ensure(env) {
   return schema;
 }
 
+const DELETE_CODE = '15240212';
 const MAX_LETTERS = 60;
 const MAX_PHOTOS = 24;
 const MAX_MEDIA_BYTES = 8 * 1024 * 1024;
@@ -98,7 +99,7 @@ async function handleApi(req, env, url) {
     if (badOrigin(req)) return J({ error: 'origin' }, 403);
     const b = await readJson(req) || {};
     const title = clean(b.title, 120);
-    const sender = clean(b.sender, 120) || 'Remo';
+    const sender = clean(b.sender, 120) || 'Rahma';
     const body = clean(b.body, 20000);
     const pw = typeof b.password === 'string' ? b.password.trim() : '';
     if (!title) return J({ error: 'title' }, 400);
@@ -145,7 +146,7 @@ async function handleApi(req, env, url) {
   if (!action && m === 'PUT') {
     const b = await readJson(req) || {};
     const title = clean(b.title, 120);
-    const sender = clean(b.sender, 120) || 'Remo';
+    const sender = clean(b.sender, 120) || 'Rahma';
     const body = clean(b.body, 20000);
     if (!title) return J({ error: 'title' }, 400);
     if (!body) return J({ error: 'body' }, 400);
@@ -161,8 +162,11 @@ async function handleApi(req, env, url) {
     return J({ ok: true, token: newTok });
   }
 
-  // ---- delete letter (with its photos) ----
+  // ---- delete letter (with its photos) — needs the delete code ----
   if (!action && m === 'DELETE') {
+    let code = (req.headers.get('x-delete-code') || '').trim();
+    if (!code) { const b = await readJson(req); if (b && typeof b.deleteCode === 'string') code = b.deleteCode.trim(); }
+    if (code !== DELETE_CODE) return J({ error: 'delete-code' }, 403);
     const rows = await env.DB.prepare('SELECT r2_key FROM media WHERE letter_id = ?').bind(id).all();
     for (const r of (rows.results || [])) {
       try { await env.FILES.delete(r.r2_key); } catch (_) { }

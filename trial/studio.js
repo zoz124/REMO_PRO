@@ -1,4 +1,4 @@
-/* REMO Letters Studio (trial) — "From Remo": write, password-protect, add Memories photos, read. */
+/* REMO Letters Studio — "From Remo/Rahma": write, password-protect, Memories photos, read. */
 (() => {
   'use strict';
 
@@ -6,6 +6,8 @@
   const API = '/api';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { letters: [], current: null };
+  let stageTimers = [];
+  const clearStageTimers = () => { stageTimers.forEach(clearTimeout); stageTimers = []; };
 
   /* ---------- small helpers ---------- */
   function h(tag, cls, attrs) {
@@ -44,9 +46,32 @@
   const IC = {
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     heart: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${HEART_D}"/></svg>`,
-    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M10 11v6M14 11v6"/></svg>'
   };
-  const ENV_HTML = `
+  const SEAL_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="45" fill="url(#rmGd)" />
+    <circle cx="50" cy="50" r="37" fill="url(#rmWax)" />
+    <circle cx="50" cy="50" r="31" fill="none" stroke="rgba(255,236,205,.55)" stroke-width="1.3" />
+    <path d="${HEART_D}" transform="translate(28.5 31) scale(.43)" fill="#ffe7c2" opacity=".95" />
+    <ellipse cx="37" cy="30" rx="15" ry="5.5" fill="#fff" opacity=".3" transform="rotate(-32 37 30)" />
+  </svg>`;
+  const WAX_SVG = `<svg viewBox="0 0 100 104" aria-hidden="true">
+    <defs><radialGradient id="rmWaxS" cx="36%" cy="28%" r="74%"><stop offset="0" stop-color="#f3a7bc" /><stop offset=".55" stop-color="#c6607f" /><stop offset="1" stop-color="#7d2c45" /></radialGradient></defs>
+    <circle cx="50" cy="52" r="46" fill="url(#rmGd)" />
+    <circle cx="50" cy="52" r="37" fill="url(#rmWaxS)" />
+    <circle cx="50" cy="52" r="31" fill="none" stroke="rgba(255,236,205,.55)" stroke-width="1.3" />
+    <path d="${HEART_D}" transform="translate(29 33) scale(.42)" fill="#ffe7c2" opacity=".95" />
+    <ellipse class="rm-shine" cx="37" cy="32" rx="15" ry="5" fill="#fff" opacity=".35" transform="rotate(-32 37 32)" />
+  </svg>`;
+  const CRUMBS = [
+    [-54, -30, -160, .02, .9], [-30, -46, 60, 0, .7], [40, -42, -70, .04, .8], [58, -18, 120, .01, .95],
+    [-66, 6, 40, .05, .7], [64, 14, -110, .03, .85], [-44, 44, 90, .07, .65], [46, 52, 30, .06, .6],
+    [-20, 64, 180, .08, .6], [24, 70, -40, .09, .55]
+  ].map(c => `<i style="--dx:${c[0]}px;--dy:${c[1]}px;--rot:${c[2]}deg;--dl:${c[3]}s;--sc:${c[4]}"></i>`).join('');
+
+  /* flat pink envelope for the hub cards (same theme as Letter 01 card) */
+  const CARD_ENV_HTML = `
     <div class="rm-peek"></div>
     <div class="rm-pocket"></div>
     <div class="rm-flap"></div>
@@ -65,12 +90,89 @@
         <circle cx="24" cy="163" r="1.6" /><circle cx="276" cy="163" r="1.6" />
       </g>
     </svg>
-    <div class="rm-seal"><svg viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="43" fill="url(#rmGd)" />
-      <circle cx="50" cy="50" r="35" fill="url(#rmWax)" />
-      <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(255,236,205,.55)" stroke-width="1.2" />
-      <path d="${HEART_D}" transform="translate(29 32) scale(.42)" fill="#ffe7c2" opacity=".92" />
-    </svg></div>`;
+    <div class="rm-seal">${SEAL_SVG}</div>`;
+
+  /* 3D pink envelope for the reader opening sequence */
+  const ENV3_HTML = `
+    <span class="rm-e3-back"></span>
+    <span class="rm-e3-paper"><span class="rm-e3-paperin"></span></span>
+    <span class="rm-e3-front">
+      <svg class="rm-e3-foil" viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="7" y="7" width="296" height="186" fill="none" stroke="rgba(255,242,236,.52)" stroke-width="1.1" />
+        <rect x="13" y="13" width="284" height="174" fill="none" stroke="rgba(255,242,236,.26)" stroke-width=".8" />
+        <polyline points="2,2 155,106 308,2" fill="none" stroke="rgba(255,244,238,.6)" stroke-width="1.2" />
+        <polyline points="6,194 155,108 304,194" fill="none" stroke="rgba(255,242,236,.5)" stroke-width="1.1" />
+        <g fill="rgba(255,242,230,.55)">
+          <circle cx="26" cy="36" r="1.6" /><circle cx="284" cy="36" r="1.6" />
+          <circle cx="26" cy="166" r="1.6" /><circle cx="284" cy="166" r="1.6" />
+        </g>
+      </svg>
+    </span>
+    <span class="rm-e3-flap">
+      <svg class="rm-e3-flapfoil" viewBox="0 0 300 116" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="3,3 150,113 297,3" fill="none" stroke="rgba(255,246,240,.7)" stroke-width="1.3" />
+        <path d="M150 24c-6 8-6 16 0 22 6-6 6-14 0-22Z" fill="none" stroke="rgba(255,246,240,.7)" stroke-width="1.2" />
+      </svg>
+    </span>
+    <span class="rm-e3-seal">
+      <span class="rm-e3-glow"></span>
+      <span class="rm-half l">${SEAL_SVG}</span>
+      <span class="rm-half r">${SEAL_SVG}</span>
+      <span class="rm-crumbs">${CRUMBS}</span>
+    </span>`;
+
+  /* letter sheet decoration — mirrors Letter 01 stationery (torn paper, swag, watermark, corners, wax) in rose tones */
+  const SHEET_DECO = `
+    <div class="rm-paper" aria-hidden="true"><i></i></div>
+    <div class="rm-frame" aria-hidden="true"></div>
+    <div class="rm-wm" aria-hidden="true"><svg viewBox="0 0 100 92"><path d="${HEART_D}" /></svg></div>
+    <svg class="rm-swag" viewBox="0 0 460 76" aria-hidden="true">
+      <defs>
+        <linearGradient id="rmGoldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d3c6" /><stop offset=".5" stop-color="#c99a86" /><stop offset="1" stop-color="#96606a" /></linearGradient>
+        <radialGradient id="rmRoseG" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#e08098" /><stop offset=".6" stop-color="#b2476a" /><stop offset="1" stop-color="#6d1e38" /></radialGradient>
+      </defs>
+      <g fill="none" stroke-linecap="round">
+        <path d="M212 26Q132 16 30 40" stroke="url(#rmGoldG)" stroke-width="1.6" />
+        <path d="M192 24q-14-10-30-9M170 22q-12-9-28-7M146 23q-12-8-26-5M120 26q-12-7-24-3M94 30q-11-6-22-2" stroke="rgba(150,112,54,.72)" stroke-width="1.2" />
+        <path d="M186 26q-10 10-22 14M162 24q-9 11-20 15M136 25q-8 11-18 15M110 28q-7 10-16 14M84 32q-6 9-14 12" stroke="rgba(122,92,46,.55)" stroke-width="1.1" />
+      </g>
+      <g fill="none" stroke-linecap="round" transform="translate(460 0) scale(-1 1)">
+        <path d="M212 26Q132 16 30 40" stroke="url(#rmGoldG)" stroke-width="1.6" />
+        <path d="M192 24q-14-10-30-9M170 22q-12-9-28-7M146 23q-12-8-26-5M120 26q-12-7-24-3M94 30q-11-6-22-2" stroke="rgba(150,112,54,.72)" stroke-width="1.2" />
+        <path d="M186 26q-10 10-22 14M162 24q-9 11-20 15M136 25q-8 11-18 15M110 28q-7 10-16 14M84 32q-6 9-14 12" stroke="rgba(122,92,46,.55)" stroke-width="1.1" />
+      </g>
+      <g>
+        <circle cx="182" cy="28" r="9" fill="url(#rmRoseG)" /><path d="M177 28a5 5 0 1 1 10 0M180 24a3 3 0 1 1 4 2" fill="none" stroke="rgba(255,220,225,.5)" stroke-width="1" />
+        <circle cx="278" cy="28" r="9" fill="url(#rmRoseG)" /><path d="M273 28a5 5 0 1 1 10 0M276 24a3 3 0 1 1 4 2" fill="none" stroke="rgba(255,220,225,.5)" stroke-width="1" />
+        <circle cx="96" cy="36" r="5" fill="url(#rmRoseG)" /><circle cx="364" cy="36" r="5" fill="url(#rmRoseG)" />
+      </g>
+      <g fill="rgba(190,140,96,.78)">
+        <path d="M150 17c4-5 10-6 14-4-3 5-9 7-14 4Z" /><path d="M118 21c4-4 9-5 13-3-3 4-8 6-13 3Z" />
+        <path d="M310 17c-4-5-10-6-14-4 3 5 9 7 14 4Z" /><path d="M342 21c-4-4-9-5-13-3 3 4 8 6 13 3Z" />
+        <circle cx="228" cy="18" r="1.7" /><circle cx="232" cy="18" r="1.7" /><circle cx="124" cy="34" r="1.4" /><circle cx="336" cy="34" r="1.4" />
+      </g>
+    </svg>
+    <div class="rm-side l" aria-hidden="true"><svg viewBox="0 0 100 92"><path d="${HEART_D}" /></svg><i></i><svg viewBox="0 0 100 92"><path d="${HEART_D}" /></svg></div>
+    <div class="rm-side r" aria-hidden="true"><svg viewBox="0 0 100 92"><path d="${HEART_D}" /></svg><i></i><svg viewBox="0 0 100 92"><path d="${HEART_D}" /></svg></div>
+    ${['bl', 'br'].map(c => `<svg class="rm-bot ${c}" viewBox="0 0 82 60" aria-hidden="true">
+      <g fill="none" stroke-linecap="round">
+        <path d="M6 52Q30 42 70 36" stroke="rgba(170,110,110,.8)" stroke-width="1.8" />
+        <path d="M14 49q6-10 6-18M26 46q6-10 7-18M40 43q6-9 8-16M54 40q6-9 9-14M18 49q12 3 22 1M34 45q12 2 21-1M48 42q11 1 19-2" stroke="rgba(160,100,106,.6)" stroke-width="1.2" />
+      </g>
+      <path d="M10 40c-2-10 4-19 13-21-1 7 2 12 8 15-4 7-13 10-21 6Z" fill="rgba(190,130,140,.3)" />
+      <circle cx="24" cy="42" r="5.5" fill="url(#rmRoseG)" />
+      <circle cx="24" cy="42" r="2" fill="none" stroke="rgba(255,220,225,.5)" />
+      <circle cx="60" cy="44" r="2.2" fill="rgba(196,150,110,.7)" />
+      <circle cx="68" cy="38" r="1.6" fill="rgba(196,150,110,.6)" />
+    </svg>`).join('')}
+    ${['tl', 'tr', 'bl', 'br'].map(c => `<svg class="rm-orn ${c}" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M2 24V7a5 5 0 0 1 5-5h17" />
+      <path d="M7 18c0-6 5-11 11-11" />
+      <path d="M7 10c2-1 4-1 5 1s-1 4-3 3c-2-1-2-3-2-4Z" fill="rgba(196,120,138,.38)" stroke="none" />
+      <circle cx="24" cy="2" r="1.2" fill="rgba(196,120,138,.6)" stroke="none" />
+      <circle cx="2" cy="24" r="1.2" fill="rgba(196,120,138,.6)" stroke="none" />
+    </svg>`).join('')}
+    <div class="rm-wax" aria-hidden="true">${WAX_SVG}</div>`;
 
   /* ---------- mount ---------- */
   function addDefs() {
@@ -85,15 +187,15 @@
     document.body.appendChild(d);
   }
 
-  const envCardHTML = () => `<div class="rm-env-wrap"><div class="rm-glow"></div><div class="rm-contact"></div><div class="rm-env">${ENV_HTML}</div></div>`;
+  const envCardHTML = () => `<div class="rm-env-wrap"><div class="rm-glow"></div><div class="rm-contact"></div><div class="rm-env">${CARD_ENV_HTML}</div></div>`;
 
   function mountHub() {
     const inner = document.querySelector('#hub .hub-inner');
     if (!inner || document.getElementById('rmSection')) return;
-    const sec = h('section', 'rm-section', { id: 'rmSection', 'aria-label': "Remo's letters" });
+    const sec = h('section', 'rm-section', { id: 'rmSection', 'aria-label': "Rahma's letters" });
     sec.innerHTML = `<div class="rm-head">
-      <span class="rm-kicker">From Remo</span>
-      <h3 class="rm-h" lang="ar" dir="rtl">رسائل ريمو</h3>
+      <span class="rm-kicker">From Rahma</span>
+      <h3 class="rm-h" lang="ar" dir="rtl">رسائل رحمة</h3>
       <p class="rm-sub" lang="ar" dir="rtl">اكتبي جوابك بنفسك… بباسورد وصور ميمورز</p>
     </div>
     <div class="rm-grid" id="rmGrid"></div>`;
@@ -120,12 +222,12 @@
       b.style.setProperty('--i', i + 1);
       b.dataset.id = l.id;
       b.innerHTML = `${envCardHTML()}
-        <div class="hub-meta"><span class="hub-idx">From Remo</span><span class="hub-name"></span><span class="hub-desc" lang="ar" dir="rtl"></span></div>`;
+        <div class="hub-meta"><span class="hub-idx">From Rahma</span><span class="hub-name"></span><span class="hub-desc" lang="ar" dir="rtl"></span></div>`;
       b.querySelector('.hub-name').textContent = l.title;
       const desc = b.querySelector('.hub-desc');
       const n = l.photoCount || 0;
       desc.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span></span>';
-      desc.querySelector('span').textContent = (l.sender || 'Remo') + (n ? ' · Memories ×' + n : '');
+      desc.querySelector('span').textContent = (l.sender || 'Rahma') + (n ? ' · Memories ×' + n : '');
       b.addEventListener('click', () => openLetterById(l.id));
       grid.appendChild(b);
     });
@@ -147,7 +249,15 @@
     if (document.getElementById('rmOverlay')) return;
 
     const ov = h('div', 'rm-ov', { id: 'rmOverlay' });
-    ov.innerHTML = `<button type="button" class="rm-close" id="rmClose">${IC.back}<span lang="ar" dir="rtl">رجوع</span></button><div class="rm-stage" id="rmStage"></div>`;
+    ov.innerHTML = `<div class="rm-bokeh" aria-hidden="true">
+        <i style="--x:-6%;--y:8%;--s:300px;--t:17s;--d:-3s;--dx:20px;--dy:-14px"></i>
+        <i style="--x:70%;--y:2%;--s:240px;--t:14s;--d:-8s;--dx:-18px;--dy:16px"></i>
+        <i style="--x:78%;--y:58%;--s:340px;--t:19s;--d:-5s;--dx:-22px;--dy:-16px"></i>
+        <i style="--x:-10%;--y:62%;--s:280px;--t:16s;--d:-11s;--dx:18px;--dy:-20px"></i>
+        <i style="--x:38%;--y:82%;--s:220px;--t:13s;--d:-2s;--dx:14px;--dy:-12px"></i>
+      </div>
+      <button type="button" class="rm-close" id="rmClose">${IC.back}<span lang="ar" dir="rtl">رجوع</span></button>
+      <div class="rm-stage" id="rmStage"></div>`;
     document.body.appendChild(ov);
     ov.hidden = true;
     $('#rmClose').addEventListener('click', closeViewer);
@@ -158,7 +268,7 @@
       <label class="rm-f"><span lang="ar" dir="rtl">اسم الجواب</span>
         <input class="rm-i" id="rmETitle" type="text" maxlength="120" placeholder="To My Fav Person" dir="auto" autocomplete="off"></label>
       <label class="rm-f"><span lang="ar" dir="rtl">من (التوقيع)</span>
-        <input class="rm-i" id="rmEFrom" type="text" maxlength="120" placeholder="Remo" dir="auto" autocomplete="off"></label>
+        <input class="rm-i" id="rmEFrom" type="text" maxlength="120" placeholder="Rahma" dir="auto" autocomplete="off"></label>
       <label class="rm-f"><span lang="ar" dir="rtl">الجواب</span>
         <textarea class="rm-i" id="rmEBody" rows="8" maxlength="20000" lang="ar" dir="rtl" placeholder="اكتبي جوابك هنا…"></textarea></label>
       <label class="rm-f"><span lang="ar" dir="rtl" id="rmEPwLabel">الباسورد (من اختيارك)</span>
@@ -179,6 +289,21 @@
     document.body.appendChild(ed);
     ed.hidden = true;
 
+    const del = h('div', 'rm-del', { id: 'rmDel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rmDelT' });
+    del.innerHTML = `<form class="rm-del-card" id="rmDelForm" novalidate>
+      <div class="rm-del-ic">${IC.trash}</div>
+      <h3 class="rm-del-t" id="rmDelT" lang="ar" dir="rtl">مسح الجواب</h3>
+      <p class="rm-del-p" lang="ar" dir="rtl">عشان الجواب يتمسح لازم تكتبي كود المسح.</p>
+      <input class="rm-lock-in" id="rmDelIn" type="password" inputmode="numeric" maxlength="20" autocomplete="off" dir="ltr" placeholder="• • • • • • • •" aria-label="كود المسح">
+      <p class="rm-lock-e" id="rmDelErr" role="alert" lang="ar" dir="rtl"></p>
+      <div class="rm-ed-actions">
+        <button type="button" class="rm-btn ghost" id="rmDelCancel" lang="ar" dir="rtl">إلغاء</button>
+        <button type="submit" class="rm-btn" id="rmDelGo" lang="ar" dir="rtl">امسحي الجواب</button>
+      </div>
+    </form>`;
+    document.body.appendChild(del);
+    del.hidden = true;
+
     const li = h('div', 'rm-light', { id: 'rmLight', role: 'dialog', 'aria-label': 'Photo' });
     li.innerHTML = '<img alt="">';
     document.body.appendChild(li);
@@ -188,12 +313,16 @@
     $('#rmForm').addEventListener('submit', saveEditor);
     $('#rmECancel').addEventListener('click', () => { if (!edBusy) closeEditor(); });
     $('#rmEFiles').addEventListener('change', onFilesPicked);
+    $('#rmDelForm').addEventListener('submit', submitDelete);
+    $('#rmDelCancel').addEventListener('click', () => { if (!delBusy) closeDeleteModal(); });
+    $('#rmDelIn').addEventListener('input', () => $('#rmDelErr').classList.remove('show'));
   }
 
   window.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    const light = $('#rmLight'), ed = $('#rmEditor'), ov = $('#rmOverlay');
+    const light = $('#rmLight'), del = $('#rmDel'), ed = $('#rmEditor'), ov = $('#rmOverlay');
     if (light && !light.hidden) { light.hidden = true; e.stopPropagation(); return; }
+    if (del && !del.hidden) { if (!delBusy) closeDeleteModal(); e.stopPropagation(); return; }
     if (ed && !ed.hidden) { if (!edBusy) closeEditor(); e.stopPropagation(); return; }
     if (ov && !ov.hidden) { closeViewer(); e.stopPropagation(); }
   }, true);
@@ -204,11 +333,14 @@
   function closeViewer() {
     const ov = $('#rmOverlay');
     if (!ov) return;
+    clearStageTimers();
     ov.hidden = true;
     stage().textContent = '';
     state.current = null;
     const li = $('#rmLight');
     if (li && !li.hidden) { li.hidden = true; li.querySelector('img').removeAttribute('src'); }
+    const dl = $('#rmDel');
+    if (dl && !dl.hidden) dl.hidden = true;
   }
 
   function renderLock(id, meta) {
@@ -221,7 +353,7 @@
       <input class="rm-lock-in" id="rmPw" type="password" maxlength="100" autocomplete="off" dir="ltr" placeholder="• • • •">
       <p class="rm-lock-e" id="rmPwErr" role="alert" lang="ar" dir="rtl"></p>
       <button type="submit" class="rm-btn" id="rmPwBtn" lang="ar" dir="rtl">افتحي الجواب</button>`;
-    form.querySelector('.rm-lock-k').textContent = 'رسالة من ' + ((meta && meta.sender) || 'Remo');
+    form.querySelector('.rm-lock-k').textContent = 'رسالة من ' + ((meta && meta.sender) || 'Rahma');
     form.querySelector('.rm-lock-t').textContent = (meta && meta.title) || '';
     const st = stage();
     st.textContent = '';
@@ -255,23 +387,37 @@
   function renderEnvStage() {
     const cur = state.current;
     if (!cur) return;
+    clearStageTimers();
     const st = stage();
     st.textContent = '';
+    const wrap = h('div', 'rm-openwrap');
     const title = h('p', 'rm-title', { text: 'Open it' });
-    const btn = h('button', 'rm-envbtn', { type: 'button', 'aria-label': 'Open the envelope' });
-    btn.innerHTML = `<div class="rm-env-wrap rm-env-big"><div class="rm-glow"></div><div class="rm-contact"></div><div class="rm-env">${ENV_HTML}</div></div>`;
+    const box = h('div', 'rm-3d');
+    const btn = h('button', 'rm-envbtn3', { type: 'button', 'aria-label': 'Open the envelope' });
+    btn.innerHTML = `<span class="rm-env3">${ENV3_HTML}</span>`;
+    box.appendChild(btn);
     const cap = h('p', 'rm-env-cap');
     const b = h('b', '', { text: cur.letter.title });
-    const sp = h('span', '', { text: 'رسالة من ' + (cur.letter.sender || 'Remo') });
+    const sp = h('span', '', { text: 'رسالة من ' + (cur.letter.sender || 'Rahma') });
     sp.setAttribute('dir', 'rtl'); sp.setAttribute('lang', 'ar');
     cap.append(b, sp);
-    st.append(title, btn, cap);
+    wrap.append(title, box, cap);
+    st.appendChild(wrap);
+
     let opening = false;
     btn.addEventListener('click', () => {
       if (opening) return;
       opening = true;
-      btn.classList.add('opening');
-      setTimeout(() => { if (state.current === cur) renderSheet(); }, still ? 40 : 1150);
+      if (still) { renderSheet(); return; }
+      wrap.classList.add('opening');
+      btn.classList.add('press');
+      stageTimers.push(setTimeout(() => { btn.classList.remove('press'); btn.classList.add('opening', 'breaking'); }, 360));
+      stageTimers.push(setTimeout(() => { btn.classList.add('flap-half'); }, 880));
+      stageTimers.push(setTimeout(() => { btn.classList.add('flap-open'); }, 1140));
+      stageTimers.push(setTimeout(() => { btn.classList.add('emerge'); }, 1560));
+      stageTimers.push(setTimeout(() => {
+        if (state.current === cur && !$('#rmOverlay').hidden) { clearStageTimers(); renderSheet(); }
+      }, 2420));
     });
     setTimeout(() => { try { btn.focus({ preventScroll: true }); } catch (_) { } }, still ? 30 : 90);
   }
@@ -286,24 +432,41 @@
   function renderSheet() {
     const cur = state.current;
     if (!cur) return;
+    clearStageTimers();
     const L = cur.letter, M = cur.media || [];
     const sheet = h('article', 'rm-sheet');
+    sheet.innerHTML = SHEET_DECO;
 
     const head = h('header', 'rm-s-head');
-    const t = h('h2', 'rm-s-title', { text: L.title });
-    const f = h('p', 'rm-s-from', { text: L.sender || 'Remo' });
-    const hr = h('div', 'rm-s-hr', { 'aria-hidden': 'true', html: `<i></i>${IC.heart}<i></i>` });
-    head.append(t, f, hr);
+    const title = h('h2', 'rm-s-title');
+    const to = h('span', 'rm-to', { text: L.title });
+    const nm = h('span', 'rm-nm', { text: L.sender || 'Rahma' });
+    title.append(to, ' ', nm);
+    const div = h('div', 'rm-div', { 'aria-hidden': 'true', html: `<i></i>${IC.heart}<i></i>` });
+    head.append(title, div);
+    sheet.appendChild(head);
 
-    const body = h('div', 'rm-s-body', { dir: 'auto', lang: 'ar', text: L.body });
-    sheet.append(head, body);
+    const body = h('div', 'rm-s-body');
+    body.setAttribute('dir', 'auto');
+    body.setAttribute('lang', 'ar');
+    const lines = String(L.body || '').split(/\r?\n/);
+    lines.forEach((ln, idx) => {
+      const s = h('span', 'rm-ln', { text: ln === '' ? '\u00A0' : ln });
+      s.style.setProperty('--i', Math.min(idx, 11));
+      body.appendChild(s);
+    });
+    sheet.appendChild(body);
+
+    const lineDelay = 1.35 + Math.min(lines.length, 12) * 0.28 + 0.7;
 
     if (M.length) {
       const mem = h('section', 'rm-mem');
+      mem.style.setProperty('--d', lineDelay.toFixed(2) + 's');
       const mh = h('h3', 'rm-mem-h', { text: 'Memories' });
       const grid = h('div', 'rm-photos');
-      M.forEach(m => {
+      M.forEach((m, idx) => {
         const fig = h('figure', 'rm-photo');
+        fig.style.setProperty('--i', idx);
         const pb = h('button', 'rm-photo-btn', { type: 'button', 'aria-label': 'تكبير الصورة' });
         const img = h('img', '', { alt: m.caption || 'Memory photo', loading: 'lazy', decoding: 'async' });
         img.src = m.url;
@@ -314,7 +477,7 @@
         grid.appendChild(fig);
       });
       mem.append(mh, grid);
-      sheet.append(mem);
+      sheet.appendChild(mem);
     }
 
     const foot = h('footer', 'rm-s-foot');
@@ -328,7 +491,7 @@
     }));
     del.addEventListener('click', deleteCurrent);
     foot.append(date, edit, del);
-    sheet.append(foot);
+    sheet.appendChild(foot);
 
     const st = stage();
     st.textContent = '';
@@ -336,18 +499,51 @@
     try { $('#rmOverlay').scrollTop = 0; } catch (_) { }
   }
 
-  async function deleteCurrent() {
-    const cur = state.current;
-    if (!cur) return;
-    const id = cur.letter.id;
-    const ok = window.confirm('متأكدة إنك عايزة تمسحي الجواب دا؟ مش هيرجع تاني.');
-    if (!ok) return;
-    const r = await api(`/letters/${id}`, { method: 'DELETE', token: getTok(id) });
-    if (!r.ok) { window.alert('مش قادر أمسح الجواب دلوقتي. اقفلي الجواب وافتحيه تاني وجربي.'); return; }
+  /* ---------- delete (needs the delete code) ---------- */
+  let delBusy = false;
+  function openDeleteModal() {
+    const d = $('#rmDel');
+    if (!d || !state.current) return;
+    $('#rmDelIn').value = '';
+    const e = $('#rmDelErr');
+    e.textContent = ''; e.classList.remove('show');
+    d.hidden = false;
+    setTimeout(() => { try { $('#rmDelIn').focus({ preventScroll: true }); } catch (_) { } }, 90);
+  }
+  function closeDeleteModal() {
+    const d = $('#rmDel');
+    if (d) d.hidden = true;
+  }
+  async function submitDelete(e) {
+    if (e) e.preventDefault();
+    if (delBusy || !state.current) return;
+    const code = $('#rmDelIn').value.trim();
+    const err = $('#rmDelErr');
+    if (!code) { err.textContent = 'اكتبي كود المسح'; err.classList.add('show'); return; }
+    delBusy = true;
+    const btn = $('#rmDelGo');
+    btn.disabled = true; btn.textContent = 'جاري المسح…';
+    const id = state.current.letter.id;
+    const r = await api(`/letters/${id}`, { method: 'DELETE', token: getTok(id), headers: { 'x-delete-code': code } });
+    delBusy = false;
+    btn.disabled = false; btn.textContent = 'امسحي الجواب';
+    if (!r.ok) {
+      if (r.status === 403 && r.data && r.data.error === 'delete-code') err.textContent = 'كود المسح مش صح، الجواب زي ما هو';
+      else if (r.status === 403) err.textContent = 'الجلسة انتهت، اقفلي الجواب وافتحيه تاني';
+      else err.textContent = 'حصلت مشكلة، جربي تاني';
+      err.classList.add('show');
+      const card = $('#rmDelForm');
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      $('#rmDelIn').value = '';
+      try { $('#rmDelIn').focus({ preventScroll: true }); } catch (_) { }
+      return;
+    }
+    closeDeleteModal();
     setTok(id, '');
     closeViewer();
     await loadLetters();
   }
+  function deleteCurrent() { openDeleteModal(); }
 
   async function openLetterById(id) {
     state.current = null;
@@ -466,7 +662,7 @@
     if (e) e.preventDefault();
     if (edBusy) return;
     const title = $('#rmETitle').value.trim();
-    const sender = $('#rmEFrom').value.trim() || 'Remo';
+    const sender = $('#rmEFrom').value.trim() || 'Rahma';
     const body = $('#rmEBody').value.trim();
     const pw = $('#rmEPw').value.trim();
     edMsg('');
