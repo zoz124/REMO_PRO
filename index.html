@@ -6626,6 +6626,18 @@
 /* signature unification */
 .sig, .signature, .sign { font-family:"Pinyon Script",cursive; font-size:2.9rem; color:#f3dca0; }
 EOF
+
+    /* varied photo layouts */
+    .page-inner.layout-hero { display:flex; align-items:center; justify-content:center; }
+    .page-inner.layout-hero .photo-wrap { width:92%; height:92%; }
+    .page-inner.layout-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px; align-items:center; }
+    .page-inner.layout-2 .photo-wrap { height:100%; }
+    .page-inner.layout-2 .photo-wrap.slot-1 { transform:translateY(12px); }
+    .page-inner.layout-3 { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:6px; padding:6px; }
+    .page-inner.layout-3 .photo-wrap.slot-0 { grid-column:1/3; }
+    .page-inner.layout-3 .photo-wrap { height:100%; }
+    .page-inner.layout-2 .cap, .page-inner.layout-3 .cap { font-size:.8rem; }
+
   </style>
 </head>
 
@@ -8194,19 +8206,36 @@ EOF
         { src: 'videos/3.mp4', type: 'video', poster: 'videos/poster3.jpg', caption: HEART }
       ];
       const ALBUM = PHOTOS.length ? PHOTOS : Array.from({ length: 4 }, () => ({ src: '', caption: HEART }));
-
+      // Group photos into pages of 1/2/3 by orientation (all portrait here -> 2 staggered / 3 collage)
+      const PAGES = [];
+      (function buildPages() {
+        let buf = [];
+        for (let i = 0; i < ALBUM.length; i++) {
+          const it = ALBUM[i];
+          const isVideo = it && it.type === 'video';
+          if (isVideo) {
+            if (buf.length) { PAGES.push(buf); buf = []; }
+            PAGES.push([i]);
+          } else {
+            buf.push(i);
+            if (buf.length >= 3) { PAGES.push(buf); buf = []; }
+          }
+        }
+        if (buf.length) PAGES.push(buf);
+        if (!PAGES.length) PAGES.push([0]);
+      })();
+      const N = PAGES.length;
       const album = $('#album'), book = $('#book'), pageL = $('#pageL'), pageR = $('#pageR'),
         flipper = $('#flipper'), hintEl = $('#albumHint'), countEl = $('#albumCount'),
         castL = $('#castL'), castR = $('#castR'), finaleEl = $('#finale'), heartsBox = $('#hearts');
       const mqDesktop = matchMedia('(min-width: 780px)');
-      const N = ALBUM.length;
       let pos = 0, flipping = false, ended = false, flipRaf = 0, drag = null;
 
       const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-      function pageHTML(item, i) {
-        if (!item) return `<div class="page-inner blank"><svg viewBox="0 0 100 92" aria-hidden="true"><use href="#heart"/></svg><em>يتبع…</em></div>`;
-        const tilt = (i % 2 ? 1.5 : -1.8);
+      function photoBlock(item, idx, cls) {
+        if (!item) return '';
+        const tilt = (idx % 2 ? 1.5 : -1.8);
         const missing = !item.src ? ' missing' : '';
         const isVid = item.type === 'video';
         const cap = item.caption || '';
@@ -8217,16 +8246,21 @@ EOF
         } else if (item.src) {
           media = `<img src="${esc(item.src)}" alt="" draggable="false" loading="lazy" onerror="this.parentNode.classList.add('missing')">`;
         }
-        return `<div class="page-inner">
-      <div class="photo-wrap${isVid ? ' is-video' : ''}${missing}" style="--tilt:${tilt}deg">
+        return `<div class="photo-wrap${isVid ? ' is-video' : ''}${missing} ${cls || ''}" style="--tilt:${tilt}deg" data-idx="${idx}">
         ${media}
         <div class="ph"><svg viewBox="0 0 100 92" aria-hidden="true"><use href="#heart"/></svg><span>ذكرى هنا</span></div>
         ${isVid ? `<span class="vbadge"><i class="vdot"></i>فيديو · بدون صوت</span>` : ''}
         <i class="tape tl"></i><i class="tape tr"></i>
         <i class="p-mount bl"></i><i class="p-mount br"></i>
-      </div>
-      ${cap ? `<p class="cap${heartOnly ? ' heart' : ''}">${esc(cap)}</p>` : ''}
-    </div>`;
+        ${cap ? `<p class="cap${heartOnly ? ' heart' : ''}">${esc(cap)}</p>` : ''}
+      </div>`;
+      }
+      function pageHTML(indices) {
+        if (!indices || !indices.length) return `<div class="page-inner blank"><svg viewBox="0 0 100 92" aria-hidden="true"><use href="#heart"/></svg><em>يتبع…</em></div>`;
+        const n = indices.length;
+        const layout = n === 1 ? 'layout-hero' : (n === 2 ? 'layout-2' : 'layout-3');
+        const blocks = indices.map((idx, k) => photoBlock(ALBUM[idx], idx, 'slot-' + k)).join('');
+        return `<div class="page-inner ${layout}">${blocks}</div>`;
       }
 
       // every video on a page is always muted and loops quietly
@@ -8270,12 +8304,12 @@ EOF
       }
       function paintBase(li, ri) {
         if (isDesktop()) {
-          setPageHTML(pageL, (li >= 0 && li < N) ? pageHTML(ALBUM[li], li) : pageHTML(null));
-          setPageHTML(pageR, (ri >= 0 && ri < N) ? pageHTML(ALBUM[ri], ri) : pageHTML(null));
+          setPageHTML(pageL, (li >= 0 && li < N) ? pageHTML(PAGES[li]) : pageHTML(null));
+          setPageHTML(pageR, (ri >= 0 && ri < N) ? pageHTML(PAGES[ri]) : pageHTML(null));
           prepMedia(pageL); prepMedia(pageR);
         } else {
           setPageHTML(pageL, '');
-          setPageHTML(pageR, (li >= 0 && li < N) ? pageHTML(ALBUM[li], li) : pageHTML(null));
+          setPageHTML(pageR, (li >= 0 && li < N) ? pageHTML(PAGES[li]) : pageHTML(null));
           prepMedia(pageR);
         }
       }
@@ -8321,11 +8355,11 @@ EOF
       const easeInOut = t => .5 - .5 * Math.cos(Math.PI * t);
       const SEG_FRACTIONS = [.30, .34, .36];          // from the spine outwards; the free edge curls most
 
-      function sheetMarkup(kind, frontItem, frontIdx, backItem, backIdx) {
+      function sheetMarkup(kind, frontPageIdx, backPageIdx) {
         const W = parseFloat(getComputedStyle(book).getPropertyValue('--pw')) || 300;
         const ws = SEG_FRACTIONS.map(f => W * f), cum = [];
         let c = 0; for (const w of ws) { c += w; cum.push(c); }
-        const face = (item, idx, off, cls) => `<div class="face ${cls}"><div class="face-inner" style="left:${off.toFixed(2)}px;width:${W.toFixed(2)}px">${item ? pageHTML(item, idx) : ''}</div><i class="glare"></i></div>`;
+        const face = (pageIdx, off, cls) => `<div class="face ${cls}"><div class="face-inner" style="left:${off.toFixed(2)}px;width:${W.toFixed(2)}px">${(pageIdx >= 0 && pageIdx < N) ? pageHTML(PAGES[pageIdx]) : ''}</div><i class="glare"></i></div>`;
         function seg(i) {
           const w = ws[i];
           const off = kind === 'left' ? -(W - cum[i]) : -(cum[i] - w);
@@ -8333,7 +8367,7 @@ EOF
           const cls = 'seg' + (i === SEG_FRACTIONS.length - 1 ? ' outer' : '');
           const child = i < SEG_FRACTIONS.length - 1 ? seg(i + 1) : '';
           return `<div class="${cls}" data-i="${i}" style="width:${w.toFixed(2)}px;${place}">` +
-            face(frontItem, frontIdx, off, 'front') + face(backItem, backIdx, off, 'back') + child + `</div>`;
+            face(frontPageIdx, off, 'front') + face(backPageIdx, off, 'back') + child + `</div>`;
         }
         return seg(0);
       }
@@ -8400,10 +8434,10 @@ EOF
         const frontIdx = desktop ? pos * 2 : pos;
         const backIdx = desktop ? pos * 2 + 1 : pos + 1;
         flipper.className = 'flipper on leftkind';
-        flipper.innerHTML = sheetMarkup('left', ALBUM[frontIdx], frontIdx, ALBUM[backIdx], backIdx);
+        flipper.innerHTML = sheetMarkup('left', frontIdx, backIdx);
         prepMedia(flipper);
-        if (desktop) paintBase(frontIdx + 2, frontIdx - 1);   // next left page revealed under the sheet
-        else paintBase(pos + 1, -1);                          // next single page underneath
+        if (desktop) paintBase(frontIdx + 2, frontIdx - 1);
+        else paintBase(pos + 1, -1);
         applyCurl(0, 'left');
         return { from: 0, to: 180, kind: 'left', nextPos: pos + 1 };
       }
@@ -8413,15 +8447,15 @@ EOF
         if (desktop) {
           const rightIdx = pos * 2 - 1, leftIdx = pos * 2 - 2;
           flipper.className = 'flipper on rightkind';
-          flipper.innerHTML = sheetMarkup('right', ALBUM[rightIdx], rightIdx, ALBUM[leftIdx], leftIdx);
+          flipper.innerHTML = sheetMarkup('right', rightIdx, leftIdx);
           prepMedia(flipper);
-          paintBase(pos * 2, pos * 2 - 3);                    // previous right page revealed under the sheet
+          paintBase(pos * 2, pos * 2 - 3);
           applyCurl(0, 'right');
           return { from: 0, to: -180, kind: 'right', nextPos: pos - 1 };
         }
         const prevIdx = pos - 1;
         flipper.className = 'flipper on leftkind';
-        flipper.innerHTML = sheetMarkup('left', ALBUM[prevIdx], prevIdx, ALBUM[pos], pos);
+        flipper.innerHTML = sheetMarkup('left', prevIdx, pos);
         prepMedia(flipper);
         applyCurl(180, 'left');
         return { from: 180, to: 0, kind: 'left', nextPos: pos - 1 };
@@ -8658,8 +8692,9 @@ EOF
         // determine which side
         const isLeft = page.classList.contains('left');
         // current pos maps; use pageR index = pos (mobile) etc.
-        let idx = pos;
-        if (isLeft && isDesktop()) idx = pos * 2;
+        let pageIdx = pos;
+        if (isLeft && isDesktop()) pageIdx = pos * 2;
+        let idx = (PAGES[pageIdx] && PAGES[pageIdx][0]) ? PAGES[pageIdx][0] : 0;
         openLightbox(Math.max(0, Math.min(N - 1, idx)));
       });
 
