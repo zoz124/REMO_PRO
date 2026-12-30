@@ -461,7 +461,19 @@
     }
 
     .breaking .seal {
-      animation: cl .6s cubic-bezier(.5, 0, .9, .4) forwards
+      animation: cl .72s cubic-bezier(.5, 0, .9, .4) forwards
+    }
+
+    .breaking .seal .crack {
+      opacity: 1;
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: crackDraw .18s ease .12s forwards
+    }
+
+    .breaking .seal .fragments {
+      opacity: 1;
+      animation: fragFall .45s ease .3s forwards
     }
 
     .breaking .seal.r {
@@ -598,14 +610,25 @@
         transform: translate(-50%, -50%) rotate(0) scale(1)
       }
 
-      20% {
-        transform: translate(-50%, -50%) rotate(-2deg) scale(1.08)
+      12% {
+        transform: translate(-50%, -50%) rotate(0) scale(.92)
+      }
+
+      30% {
+        transform: translate(-50%, -50%) rotate(-1deg) scale(1.05)
       }
 
       100% {
         transform: translate(-128%, 4%) rotate(-30deg) scale(.78);
         opacity: 0
       }
+    }
+    @keyframes crackDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes fragFall {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(18px); }
     }
 
     @keyframes cr {
@@ -726,6 +749,39 @@
       inset: 7px;
       filter: url(#torn2);
       background: linear-gradient(165deg, #fbf6eb, #ece2ce)
+    }
+
+    /* Letter 01 paper: rich botanical stationery (general, not Christmas) */
+    .paper::before {
+      inset: 12px;
+      z-index: 2;
+      filter: url(#paper);
+      background:
+        var(--paper-speck),
+        var(--paper-fiber),
+        radial-gradient(ellipse at 18% 10%, rgba(255, 254, 248, .78), transparent 46%),
+        radial-gradient(ellipse at 86% 88%, rgba(164, 126, 76, .24), transparent 54%),
+        radial-gradient(ellipse at 12% 88%, rgba(146, 108, 66, .18), transparent 48%),
+        radial-gradient(ellipse at 50% 0%, rgba(196, 160, 90, .08), transparent 40%),
+        linear-gradient(160deg, rgba(255, 255, 255, .58), transparent 46%, rgba(128, 96, 62, .18)),
+        linear-gradient(180deg, #fcf6ea 0%, #f5ebd8 58%, #ece0c7 100%);
+      box-shadow:
+        inset -13px -17px 38px rgba(114, 86, 54, .26),
+        inset 7px 9px 22px rgba(255, 255, 255, .66),
+        inset 0 0 0 1px rgba(178, 140, 82, .24);
+    }
+    /* general botanical corner flourish (Letter 01 only) */
+    .paper .botanical {
+      position: absolute;
+      inset: 18px;
+      z-index: 3;
+      pointer-events: none;
+      opacity: .7;
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(120, 90, 50, .18) 0, transparent 40%),
+        radial-gradient(ellipse at 100% 0%, rgba(120, 90, 50, .18) 0, transparent 40%),
+        radial-gradient(ellipse at 0% 100%, rgba(120, 90, 50, .16) 0, transparent 40%),
+        radial-gradient(ellipse at 100% 100%, rgba(120, 90, 50, .16) 0, transparent 40%);
     }
 
     /* Main antique ivory cotton sheet with fiber, specks, warm edge shading & soft ambient occlusion */
@@ -4937,7 +4993,19 @@
     }
 
     .c27-env.breaking .c27-eseal {
-      animation: cl .6s cubic-bezier(.5, 0, .9, .4) forwards
+      animation: cl .72s cubic-bezier(.5, 0, .9, .4) forwards
+    }
+
+    .c27-env.breaking .c27-eseal .crack {
+      opacity: 1;
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: crackDraw .18s ease .12s forwards
+    }
+
+    .c27-env.breaking .c27-eseal .fragments {
+      opacity: 1;
+      animation: fragFall .45s ease .3s forwards
     }
 
     .c27-env.breaking .c27-eseal.r {
@@ -6731,7 +6799,7 @@ EOF
     <div class="hub-spot" aria-hidden="true"></div>
     <div class="hub-inner">
       <header class="hub-head">
-        <p class="hub-eyebrow">Zeyad &amp; Riomty</p>
+        <p class="hub-eyebrow">Zeyad &amp; Reomty</p>
         <h2 class="hub-title">Two Letters, One Story</h2>
         <i class="hub-title-line" aria-hidden="true"></i>
         <p class="hub-sub-en">Choose the letter you want to open.</p>
@@ -6893,7 +6961,7 @@ EOF
       <div class="env-3d">
         <div class="back"></div>
         <div class="letter" id="envLetter">
-          <div class="paper"><i></i></div>
+          <div class="paper"><i></i><i class="botanical"></i></div>
         </div>
         <div class="front"><i class="fl"></i><i class="fr"></i><i class="fb"></i></div>
         <svg class="env-foil" viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">
@@ -6927,6 +6995,13 @@ EOF
               transform="translate(27.5 30) scale(.43)" fill="none" stroke="#7a5619" stroke-width="5" />
             <ellipse class="sh" cx="38" cy="30" rx="16" ry="6" fill="#fff" transform="rotate(-30 38 30)"
               filter="url(#bl1)" />
+            <path class="crack" d="M28,46 Q40,40 50,48 T72,44" fill="none" stroke="#3a2a14" stroke-width="1.4"
+              stroke-linecap="round" opacity="0" />
+            <g class="fragments" opacity="0">
+              <rect x="46" y="44" width="4" height="3" rx="1" fill="#8d6525" transform="rotate(12 48 45)" />
+              <rect x="56" y="50" width="3" height="2.5" rx="1" fill="#7a5619" transform="rotate(-8 57 51)" />
+              <rect x="40" y="52" width="2.5" height="2" rx="1" fill="#a07a30" transform="rotate(20 41 53)" />
+            </g>
           </svg>
         </div>
       </div>
@@ -7025,7 +7100,7 @@ EOF
             filter="url(#bl3)" />
         </svg>
       </div>
-      <h1 style="--i:0"><span class="to">TO MY FAV PERSON</span><span class="nm">Riomty</span></h1>
+      <h1 style="--i:0"><span class="to">TO MY FAV PERSON</span><span class="nm">Reomty</span></h1>
       <div class="l1-div" aria-hidden="true"><i></i><svg viewBox="0 0 100 92">
           <use href="#heart" />
         </svg><i></i></div>
@@ -7233,7 +7308,7 @@ EOF
             </div>
           </div>
 
-          <p class="finale-mono">Zeyad &amp; Riomty</p>
+          <p class="finale-mono">Zeyad &amp; Reomty</p>
           <svg class="finale-orn" viewBox="0 0 230 26" aria-hidden="true">
             <path d="M8 13h68c10 0 14-7 22-7 6 0 10 4 10 8 0 3-2 5-5 5s-5-2-5-5c0-5 5-9 14-9" />
             <path d="M222 13h-68c-10 0-14-7-22-7-6 0-10 4-10 8 0 3 2 5 5 5s5-2 5-5c0-5-5-9-14-9" />
@@ -7435,7 +7510,7 @@ EOF
 
           <p class="c27-lock-kicker">Letter 02 · 2027</p>
           <h2 class="c27-lock-title">A Little Secret</h2>
-          <span class="c27-lock-name">Riomty</span>
+          <span class="c27-lock-name">Reomty</span>
           <p class="c27-lock-sub-en">Enter the password to open your 2027 letter.</p>
           <p class="c27-lock-desc" lang="ar" dir="rtl">الرسالة دي محفوظة ليكي لوحدك</p>
 
@@ -7492,6 +7567,12 @@ EOF
                   font-size="18" font-weight="600" letter-spacing="1.2">2027</text>
                 <path d="M50 23l1.5 4.2L56 28.7l-4.5 1.5L50 34.4l-1.5-4.2L44 28.7l4.5-1.5Z" fill="#f6dea2"
                   opacity=".92" />
+                <path class="crack" d="M28,46 Q40,40 50,48 T72,44" fill="none" stroke="#3a2a14" stroke-width="1.4"
+                  stroke-linecap="round" opacity="0" />
+                <g class="fragments" opacity="0">
+                  <rect x="46" y="44" width="4" height="3" rx="1" fill="#8d6525" transform="rotate(12 48 45)" />
+                  <rect x="56" y="50" width="3" height="2.5" rx="1" fill="#7a5619" transform="rotate(-8 57 51)" />
+                </g>
               </svg>
             </div>
           </div>
@@ -8010,6 +8091,8 @@ EOF
         s1.style.display = '';
         env.classList.remove('breaking', 'flap-half', 'open', 'slide');
         s1.classList.remove('breaking');
+        const _seal = document.querySelector('.seal');
+        if (_seal) { _seal.querySelectorAll('.crack').forEach(e => e.style.opacity = '0'); _seal.querySelectorAll('.fragments').forEach(e => e.style.opacity = '0'); }
         env.setAttribute('aria-label', 'Opening the envelope');
         startMusic();
         setL1State('opening', 'anticipation');
@@ -9338,7 +9421,7 @@ EOF
         c27Body.innerHTML =
           `<div class="c27-h-xmas">` +
           `<span class="xh-top">A Christmas Letter for My</span>` +
-          `<span class="nm">Riomty</span>` +
+          `<span class="nm">Reomty</span>` +
           `</div>` +
           `<div class="c27-hdr-div" aria-hidden="true"><i></i><svg viewBox="0 0 38 14"><path d="M19 7C14 1 6 1 3 7c3 6 11 6 16 0Zm0 0c5-6 13-6 16 0-3 6-11 6-16 0Z" fill="#244f35" opacity=".88"/><circle cx="19" cy="7" r="2.6" fill="#a82036"/><circle cx="15.5" cy="8.2" r="1.8" fill="#851526"/><circle cx="22.5" cy="8.2" r="1.8" fill="#851526"/></svg><i></i></div>` +
           `<div class="c27-msg" lang="ar" dir="rtl">` +
@@ -9552,6 +9635,7 @@ EOF
         if (c27Env) {
           c27Env.classList.remove('glint', 'breaking', 'flap-half', 'open', 'slide');
           c27Env.querySelectorAll('.c27-eseal').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+          c27Env.querySelectorAll('.c27-eseal .crack, .c27-eseal .fragments').forEach(el => { el.style.animation = 'none'; el.style.opacity = '0'; void el.offsetWidth; el.style.animation = ''; });
         }
         if (c27Sheet) { c27Sheet.style.transition = ''; c27Sheet.style.transform = ''; c27Sheet.style.opacity = ''; c27Sheet.style.filter = ''; }
         c27Body.innerHTML = '';
@@ -9911,6 +9995,7 @@ EOF
         c27.classList.toggle('fast-replay', speed > 1.01);
         c27Env.classList.remove('glint', 'breaking', 'flap-half', 'open', 'slide');
         c27Env.querySelectorAll('.c27-eseal').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+          c27Env.querySelectorAll('.c27-eseal .crack, .c27-eseal .fragments').forEach(el => { el.style.animation = 'none'; el.style.opacity = '0'; void el.offsetWidth; el.style.animation = ''; });
         setL2State('opening', 'anticipation');
         if (still) {
           c27.classList.remove('unlocking');
