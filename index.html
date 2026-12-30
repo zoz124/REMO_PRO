@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>To My Fav Person</title>
   <meta name="theme-color" content="#3b0711">
-  <meta name="remo-build" content="v2027-stationery-timer-album">
+  <meta name="remo-build" content="v2027-finale-ultimate">
   <meta name="description" content="A letter, just for you.">
   <meta property="og:title" content="To My Fav Person">
   <meta property="og:description" content="Open it.">
@@ -1303,7 +1303,7 @@
       transition: opacity 1.1s ease
     }
 
-    #memories>* {
+    #memories>:not(.finale) {
       position: relative;
       z-index: 1
     }
@@ -2477,49 +2477,53 @@
       opacity: 0
     }
 
-    /* ---------- FINALE ---------- */
+    /* ---------- FINALE : EDITORIAL PHYSICAL KEEPSAKE CLIMAX ---------- */
     .finale {
       position: fixed;
       inset: 0;
       z-index: 7;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 0 20px calc(env(safe-area-inset-bottom) + 6vh);
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: max(22px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
       pointer-events: none;
-      background: radial-gradient(ellipse at 50% 36%, rgba(59, 7, 17, 0) 12%, rgba(41, 6, 13, .42) 52%, rgba(16, 1, 5, .94) 100%);
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(74, 12, 24, .92) 0%, rgba(28, 4, 10, .97) 52%, rgba(12, 1, 5, .99) 100%);
       opacity: 0;
       visibility: hidden;
-      transition: opacity 1.3s ease, visibility 0s linear 1.3s
+      transition: opacity 1.5s ease, visibility 0s linear 1.5s
     }
 
     .finale.show {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transition: opacity 1.3s ease
+      transition: opacity 1.5s ease
     }
 
     .finale::before {
       content: "";
       position: absolute;
       left: 50%;
-      top: 34%;
-      width: min(88vw, 620px);
+      top: 46%;
+      width: min(92vw, 720px);
       aspect-ratio: 1;
       pointer-events: none;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(240, 203, 134, .28), rgba(201, 165, 106, .09) 42%, transparent 68%);
-      filter: blur(6px);
+      background: radial-gradient(circle, rgba(244, 208, 138, .22), rgba(201, 165, 106, .07) 44%, transparent 70%);
+      filter: blur(10px);
       opacity: 0;
-      transform: translate(-50%, -50%) scale(.9);
-      transition: opacity 2.4s ease .3s, transform 2.4s var(--out) .3s
+      transform: translate(-50%, -50%) scale(.88);
+      transition: opacity 2.6s ease .25s, transform 2.6s var(--out) .25s
     }
 
     .finale.show::before {
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
-      animation: halo 8s ease-in-out 2.8s infinite alternate
+      animation: halo 9s ease-in-out 2.8s infinite alternate
     }
 
     @keyframes halo {
@@ -2529,67 +2533,271 @@
       }
 
       to {
-        transform: translate(-50%, -50%) scale(1.12);
-        opacity: .72
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: .7
       }
     }
 
-    .finale-inner {
+    .fin-stage {
       position: relative;
       z-index: 2;
+      width: 100%;
+      max-width: 680px;
+      margin: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      text-align: center;
+      padding: 18px 0 8px
+    }
+
+    /* Subtle physical memory prints behind the keepsake sheet (real repo photos only) */
+    .fin-mem {
+      position: absolute;
+      z-index: 0;
+      width: clamp(106px, 18vw, 152px);
+      padding: 7px 7px 18px;
+      background: linear-gradient(155deg, #f3ecdd, #e3d8c2);
+      border-radius: 2px;
+      box-shadow: 0 22px 44px rgba(0, 0, 0, .58), 0 4px 12px rgba(0, 0, 0, .38), inset 0 0 0 1px rgba(130, 96, 46, .2);
+      pointer-events: none;
+      opacity: 0;
+      filter: sepia(.24) contrast(.92) brightness(.8);
+      transition: opacity 1.8s ease .55s, transform 2s cubic-bezier(.16, 1, .3, 1) .55s
+    }
+
+    .fin-mem img {
+      display: block;
       width: 100%;
-      max-width: 640px
+      aspect-ratio: 4/5;
+      object-fit: cover;
+      border-radius: 1px
     }
 
-    .finale-heart-glow {
-      width: 28px;
-      height: 26px;
-      fill: rgba(242, 206, 134, .88);
-      filter: drop-shadow(0 0 14px rgba(242, 206, 134, .65)) drop-shadow(0 0 32px rgba(201, 165, 106, .35));
+    .fin-mem.m1 {
+      top: -12px;
+      left: 16px;
+      transform: translate3d(-18px, 18px, 0) rotate(-13deg) scale(.92)
+    }
+
+    .fin-mem.m2 {
+      bottom: 42px;
+      right: 16px;
+      transform: translate3d(18px, 18px, 0) rotate(12deg) scale(.92);
+      transition-delay: .85s
+    }
+
+    .finale.show .fin-mem.m1 {
+      opacity: .56;
+      transform: translate3d(0, 0, 0) rotate(-7.5deg) scale(1)
+    }
+
+    .finale.show .fin-mem.m2 {
+      opacity: .52;
+      transform: translate3d(0, 0, 0) rotate(6.5deg) scale(1)
+    }
+
+    /* Physical antique ivory keepsake card */
+    .fin-sheet {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 490px);
+      padding: 48px clamp(24px, 6vw, 44px) 34px;
+      border-radius: 3px;
+      text-align: center;
+      color: #201915;
+      background-color: #f4eee1;
+      background-image:
+        var(--paper-fiber),
+        var(--paper-speck),
+        radial-gradient(ellipse at 22% 14%, rgba(255, 253, 246, .75), transparent 56%),
+        radial-gradient(ellipse at 82% 88%, rgba(202, 184, 152, .34), transparent 58%),
+        linear-gradient(160deg, #f9f5eb 0%, #f1e9d9 52%, #e6dbc6 100%);
+      box-shadow:
+        0 34px 72px rgba(0, 0, 0, .64),
+        0 12px 26px rgba(0, 0, 0, .42),
+        0 2px 0 rgba(235, 224, 202, .9),
+        0 4px 0 rgba(182, 165, 134, .75),
+        inset 0 1px 0 rgba(255, 255, 255, .72),
+        inset 0 0 38px rgba(132, 98, 52, .14);
       opacity: 0;
-      transform: scale(.55) translateY(8px);
-      transition: opacity 1.6s ease .2s, transform 1.6s var(--out) .2s
+      transform: translateY(28px) scale(.94) rotate(-2.2deg);
+      transform-origin: 50% 60%;
+      transition: opacity 1.35s ease .35s, transform 1.65s cubic-bezier(.16, 1, .3, 1) .35s
     }
 
-    .finale.show .finale-heart-glow {
-      opacity: .92;
-      transform: none;
-      animation: beat 2.6s ease-in-out 1.8s infinite
+    .finale.show .fin-sheet {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(-.45deg)
     }
 
-    .finale-sig {
-      font-family: "Pinyon Script", cursive;
-      font-size: clamp(1.9rem, 6vw, 2.5rem);
-      line-height: 1;
-      color: #f3dca0;
-      text-shadow: 0 0 20px rgba(232, 194, 120, .38);
-      transform: rotate(-4deg);
+    .fin-frame {
+      position: absolute;
+      inset: 11px;
+      border: 1px solid rgba(164, 126, 62, .42);
+      pointer-events: none;
+      border-radius: 1px
+    }
+
+    .fin-frame::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(164, 126, 62, .18)
+    }
+
+    .fin-c {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: rgba(164, 126, 62, .62);
+      stroke-width: 1.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none
+    }
+
+    .fin-c.tl { top: 13px; left: 13px }
+    .fin-c.tr { top: 13px; right: 13px; transform: scaleX(-1) }
+    .fin-c.bl { bottom: 13px; left: 13px; transform: scaleY(-1) }
+    .fin-c.br { bottom: 13px; right: 13px; transform: scale(-1) }
+
+    /* Interactive subtle wax-heart medallion (discoverable hidden memory) */
+    .fin-seal-btn {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 54px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .48));
+      transition: transform .28s var(--out), filter .3s ease
+    }
+
+    .fin-seal-btn:hover {
+      transform: translateX(-50%) scale(1.06);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .52)) drop-shadow(0 0 12px rgba(214, 178, 112, .42))
+    }
+
+    .fin-seal-btn:active {
+      transform: translateX(-50%) scale(.94)
+    }
+
+    .fin-seal-btn::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1px solid rgba(218, 180, 108, .55);
       opacity: 0;
-      margin: -2px 0 2px;
-      clip-path: inset(-30% 100% -30% -5%);
-      transition: clip-path 1.8s cubic-bezier(.45, .05, .3, 1) 1.25s, opacity .4s ease 1.25s
+      pointer-events: none
     }
 
-    .finale.show .finale-sig {
-      opacity: .92;
-      clip-path: inset(-30% -8% -30% -5%)
+    .finale.show .fin-seal-btn::after {
+      animation: finSealHint 5.5s ease-in-out 2.6s infinite
+    }
+
+    .fin-seal-btn[aria-expanded="true"]::after {
+      animation: none;
+      opacity: 0
+    }
+
+    @keyframes finSealHint {
+      0%, 70%, 100% { opacity: 0; transform: scale(.96) }
+      82% { opacity: .65; transform: scale(1.16) }
+      95% { opacity: 0; transform: scale(1.28) }
+    }
+
+    .fin-seal-btn svg {
+      width: 52px;
+      height: 52px;
+      display: block
+    }
+
+    /* Folded hidden memory note toggled by clicking the keepsake wax seal */
+    .fin-secret {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows .6s cubic-bezier(.22, 1, .36, 1), opacity .45s ease, margin .5s ease;
+      margin: 0
+    }
+
+    .fin-secret.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin: 6px 0 14px
+    }
+
+    .fin-secret-inner {
+      overflow: hidden
+    }
+
+    .fin-secret-card {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 9px 16px;
+      border-radius: 3px;
+      background: rgba(112, 18, 36, .06);
+      border: 1px solid rgba(164, 126, 62, .32);
+      text-align: right;
+      direction: rtl
+    }
+
+    .fin-secret-card img {
+      width: 48px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 2px;
+      flex: 0 0 auto;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, .24);
+      border: 2px solid #fbf8f1
+    }
+
+    .fin-secret-txt {
+      flex: 0 1 auto;
+      min-width: 0
+    }
+
+    .fin-secret-date {
+      display: block;
+      font-family: var(--serif);
+      font-size: .72rem;
+      letter-spacing: .24em;
+      color: #8c6429;
+      direction: ltr;
+      text-align: right;
+      margin-bottom: 2px
+    }
+
+    .fin-secret-cap {
+      margin: 0;
+      font-family: var(--arabic);
+      font-size: .95rem;
+      line-height: 1.45;
+      color: #3d121a
     }
 
     .finale-mono {
       font-family: var(--serif);
-      font-size: clamp(.62rem, 2.4vw, .76rem);
-      letter-spacing: .44em;
-      padding-left: .44em;
+      font-size: clamp(.66rem, 2.3vw, .78rem);
+      letter-spacing: .42em;
+      padding-left: .42em;
       text-transform: uppercase;
-      color: rgba(201, 165, 106, .82);
+      color: #8c6429;
+      margin: 0 0 8px;
       opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 1.2s ease .45s, transform 1.2s var(--out) .45s
+      transform: translateY(8px);
+      transition: opacity 1.1s ease 1s, transform 1.1s var(--out) 1s
     }
 
     .finale.show .finale-mono {
@@ -2597,17 +2805,43 @@
       transform: none
     }
 
+    .finale-orn {
+      display: block;
+      width: min(210px, 56vw);
+      height: 22px;
+      margin: 0 auto 12px;
+      fill: none;
+      stroke: rgba(164, 126, 62, .72);
+      stroke-width: 1.15;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transform: scaleX(.6);
+      transition: opacity 1.1s ease 1.2s, transform 1.2s var(--out) 1.2s
+    }
+
+    .finale.show .finale-orn {
+      opacity: .9;
+      transform: none
+    }
+
+    .finale-orn .fill {
+      fill: #8d1b32;
+      stroke: none
+    }
+
     .finale-line {
       font-family: var(--arabic);
       direction: rtl;
-      font-size: clamp(1.85rem, 7.2vw, 2.9rem);
-      line-height: 1.5;
-      color: #e4c583;
-      text-shadow: 0 0 22px rgba(226, 180, 105, .38), 0 2px 10px rgba(0, 0, 0, .55);
+      font-size: clamp(1.9rem, 7vw, 2.85rem);
+      line-height: 1.55;
+      color: #241714;
+      margin: 4px 0 8px;
+      text-shadow: 0 1px 0 rgba(255, 252, 244, .75);
       opacity: 0;
-      transform: translateY(12px);
-      filter: blur(7px);
-      transition: opacity 1.5s ease .55s, transform 1.5s var(--out) .55s, filter 1.5s ease .55s
+      transform: translateY(14px);
+      filter: blur(6px);
+      transition: opacity 1.55s ease 1.45s, transform 1.55s var(--out) 1.45s, filter 1.55s ease 1.45s
     }
 
     .finale.show .finale-line {
@@ -2616,60 +2850,93 @@
       filter: blur(0)
     }
 
-    .finale-orn {
-      display: block;
-      width: min(230px, 56vw);
-      height: 26px;
-      fill: none;
-      stroke: var(--gold);
-      stroke-width: 1.25;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0;
-      transform: scaleX(.6);
-      transition: opacity 1.1s ease 1.05s, transform 1.2s var(--out) 1.05s;
-      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .4))
-    }
-
-    .finale.show .finale-orn {
-      opacity: .85;
-      transform: none
-    }
-
-    .finale-orn .fill {
-      fill: var(--gold);
-      stroke: none
-    }
-
-    .replay {
+    .fin-date {
       font-family: var(--serif);
-      font-size: clamp(.86rem, 3.2vw, 1rem);
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--gold);
-      background: rgba(201, 165, 106, .06);
-      border: 1px solid rgba(201, 165, 106, .6);
-      border-radius: 999px;
-      padding: 12px 30px 13px;
-      cursor: pointer;
-      margin-top: 10px;
+      font-size: .78rem;
+      letter-spacing: .34em;
+      padding-left: .34em;
+      color: rgba(120, 82, 34, .78);
+      margin: 0 0 14px;
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 1s ease 1.45s, transform 1s var(--out) 1.45s, background .3s ease, color .3s ease, box-shadow .3s ease
+      transform: translateY(6px);
+      transition: opacity 1s ease 2.15s, transform 1s var(--out) 2.15s
     }
 
-    .finale.show .replay {
+    .finale.show .fin-date {
       opacity: 1;
       transform: none
     }
 
-    .finale.show .replay:hover {
-      background: var(--gold);
-      color: #3b0711;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(201, 165, 106, .3)
+    .fin-sig-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 2px auto 4px;
+      padding: 4px 18px 2px;
+      overflow: hidden
     }
 
+    .fin-sig-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 22%, rgba(255, 240, 194, .65) 50%, transparent 78%);
+      transform: translateX(-130%);
+      opacity: 0
+    }
+
+    .finale.show .fin-sig-wrap::after {
+      animation: finSigSheen 1.6s ease 3.6s forwards
+    }
+
+    @keyframes finSigSheen {
+      0% { opacity: 0; transform: translateX(-130%) }
+      25% { opacity: .9 }
+      100% { opacity: 0; transform: translateX(130%) }
+    }
+
+    .finale-sig {
+      font-family: "Pinyon Script", cursive;
+      font-size: clamp(2.1rem, 6.6vw, 2.75rem);
+      line-height: 1.08;
+      color: #5d1020;
+      text-shadow: 0 1px 0 rgba(255, 250, 236, .6);
+      transform: rotate(-4deg);
+      opacity: 0;
+      clip-path: inset(-30% 100% -30% -6%);
+      transition: clip-path 1.65s cubic-bezier(.42, .05, .28, 1) 2.35s, opacity .35s ease 2.35s
+    }
+
+    .finale.show .finale-sig {
+      opacity: .96;
+      clip-path: inset(-30% -10% -30% -6%)
+    }
+
+    .fin-sig-ln {
+      display: block;
+      width: 124px;
+      height: 14px;
+      margin-top: -3px;
+      overflow: visible
+    }
+
+    .fin-sig-ln path {
+      fill: none;
+      stroke: #9e7434;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1s cubic-bezier(.4, 0, .2, 1) 3.25s
+    }
+
+    .finale.show .fin-sig-ln path {
+      stroke-dashoffset: 0
+    }
+
+    /* Restrained warm candlelight dust motes (replaces noisy floating hearts) */
     .hearts {
       position: absolute;
       inset: 0;
@@ -2677,38 +2944,15 @@
       pointer-events: none
     }
 
-    .hearts i {
-      position: absolute;
-      bottom: -34px;
-      left: var(--x);
-      width: var(--s);
-      height: var(--s);
-      opacity: 0;
-      animation: heartRise var(--t) linear var(--d) infinite both;
-      animation-play-state: paused
-    }
-
-    .finale.show .hearts i {
-      animation-play-state: running
-    }
-
-    .hearts svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      fill: #d8b36b;
-      filter: drop-shadow(0 0 4px rgba(216, 179, 107, .5))
-    }
-
     .hearts b {
       position: absolute;
-      bottom: -10px;
+      bottom: -14px;
       left: var(--x);
       width: var(--s);
       height: var(--s);
       border-radius: 50%;
       opacity: 0;
-      background: radial-gradient(circle, #f7e4b2, rgba(243, 220, 160, 0) 70%);
+      background: radial-gradient(circle, rgba(248, 224, 168, .92), rgba(214, 178, 112, 0) 70%);
       animation: sparkRise var(--t) linear var(--d) infinite both;
       animation-play-state: paused
     }
@@ -2717,59 +2961,86 @@
       animation-play-state: running
     }
 
-    @keyframes heartRise {
-      0% {
-        transform: translate3d(0, 0, 0) rotate(-8deg) scale(.7);
-        opacity: 0
+    @keyframes sparkRise {
+      0% { transform: translate3d(0, 0, 0) scale(.6); opacity: 0 }
+      20% { opacity: var(--o, .48) }
+      82% { opacity: var(--o, .32) }
+      100% { transform: translate3d(var(--dx, 14px), -104vh, 0) scale(1.05); opacity: 0 }
+    }
+
+    @media (max-width:600px) {
+      .fin-stage {
+        padding-top: 26px
       }
 
-      10% {
-        opacity: var(--o, .75)
+      .fin-mem {
+        width: 84px;
+        padding: 4px 4px 11px
       }
 
-      50% {
-        transform: translate3d(var(--dx, 20px), -52vh, 0) rotate(10deg) scale(1)
+      .fin-mem.m1 {
+        top: -2px;
+        left: 2px
       }
 
-      85% {
-        opacity: var(--o, .75)
+      .fin-mem.m2 {
+        bottom: 66px;
+        right: 2px
       }
 
-      100% {
-        transform: translate3d(calc(var(--dx, 20px) * -1), -112vh, 0) rotate(-6deg) scale(.9);
-        opacity: 0
+      .finale.show .fin-mem.m1 { opacity: .34 }
+      .finale.show .fin-mem.m2 { opacity: .3 }
+
+      .fin-sheet {
+        padding: 44px 20px 26px
       }
     }
 
-    @keyframes sparkRise {
-      0% {
-        transform: translate3d(0, 0, 0) scale(.6);
-        opacity: 0
+    @media (max-height:520px) and (min-width:560px) {
+      .finale {
+        padding-top: 12px;
+        padding-bottom: 12px
       }
 
-      15% {
-        opacity: .95
+      .fin-stage {
+        padding: 18px 0 2px
       }
 
-      85% {
-        opacity: .6
+      .fin-sheet {
+        padding: 32px 34px 18px;
+        width: min(76vw, 460px)
       }
 
-      100% {
-        transform: translate3d(var(--dx, 14px), -106vh, 0) scale(1.1);
-        opacity: 0
+      .fin-seal-btn {
+        top: -22px;
+        width: 44px;
+        height: 44px
       }
+
+      .fin-seal-btn svg {
+        width: 42px;
+        height: 42px
+      }
+
+      .finale-line {
+        font-size: clamp(1.5rem, 4.4vw, 2rem);
+        margin: 2px 0 4px
+      }
+
+      .fin-date {
+        margin-bottom: 6px
+      }
+
+      .fin-mem {
+        width: 96px;
+        padding: 5px 5px 12px
+      }
+
+      .fin-mem.m1 { top: 6px; left: 4px }
+      .fin-mem.m2 { bottom: 38px; right: 4px }
     }
 
     @media (max-height:700px) {
-      .finale {
-        padding-bottom: calc(env(safe-area-inset-bottom) + 3vh)
-      }
-
-      .finale-inner {
-        gap: 8px
-      }
-
       .book.mobile.shut {
         transform: translateY(-15vh) scale(.84)
       }
@@ -3776,7 +4047,9 @@
       transform: none
     }
 
-    body.in-2027 #hubBackDock {
+    body.in-2027 #hubBackDock,
+    body.in-l1.reading.in-finale #hubBackDock,
+    body.in-finale #hubBackDock {
       opacity: 0;
       pointer-events: none
     }
@@ -3798,36 +4071,65 @@
       stroke-linejoin: round
     }
 
-    /* Finale secondary actions */
+    /* Delayed quiet finale actions (let the scene breathe first) */
     .finale-actions {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 10px 14px;
-      margin-top: 8px
+      gap: 8px 14px;
+      margin-top: 22px
     }
 
-    .finale-actions .replay {
-      margin-top: 0
+    .replay {
+      font-family: var(--serif);
+      font-size: clamp(.78rem, 2.8vw, .88rem);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(232, 202, 138, .9);
+      background: rgba(201, 165, 106, .06);
+      border: 1px solid rgba(201, 165, 106, .42);
+      border-radius: 999px;
+      padding: 9px 22px 10px;
+      cursor: pointer;
+      margin-top: 0;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.1s ease 3.65s, transform 1.1s var(--out) 3.65s, background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease
+    }
+
+    .finale.show .replay {
+      opacity: .92;
+      transform: none
+    }
+
+    .finale.show .replay:hover {
+      opacity: 1;
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #3b0711;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(201, 165, 106, .26)
     }
 
     .finale-alt {
       font-family: var(--arabic);
       direction: rtl;
-      font-size: clamp(.86rem, 3.1vw, .96rem);
-      color: var(--gold);
-      background: rgba(201, 165, 106, .06);
-      border: 1px solid rgba(201, 165, 106, .48);
+      font-size: clamp(.82rem, 2.9vw, .92rem);
+      color: rgba(214, 178, 112, .88);
+      background: rgba(201, 165, 106, .04);
+      border: 1px solid rgba(201, 165, 106, .34);
       border-radius: 999px;
-      padding: 10px 22px 11px;
+      padding: 8px 18px 9px;
       cursor: pointer;
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px);
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transition: opacity 1s ease 1.55s, transform 1s var(--out) 1.55s, background .3s ease, color .3s ease, box-shadow .3s ease
+      transition: opacity 1.1s ease 3.85s, transform 1.1s var(--out) 3.85s, background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease
     }
 
     .finale-alt svg {
@@ -3841,21 +4143,34 @@
     }
 
     .finale-alt.gold {
-      background: linear-gradient(135deg, rgba(201, 165, 106, .2), rgba(130, 88, 32, .22));
-      border-color: rgba(238, 206, 142, .72);
-      color: #f8e8c0
+      background: linear-gradient(135deg, rgba(201, 165, 106, .16), rgba(130, 88, 32, .18));
+      border-color: rgba(232, 200, 140, .54);
+      color: #f6e6bd
     }
 
     .finale.show .finale-alt {
-      opacity: 1;
+      opacity: .9;
       transform: none
     }
 
     .finale.show .finale-alt:hover {
+      opacity: 1;
       background: var(--gold);
+      border-color: var(--gold);
       color: #3b0711;
       transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(201, 165, 106, .28)
+      box-shadow: 0 8px 22px rgba(201, 165, 106, .24)
+    }
+
+    @media (max-height:520px) and (min-width:560px) {
+      .finale-actions {
+        margin-top: 12px
+      }
+
+      .replay,
+      .finale-alt {
+        padding: 7px 16px 8px
+      }
     }
 
     /* ---------- LETTER 02 : 2027 LUXURY CHRISTMAS ---------- */
@@ -5627,9 +5942,30 @@
       z-index: -1
     }
 
+    /* Magnetic hover offset kept separate from transform so animations never collide */
+    .mag {
+      translate: var(--mx, 0px) var(--my, 0px);
+      transition-property: opacity, transform, translate, background, color, border-color, box-shadow;
+    }
+
+    :is(button, a, input, [tabindex]):focus-visible {
+      outline: 2px solid rgba(242, 212, 148, .85);
+      outline-offset: 2px
+    }
+
+    /* Wax seal tactile hover/press micro-interaction (only before breaking) */
+    .env:not(.breaking):active .seal {
+      transform: translate(-50%, -50%) scale(.93)
+    }
+
+    .hub-card:active .hb-seal {
+      transform: translate(-50%, -50%) scale(.93)
+    }
+
+    /* Upgraded luxury music dock & collapsible volume panel */
     #sfxBtn {
       position: fixed;
-      right: max(58px, calc(env(safe-area-inset-right) + 58px));
+      right: max(92px, calc(env(safe-area-inset-right) + 92px));
       bottom: max(16px, env(safe-area-inset-bottom));
       z-index: 45;
       width: 34px;
@@ -5673,6 +6009,262 @@
       opacity: .48
     }
 
+    #musicDock {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 46;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease
+    }
+
+    body.started #musicDock {
+      opacity: 1;
+      pointer-events: auto
+    }
+
+    .music-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 178, 112, .58);
+      background: rgba(42, 5, 14, .88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .4);
+      overflow: hidden
+    }
+
+    #music {
+      position: relative;
+      width: 34px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: .88;
+      transition: opacity .25s ease, background .25s ease
+    }
+
+    #music:hover {
+      opacity: 1;
+      background: rgba(201, 165, 106, .14)
+    }
+
+    #music svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round
+    }
+
+    #music .x {
+      display: none
+    }
+
+    #music.off .x {
+      display: block
+    }
+
+    #musicExpand {
+      width: 28px;
+      height: 32px;
+      border: 0;
+      border-left: 1px solid rgba(214, 178, 112, .28);
+      background: transparent;
+      color: rgba(214, 178, 112, .85);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background .25s ease, color .25s ease
+    }
+
+    #musicExpand:hover {
+      background: rgba(201, 165, 106, .14);
+      color: #f8e8c0
+    }
+
+    #musicExpand svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform .25s ease
+    }
+
+    #musicDock.open #musicExpand svg {
+      transform: rotate(180deg)
+    }
+
+    #musicPanel {
+      width: min(214px, calc(100vw - 32px));
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(214, 178, 112, .45);
+      background: rgba(34, 4, 11, .94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, .58), inset 0 1px 0 rgba(255, 240, 204, .12);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      color: #f1e3c4
+    }
+
+    #musicDock.open #musicPanel {
+      display: flex;
+      animation: mpIn .25s var(--out)
+    }
+
+    @keyframes mpIn {
+      from { opacity: 0; transform: translateY(6px) scale(.97) }
+      to { opacity: 1; transform: none }
+    }
+
+    .mp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .mp-title {
+      font-family: var(--serif);
+      font-size: .88rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #f3dfb0
+    }
+
+    .mp-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px
+    }
+
+    .mp-eq i {
+      display: block;
+      width: 2px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--gold);
+      opacity: .45
+    }
+
+    .mp-eq.on i {
+      opacity: .95;
+      animation: eqBar .9s ease-in-out infinite alternate
+    }
+
+    .mp-eq.on i:nth-child(2) { animation-delay: -.3s }
+    .mp-eq.on i:nth-child(3) { animation-delay: -.6s }
+
+    @keyframes eqBar {
+      from { height: 3px }
+      to { height: 11px }
+    }
+
+    .mp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .mp-btn {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      border: 1px solid rgba(214, 178, 112, .45);
+      background: rgba(201, 165, 106, .08);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease
+    }
+
+    .mp-btn:hover {
+      background: rgba(201, 165, 106, .2);
+      border-color: rgba(242, 212, 148, .85);
+      color: #fff2cf
+    }
+
+    .mp-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .mp-btn .x { display: none }
+    .mp-btn.off .x { display: block }
+
+    #musicVol {
+      flex: 1;
+      width: 100%;
+      height: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+      border-radius: 999px;
+      background: rgba(214, 178, 112, .28);
+      outline: none;
+      cursor: pointer
+    }
+
+    #musicVol::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ebd096;
+      border: 1px solid #5a1222;
+      box-shadow: 0 0 6px rgba(235, 208, 150, .45)
+    }
+
+    #musicVol::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ebd096;
+      border: 1px solid #5a1222
+    }
+
+    .mp-pct {
+      font-family: var(--serif);
+      font-size: .74rem;
+      min-width: 28px;
+      text-align: right;
+      color: rgba(214, 178, 112, .82);
+      font-variant-numeric: tabular-nums
+    }
+
+    @media (max-width:480px), (max-height:520px) and (max-width:900px) {
+      #sfxBtn {
+        top: max(14px, calc(env(safe-area-inset-top) + 10px));
+        left: max(14px, calc(env(safe-area-inset-left) + 10px));
+        right: auto;
+        bottom: auto
+      }
+    }
+
     @media (max-width:480px) {
       .c27-msg {
         line-height: 1.62
@@ -5686,58 +6278,6 @@
         padding-top: calc(env(safe-area-inset-top) + 42px);
         padding-bottom: calc(env(safe-area-inset-bottom) + 58px)
       }
-
-      #sfxBtn {
-        top: max(14px, calc(env(safe-area-inset-top) + 10px));
-        left: max(14px, calc(env(safe-area-inset-left) + 10px));
-        right: auto;
-        bottom: auto
-      }
-    }
-
-    #music {
-      position: fixed;
-      right: max(16px, env(safe-area-inset-right));
-      bottom: max(16px, env(safe-area-inset-bottom));
-      z-index: 45;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(214, 178, 112, .62);
-      background: rgba(46, 5, 14, .86);
-      color: var(--gold);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 1s ease
-    }
-
-    body.started #music {
-      opacity: .85;
-      pointer-events: auto
-    }
-
-    #music:hover {
-      opacity: 1
-    }
-
-    #music svg {
-      width: 16px;
-      height: 16px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.6;
-      stroke-linecap: round
-    }
-
-    #music .x {
-      display: none
-    }
-
-    #music.off .x {
-      display: block
     }
 
     @media (prefers-reduced-motion:reduce) {
@@ -6201,19 +6741,84 @@
 
     <div class="finale" id="finale" aria-live="polite">
       <div class="hearts" id="hearts" aria-hidden="true"></div>
-      <div class="finale-inner">
-        <svg class="finale-heart-glow" viewBox="0 0 100 92" aria-hidden="true">
-          <use href="#heart" />
-        </svg>
-        <p class="finale-mono">Zeyad &amp; Reomty</p>
-        <p class="finale-line" lang="ar" dir="rtl">ولسه مكملين ياريومتي</p>
-        <svg class="finale-orn" viewBox="0 0 230 26" aria-hidden="true">
-          <path d="M6 13h70c10 0 14-7 22-7 6 0 10 4 10 8 0 3-2 5-5 5s-5-2-5-5c0-5 5-9 14-9" />
-          <path d="M224 13h-70c-10 0-14-7-22-7-6 0-10 4-10 8 0 3 2 5 5 5s5-2 5-5c0-5-5-9-14-9" />
-          <path class="fill" d="M115 5c-2-3-7-2-7 2 0 4 4 6 7 9 3-3 7-5 7-9 0-4-5-5-7-2Z" />
-          <circle class="fill" cx="115" cy="20" r="1.3" />
-        </svg>
-        <span class="finale-sig" aria-hidden="true">zeyad</span>
+      <div class="fin-stage">
+        <figure class="fin-mem m1" aria-hidden="true"><img src="photos/1.jpg" alt="" loading="lazy"></figure>
+        <figure class="fin-mem m2" aria-hidden="true"><img src="photos/2.jpg" alt="" loading="lazy"></figure>
+
+        <article class="fin-sheet" aria-label="Final keepsake note">
+          <div class="fin-frame" aria-hidden="true"></div>
+          <svg class="fin-c tl" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M2 22V6a4 4 0 0 1 4-4h16" />
+            <path d="M6 16c0-5 4-9 9-9" />
+          </svg>
+          <svg class="fin-c tr" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M2 22V6a4 4 0 0 1 4-4h16" />
+            <path d="M6 16c0-5 4-9 9-9" />
+          </svg>
+          <svg class="fin-c bl" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M2 22V6a4 4 0 0 1 4-4h16" />
+            <path d="M6 16c0-5 4-9 9-9" />
+          </svg>
+          <svg class="fin-c br" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M2 22V6a4 4 0 0 1 4-4h16" />
+            <path d="M6 16c0-5 4-9 9-9" />
+          </svg>
+
+          <!-- Subtle discoverable keepsake seal (reveals real Aug 12 memory) -->
+          <button class="fin-seal-btn" id="finSealBtn" type="button" aria-expanded="false" aria-controls="finSecret"
+            aria-label="Open keepsake detail">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs>
+                <radialGradient id="finGd" cx="34%" cy="28%" r="78%">
+                  <stop offset="0" stop-color="#f7e3b0" />
+                  <stop offset=".52" stop-color="#c9a054" />
+                  <stop offset="1" stop-color="#7c561e" />
+                </radialGradient>
+                <radialGradient id="finWx" cx="35%" cy="30%" r="75%">
+                  <stop offset="0" stop-color="#b4223a" />
+                  <stop offset=".62" stop-color="#6c0f21" />
+                  <stop offset="1" stop-color="#35050e" />
+                </radialGradient>
+              </defs>
+              <circle cx="50" cy="50" r="44" fill="url(#finGd)" />
+              <circle cx="50" cy="50" r="36" fill="url(#finWx)" />
+              <circle cx="50" cy="50" r="31" fill="none" stroke="rgba(244,216,154,.55)" stroke-width="1.2" />
+              <path
+                d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
+                transform="translate(33 34) scale(.34)" fill="#f3dca4" />
+              <ellipse cx="38" cy="31" rx="13" ry="4.5" fill="#fff" opacity=".26" transform="rotate(-30 38 31)" />
+            </svg>
+          </button>
+
+          <div class="fin-secret" id="finSecret" aria-hidden="true">
+            <div class="fin-secret-inner">
+              <div class="fin-secret-card">
+                <img src="photos/2.jpg" alt="" loading="lazy">
+                <div class="fin-secret-txt">
+                  <span class="fin-secret-date">12 · 08 · 2026</span>
+                  <p class="fin-secret-cap" lang="ar" dir="rtl">سبتلك اهم ورده تلبسيها</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="finale-mono">Zeyad &amp; Reomty</p>
+          <svg class="finale-orn" viewBox="0 0 230 26" aria-hidden="true">
+            <path d="M8 13h68c10 0 14-7 22-7 6 0 10 4 10 8 0 3-2 5-5 5s-5-2-5-5c0-5 5-9 14-9" />
+            <path d="M222 13h-68c-10 0-14-7-22-7-6 0-10 4-10 8 0 3 2 5 5 5s5-2 5-5c0-5-5-9-14-9" />
+            <path class="fill" d="M115 6c-2-3-7-2-7 2 0 4 4 6 7 9 3-3 7-5 7-9 0-4-5-5-7-2Z" />
+            <circle class="fill" cx="115" cy="20" r="1.2" />
+          </svg>
+          <p class="finale-line" lang="ar" dir="rtl">ولسه مكملين ياريومتي</p>
+          <p class="fin-date">12 · 08 · 2026</p>
+          <div class="fin-sig-wrap" id="finSig" aria-label="zeyad">
+            <span class="finale-sig" aria-hidden="true">zeyad</span>
+            <svg class="fin-sig-ln" viewBox="0 0 150 16" aria-hidden="true">
+              <path pathLength="1" d="M4 11C40 2 92 3 146 9" />
+            </svg>
+          </div>
+        </article>
+
         <div class="finale-actions">
           <button class="replay" id="replayBtn" type="button">Read the letter again</button>
           <button class="finale-alt gold" id="finaleTo27" type="button" lang="ar" dir="rtl"><span>رسالة ٢٠٢٧</span><svg
@@ -6658,14 +7263,40 @@
       <path class="x" d="M3 3l18 18" />
     </svg>
   </button>
-  <button id="music" class="off" aria-label="Toggle music" aria-pressed="false" type="button">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M9 18V6l10-2v12" />
-      <circle cx="6.5" cy="18" r="2.5" />
-      <circle cx="16.5" cy="16" r="2.5" />
-      <path class="x" d="M3 3l18 18" />
-    </svg>
-  </button>
+  <div id="musicDock" role="region" aria-label="Music player">
+    <div id="musicPanel" aria-hidden="true">
+      <div class="mp-head">
+        <span class="mp-title">Our Song</span>
+        <span class="mp-eq" id="mpEq" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="mp-row">
+        <button class="mp-btn" id="musicMuteBtn" type="button" aria-label="Mute music" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path class="x" d="M3 3l18 18" />
+          </svg>
+        </button>
+        <input id="musicVol" type="range" min="0" max="100" value="50" aria-label="Music volume">
+        <span class="mp-pct" id="musicPct">50%</span>
+      </div>
+    </div>
+    <div class="music-pill">
+      <button id="music" class="off" aria-label="Toggle music" aria-pressed="false" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V6l10-2v12" />
+          <circle cx="6.5" cy="18" r="2.5" />
+          <circle cx="16.5" cy="16" r="2.5" />
+          <path class="x" d="M3 3l18 18" />
+        </svg>
+      </button>
+      <button id="musicExpand" type="button" aria-label="Audio controls" aria-expanded="false" aria-controls="musicPanel">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 15l6-6 6 6" />
+        </svg>
+      </button>
+    </div>
+  </div>
   <audio id="bgm" src="music.mp3" loop preload="none"></audio>
   <div id="yt-wrap" aria-hidden="true">
     <div id="yt"></div>
@@ -6683,11 +7314,17 @@
       const seal = $('.seal'), half = seal.cloneNode(true);
       half.classList.add('r'); seal.after(half);
 
-      const setBtn = on => { btn.classList.toggle('off', !on); btn.setAttribute('aria-pressed', on); };
+      const setBtn = on => {
+        btn.classList.toggle('off', !on);
+        btn.setAttribute('aria-pressed', on);
+        const eq = $('#mpEq');
+        if (eq) eq.classList.toggle('on', !!on);
+      };
 
       // ===== SONG SETTINGS: the original song (local music.mp3, YouTube as backup) =====
       const SONG = { url: 'https://youtube.com/shorts/mNssYDu07ds', start: 0 };
-      const VOL = .5;                      // 0 to 1
+      const VOL = .5;                      // default 0 to 1
+      let userVol = VOL, userMuted = false, finDuck = false, fadeTimer = 0, curVol = 0;
       const vid = (SONG.url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || [])[1];
       const hasYT = !!vid && location.protocol !== 'file:';
       let useYT = false, yt = null, ytReady = false, want = false, playing = false;
@@ -6711,30 +7348,82 @@
         const tag = document.createElement('script');
         tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
       }
-      const setVol = v => useYT ? yt.setVolume(Math.round(v * 100)) : (bgm.volume = v);
-      function fadeIn() {
-        let v = 0; setVol(0);
-        const id = setInterval(() => { v = Math.min(VOL, v + .025); setVol(v); if (v >= VOL) clearInterval(id); }, 80);
+      const musicDock = $('#musicDock'), musicExpand = $('#musicExpand'), musicPanel = $('#musicPanel');
+      const musicMuteBtn = $('#musicMuteBtn'), musicVol = $('#musicVol'), musicPct = $('#musicPct');
+      const targetGain = () => userMuted ? 0 : userVol * (finDuck ? .66 : 1);
+      const setVol = v => {
+        curVol = Math.max(0, Math.min(1, v));
+        if (useYT) { if (yt && yt.setVolume) yt.setVolume(Math.round(curVol * 100)); }
+        else bgm.volume = curVol;
+      };
+      function fadeTo(goal, dur = 900, onDone = null) {
+        clearInterval(fadeTimer); fadeTimer = 0;
+        if (still || dur <= 0) { setVol(goal); if (onDone) onDone(); return; }
+        const start = curVol, delta = goal - start, t0 = performance.now();
+        fadeTimer = setInterval(() => {
+          const p = Math.min(1, (performance.now() - t0) / dur);
+          setVol(start + delta * p);
+          if (p >= 1) { clearInterval(fadeTimer); fadeTimer = 0; if (onDone) onDone(); }
+        }, 40);
+      }
+      function fadeIn() { fadeTo(targetGain(), 1100); }
+      function setFinaleDuck(on) {
+        if (finDuck === on) return;
+        finDuck = on;
+        if (playing) fadeTo(targetGain(), on ? 1200 : 800);
+      }
+      function syncMuteUI() {
+        if (!musicMuteBtn) return;
+        musicMuteBtn.classList.toggle('off', userMuted || userVol === 0);
+        musicMuteBtn.setAttribute('aria-pressed', String(userMuted));
       }
       function startYT() {                 // backup only: YouTube embed of the same song
         if (!hasYT || !ytReady || playing) return;
-        useYT = true; yt.setVolume(0); yt.seekTo(SONG.start, true); yt.playVideo(); fadeIn();
+        useYT = true; setVol(0); yt.seekTo(SONG.start, true); yt.playVideo(); fadeIn();
       }
       function startMusic() {              // runs inside the click, so autoplay is allowed
-        want = true; bgm.volume = 0;
+        want = true; setVol(0);
         const p = bgm.play();
         if (p) p.then(() => { useYT = false; playing = true; setBtn(true); fadeIn(); })
           .catch(() => { if (ytReady) startYT(); });
         else if (ytReady) startYT();
       }
       btn.addEventListener('click', () => {
-        if (playing) { useYT ? yt.pauseVideo() : bgm.pause(); if (!useYT) { playing = false; setBtn(false); } }
-        else {
-          setVol(VOL);
-          if (useYT) yt && yt.playVideo();
-          else bgm.play().then(() => { playing = true; setBtn(true); }).catch(() => { });
+        if (playing) {
+          fadeTo(0, 320, () => {
+            if (useYT) yt && yt.pauseVideo();
+            else { bgm.pause(); playing = false; setBtn(false); }
+          });
+        } else {
+          if (useYT) { yt && yt.playVideo(); fadeTo(targetGain(), 500); }
+          else bgm.play().then(() => { playing = true; setBtn(true); fadeTo(targetGain(), 500); }).catch(() => { });
         }
       });
+      if (musicExpand && musicDock && musicPanel) {
+        musicExpand.addEventListener('click', () => {
+          const open = musicDock.classList.toggle('open');
+          musicExpand.setAttribute('aria-expanded', String(open));
+          musicPanel.setAttribute('aria-hidden', String(!open));
+        });
+      }
+      if (musicMuteBtn) {
+        musicMuteBtn.addEventListener('click', () => {
+          userMuted = !userMuted;
+          syncMuteUI();
+          if (playing) fadeTo(targetGain(), 240);
+        });
+      }
+      if (musicVol) {
+        musicVol.addEventListener('input', () => {
+          const v = Math.max(0, Math.min(100, Number(musicVol.value) || 0));
+          userVol = v / 100;
+          if (v > 0 && userMuted) userMuted = false;
+          if (musicPct) musicPct.textContent = v + '%';
+          syncMuteUI();
+          clearInterval(fadeTimer); fadeTimer = 0;
+          setVol(targetGain());
+        });
+      }
 
       // soft synthesised sound effects (no files needed) + independent toggle
       const sfxBtn = $('#sfxBtn');
@@ -7270,18 +7959,39 @@
         animateFlip(info.from, info.to, info.kind, still ? 0 : 1020, () => { pos = info.nextPos; renderBase(true); endFlip(); });
       }
 
+      let finTimers = [];
+      const finSealBtn = $('#finSealBtn'), finSecret = $('#finSecret');
+      function clearFinTimers() { finTimers.forEach(clearTimeout); finTimers = []; }
+      function laterFin(fn, ms) { finTimers.push(setTimeout(fn, ms)); }
+      if (finSealBtn && finSecret) {
+        finSealBtn.addEventListener('click', () => {
+          const open = finSecret.classList.toggle('open');
+          finSealBtn.setAttribute('aria-expanded', String(open));
+          finSecret.setAttribute('aria-hidden', String(!open));
+          sfx('select');
+        });
+      }
+
       function closeAlbum() {
         if (ended) return;
         ended = true; flipping = true;
+        clearFinTimers();
         hintEl.style.opacity = 0; countEl.style.opacity = 0;
         sfx('paper');
         album.classList.add('closing');
-        setTimeout(() => { book.classList.add('shut'); }, still ? 20 : 1100);
-        setTimeout(() => { finaleEl.classList.add('show'); document.body.classList.add('in-finale'); sfx('chime'); if (typeof setScene === 'function') setScene('FINALE'); }, still ? 100 : 1820);
-        setTimeout(() => { flipping = false; }, still ? 120 : 1950);
+        laterFin(() => { book.classList.add('shut'); }, still ? 20 : 1050);
+        laterFin(() => {
+          finaleEl.classList.add('show');
+          document.body.classList.add('in-finale');
+          setFinaleDuck(true);
+          sfx('chime');
+          if (typeof setScene === 'function') setScene('FINALE');
+        }, still ? 90 : 1720);
+        laterFin(() => { flipping = false; }, still ? 120 : 1900);
       }
 
       function resetAlbum() {
+        clearFinTimers();
         cancelAnimationFrame(flipRaf);
         ended = false; flipping = false; pos = 0; drag = null;
         album.classList.remove('closing', 'dragging');
@@ -7290,6 +8000,12 @@
         flipper.className = 'flipper'; flipper.innerHTML = ''; flipper.style.opacity = '';
         finaleEl.classList.remove('show');
         document.body.classList.remove('in-finale');
+        setFinaleDuck(false);
+        if (finSecret && finSealBtn) {
+          finSecret.classList.remove('open');
+          finSecret.setAttribute('aria-hidden', 'true');
+          finSealBtn.setAttribute('aria-expanded', 'false');
+        }
         countEl.style.opacity = 1;
         renderBase(false); updateHint(); hintEl.style.opacity = 1;
       }
@@ -7396,22 +8112,16 @@
         if (e.key === 'ArrowLeft') next(); else prev();
       });
 
-      /* ---- finale hearts + gold sparks ---- */
+      /* ---- restrained candlelight dust motes in finale (zero floating heart clutter) ---- */
       function makeHearts() {
         if (heartsBox.children.length) return;
-        for (let i = 0; i < 24; i++) {
-          const s = 7 + Math.random() * 10, t = 14 + Math.random() * 11, d = -Math.random() * t;
-          const el = document.createElement('i');
-          el.style.cssText = `--x:${(2 + Math.random() * 95).toFixed(1)}%;--s:${s.toFixed(1)}px;--t:${t.toFixed(1)}s;` +
-            `--d:${d.toFixed(1)}s;--dx:${(Math.random() * 70 - 35).toFixed(0)}px;--o:${(.35 + Math.random() * .5).toFixed(2)}`;
-          el.innerHTML = '<svg viewBox="0 0 100 92" aria-hidden="true"><use href="#heart"/></svg>';
-          heartsBox.appendChild(el);
-        }
-        for (let i = 0; i < 16; i++) {
-          const s = 2 + Math.random() * 3, t = 9 + Math.random() * 10, d = -Math.random() * t;
+        const lite = document.documentElement.classList.contains('lite');
+        const n = lite ? 8 : 14;
+        for (let i = 0; i < n; i++) {
+          const s = 2 + Math.random() * 3.4, t = 14 + Math.random() * 14, d = -Math.random() * t;
           const b = document.createElement('b');
-          b.style.cssText = `--x:${(2 + Math.random() * 95).toFixed(1)}%;--s:${s.toFixed(1)}px;--t:${t.toFixed(1)}s;` +
-            `--d:${d.toFixed(1)}s;--dx:${(Math.random() * 40 - 20).toFixed(0)}px`;
+          b.style.cssText = `--x:${(6 + Math.random() * 88).toFixed(1)}%;--s:${s.toFixed(1)}px;--t:${t.toFixed(1)}s;` +
+            `--d:${d.toFixed(1)}s;--dx:${(Math.random() * 34 - 17).toFixed(0)}px;--o:${(.22 + Math.random() * .34).toFixed(2)}`;
           heartsBox.appendChild(b);
         }
       }
@@ -7917,7 +8627,7 @@
           `</p>` +
           `<div class="c27-pdiv" style="--d:2.2s" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="#9e7434" stroke-width="1.6" stroke-linecap="round"/></svg><i></i></div>` +
           `<p class="c27-para">` +
-          `<span class="c27-ln" style="--d:2.62s">أنا فعلاً ماحبتش قدك يا ريومتي،</span>` +
+          `<span class="c27-ln" style="--d:2.62s">أنا فعلاً ماحبتش قدك يا ريمتي،</span>` +
           `<span class="c27-ln" style="--d:3.1s">وبجد عاوز أكمل معاكي الباقي،</span>` +
           `<span class="c27-ln" style="--d:3.56s">مش حتى مجرد سنة،</span>` +
           `<span class="c27-ln" style="--d:4.02s">وهفضل دايماً أحاول علشانك، مهما كان الناتج.</span>` +
@@ -8466,6 +9176,28 @@
       addEventListener('keydown', e => {
         if (e.key === 'Escape' && view === 'l2') showHub(false);
       });
+
+      // Subtle restrained magnetic pull (±4px max, fine-pointer hover devices only, never flees pointer)
+      function bindMagnetic(sel) {
+        if (still || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        document.querySelectorAll(sel).forEach(el => {
+          el.classList.add('mag');
+          el.addEventListener('pointermove', e => {
+            if (e.pointerType !== 'mouse' || el.disabled) return;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const dx = Math.max(-4, Math.min(4, ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 3.8));
+            const dy = Math.max(-4, Math.min(4, ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 3.2));
+            el.style.setProperty('--mx', dx.toFixed(2) + 'px');
+            el.style.setProperty('--my', dy.toFixed(2) + 'px');
+          });
+          el.addEventListener('pointerleave', () => {
+            el.style.setProperty('--mx', '0px');
+            el.style.setProperty('--my', '0px');
+          });
+        });
+      }
+      bindMagnetic('#nextBtn, #counterNext, #albPrev, #albNext, #replayBtn, #finaleTo27, #finaleToHub, #c27UnlockBtn, #hubBackDock, #c27BackTop, #c27Replay, #c27ToHub, #c27Relock');
 
       // Optional direct hash deep-links + browser Back/Forward navigation
       function applyHash(fromHistory = false) {
