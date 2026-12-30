@@ -344,7 +344,8 @@
       width: 88%;
       height: 82%;
       transform: translateZ(0px);
-      transition: transform 1s cubic-bezier(.16, 1, .3, 1);
+      transform-origin: 50% 100%;
+      transition: transform 1s cubic-bezier(.12, .72, .24, 1);
       will-change: transform
     }
 
@@ -353,7 +354,11 @@
     }
 
     .env.slide .letter {
-      transform: translateY(-82%) rotate(-1.2deg) translateZ(1px)
+      transform: translateY(-86%) rotate(-1.2deg) translateZ(1px) scale(1.01)
+    }
+
+    .env.slide .letter .paper {
+      filter: drop-shadow(0 -6px 16px rgba(0, 0, 0, .34)) drop-shadow(0 8px 12px rgba(0, 0, 0, .38)) drop-shadow(0 2px 3px rgba(0, 0, 0, .3))
     }
 
     .front {
@@ -389,6 +394,14 @@
       width: 100%;
       height: 100%;
       transform: translateZ(4px);
+      pointer-events: none
+    }
+
+    .env-flap-foil {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none
     }
 
@@ -461,7 +474,7 @@
     }
 
     .breaking .seal {
-      animation: cl .72s cubic-bezier(.5, 0, .9, .4) forwards
+      animation: l1cl .72s cubic-bezier(.5, 0, .9, .4) forwards
     }
 
     .breaking .seal .crack {
@@ -471,13 +484,17 @@
       animation: crackDraw .18s ease .12s forwards
     }
 
+    .breaking .seal .crack-b {
+      animation-delay: .17s
+    }
+
     .breaking .seal .fragments {
       opacity: 1;
       animation: fragFall .45s ease .3s forwards
     }
 
     .breaking .seal.r {
-      animation-name: cr
+      animation-name: l1cr
     }
 
     /* Realistic tri-fold stationery creases relaxing during unfold (1.2s) */
@@ -623,6 +640,31 @@
         opacity: 0
       }
     }
+
+    /* Letter 01 premium seal break (own keyframes; Letter 02 keeps cl/cr) */
+    @keyframes l1cl {
+      0% {
+        transform: translate(-50%, -50%) translateZ(10px) rotate(0) scale(1);
+        opacity: 1
+      }
+
+      10% {
+        transform: translate(-50%, -50%) translateZ(10px) rotate(0) scale(.94)
+      }
+
+      18% {
+        transform: translate(-50%, -50%) translateZ(10px) rotate(-2deg) scale(1.02)
+      }
+
+      30% {
+        transform: translate(-52%, -48%) translateZ(10px) rotate(-4deg) scale(1.06)
+      }
+
+      100% {
+        transform: translate(-138%, 8%) translateZ(10px) rotate(-38deg) scale(.74);
+        opacity: 0
+      }
+    }
     @keyframes crackDraw {
       to { stroke-dashoffset: 0; }
     }
@@ -642,6 +684,26 @@
 
       100% {
         transform: translate(28%, 4%) rotate(30deg) scale(.78);
+        opacity: 0
+      }
+    }
+
+    @keyframes l1cr {
+      0% {
+        transform: translate(-50%, -50%) translateZ(10px) rotate(0) scale(1);
+        opacity: 1
+      }
+
+      10% {
+        transform: translate(-50%, -50%) translateZ(10px) rotate(0) scale(.94)
+      }
+
+      22% {
+        transform: translate(-50%, -50%) translateZ(10px) rotate(2deg) scale(1.04)
+      }
+
+      100% {
+        transform: translate(32%, 8%) translateZ(10px) rotate(38deg) scale(.74);
         opacity: 0
       }
     }
@@ -3845,26 +3907,42 @@
 
     /* Envelope 01 — Classic Original Identity */
     #hubCard1 .hb-back {
-      background: var(--grain), linear-gradient(160deg, #6d1122, #4e0a17)
+      background:
+        var(--grain),
+        radial-gradient(ellipse at 26% 18%, rgba(146, 32, 54, .5), transparent 58%),
+        linear-gradient(160deg, #741329, #400712);
+      box-shadow:
+        0 30px 54px rgba(0, 0, 0, .62),
+        0 8px 18px rgba(0, 0, 0, .44),
+        inset 0 1px 0 rgba(255, 232, 186, .18),
+        inset 0 0 0 1px rgba(214, 178, 112, .22),
+        inset 0 -1px 0 rgba(0, 0, 0, .45)
     }
 
     #hubCard1 .hb-fl {
       clip-path: polygon(0 0, 52% 52%, 0 100%);
-      background: var(--grain), linear-gradient(100deg, #5a0b19, #7c1527)
+      background: var(--grain), linear-gradient(100deg, #560a18, #801729);
+      box-shadow: inset 1px 0 0 rgba(255, 232, 195, .14), inset 0 18px 30px rgba(0, 0, 0, .14)
     }
 
     #hubCard1 .hb-fr {
       clip-path: polygon(100% 0, 48% 52%, 100% 100%);
-      background: var(--grain), linear-gradient(260deg, #5a0b19, #7c1527)
+      background: var(--grain), linear-gradient(260deg, #560a18, #801729);
+      box-shadow: inset -1px 0 0 rgba(0, 0, 0, .32), inset 0 18px 30px rgba(0, 0, 0, .14)
     }
 
     #hubCard1 .hb-fb {
       clip-path: polygon(0 100%, 50% 45%, 100% 100%);
-      background: var(--grain), linear-gradient(0deg, #6a0f1f, #8d1b2f 90%)
+      background: var(--grain), linear-gradient(0deg, #650e1e, #961f34 90%);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 195, .14)
     }
 
     #hubCard1 .hb-flap {
-      background: var(--grain), linear-gradient(180deg, #7d1528, #98203a)
+      background:
+        var(--grain),
+        radial-gradient(ellipse at 50% 0%, rgba(190, 52, 78, .42), transparent 62%),
+        linear-gradient(180deg, #7d1528, #9d2540);
+      box-shadow: inset 0 1.5px 0 rgba(255, 224, 178, .32), inset 0 -10px 22px rgba(0, 0, 0, .16)
     }
 
     /* Envelope 02 — Luxury Christmas 2027 Identity */
@@ -6764,10 +6842,12 @@ EOF
     }
     .fx-region {
       position: absolute; overflow: hidden; pointer-events: none;
+      --fh: 100dvh;
     }
     .fx-region.fx-hearts { left: 0; top: 0; width: 50%; height: 100dvh; }
     .fx-region.fx-snow   { left: 50%; top: 0; width: 50%; height: 100dvh; }
     @media (max-width: 780px) {
+      .fx-region { --fh: 50dvh; }
       .fx-region.fx-hearts { left: 0; top: 0; width: 100%; height: 50dvh; }
       .fx-region.fx-snow   { left: 0; top: 50%; width: 100%; height: 50dvh; }
     }
@@ -6789,16 +6869,16 @@ EOF
     .fx-hearts .heart { color: rgba(212,175,55,1); line-height: 1; }
     /* keyframes: full-height fall */
     @keyframes snowFall {
-      0%   { transform: translate3d(0, -10%, 0); opacity: 0; }
+      0%   { transform: translate3d(0, calc(var(--fh, 100dvh) * -0.1), 0); opacity: 0; }
       8%   { opacity: var(--o); }
       92%  { opacity: var(--o); }
-      100% { transform: translate3d(var(--drift), 110%, 0); opacity: 0; }
+      100% { transform: translate3d(var(--drift), calc(var(--fh, 100dvh) * 1.1), 0); opacity: 0; }
     }
     @keyframes heartFall {
-      0%   { transform: translate3d(0, -10%, 0) rotate(var(--rot0)) scale(.85); opacity: 0; }
+      0%   { transform: translate3d(0, calc(var(--fh, 100dvh) * -0.1), 0) rotate(var(--rot0)) scale(.85); opacity: 0; }
       12%  { opacity: var(--o); }
       88%  { opacity: var(--o); }
-      100% { transform: translate3d(var(--sway), 110%, 0) rotate(var(--rot1)) scale(1.05); opacity: 0; }
+      100% { transform: translate3d(var(--sway), calc(var(--fh, 100dvh) * 1.1), 0) rotate(var(--rot1)) scale(1.05); opacity: 0; }
     }
     .fx-snow .flake { border-radius: 50%; animation: snowFall var(--dur) linear var(--delay) infinite; }
     .fx-hearts .heart { animation: heartFall var(--dur) ease-in-out var(--delay) infinite; }
@@ -6876,9 +6956,28 @@ EOF
             <div class="hub-contact" aria-hidden="true"></div>
             <div class="hub-env">
               <div class="hb-back"></div>
-              <div class="hb-flap"></div>
+              <div class="hb-flap">
+                <svg class="hb-flap-foil" viewBox="0 0 300 116" preserveAspectRatio="none" aria-hidden="true">
+                  <polyline points="2,1 150,115 298,1" fill="none" stroke="rgba(232,198,128,.55)" stroke-width="1.2" />
+                  <path d="M150 26c-6 8-6 16 0 22 6-6 6-14 0-22Z" fill="none" stroke="rgba(240,212,150,.5)" stroke-width="1.1" />
+                </svg>
+              </div>
               <div class="hb-paper-peek"></div>
               <div class="hb-front"><i class="hb-fl"></i><i class="hb-fr"></i><i class="hb-fb"></i></div>
+              <svg class="hb-foil" viewBox="0 0 300 197" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="7" y="7" width="286" height="183" fill="none" stroke="rgba(226,190,122,.42)" stroke-width="1.1" />
+                <rect x="12" y="12" width="276" height="173" fill="none" stroke="rgba(214,178,112,.22)" stroke-width=".8" />
+                <g fill="none" stroke="rgba(240,212,150,.55)" stroke-width="1.1" stroke-linecap="round">
+                  <path d="M22 30c4-8 10-12 18-12M22 30c8 1 12 3 16 8" />
+                  <path d="M278 30c-4-8-10-12-18-12M278 30c-8 1-12 3-16 8" />
+                  <path d="M22 167c4 8 10 12 18 12M22 167c8-1 12-3 16-8" />
+                  <path d="M278 167c-4 8-10 12-18 12M278 167c-8-1-12-3-16-8" />
+                </g>
+                <g fill="rgba(240,212,150,.5)">
+                  <circle cx="24" cy="34" r="1.6" /><circle cx="276" cy="34" r="1.6" />
+                  <circle cx="24" cy="163" r="1.6" /><circle cx="276" cy="163" r="1.6" />
+                </g>
+              </svg>
               <i class="hb-sheen" aria-hidden="true"></i>
               <div class="hb-seal">
                 <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -7027,10 +7126,21 @@ EOF
         </div>
         <div class="front"><i class="fl"></i><i class="fr"></i><i class="fb"></i></div>
         <svg class="env-foil" viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">
-          <polyline points="2,2 155,104 308,2" fill="none" stroke="rgba(222,186,116,.28)" stroke-width="1" />
-          <rect x="6" y="6" width="298" height="188" fill="none" stroke="rgba(214,178,112,.22)" stroke-width="1" />
+          <polyline points="2,2 155,104 308,2" fill="none" stroke="rgba(226,192,124,.42)" stroke-width="1.1" />
+          <rect x="6" y="6" width="298" height="188" fill="none" stroke="rgba(214,178,112,.32)" stroke-width="1.1" />
+          <rect x="11" y="11" width="288" height="178" fill="none" stroke="rgba(214,178,112,.15)" stroke-width=".8" />
+          <g fill="none" stroke="rgba(240,212,150,.5)" stroke-width="1.1" stroke-linecap="round">
+            <path d="M20 32c4-8 10-12 18-12M20 32c8 1 12 3 16 8" />
+            <path d="M290 32c-4-8-10-12-18-12M290 32c-8 1-12 3-16 8" />
+            <path d="M20 170c4 8 10 12 18 12M20 170c8-1 12-3 16-8" />
+            <path d="M290 170c-4 8-10 12-18 12M290 170c-8-1-12-3-16-8" />
+          </g>
         </svg>
-        <div class="flap" id="flap"></div>
+        <div class="flap" id="flap">
+          <svg class="env-flap-foil" viewBox="0 0 310 116" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points="4,3 155,112 306,3" fill="none" stroke="rgba(230,196,128,.4)" stroke-width="1" />
+          </svg>
+        </div>
         <div class="seal">
           <svg viewBox="0 0 100 100" aria-hidden="true">
             <defs>
@@ -7059,10 +7169,18 @@ EOF
               filter="url(#bl1)" />
             <path class="crack" d="M28,46 Q40,40 50,48 T72,44" fill="none" stroke="#3a2a14" stroke-width="1.4"
               stroke-linecap="round" opacity="0" />
+            <path class="crack crack-b" d="M50,48 Q46,56 41,63" fill="none" stroke="#3a2a14" stroke-width="1.1"
+              stroke-linecap="round" opacity="0" />
+            <path class="crack crack-b" d="M60,46 Q66,38 70,30" fill="none" stroke="#3a2a14" stroke-width="1.1"
+              stroke-linecap="round" opacity="0" />
+            <path class="crack crack-b" d="M44,43 Q38,40 33,42" fill="none" stroke="#3a2a14" stroke-width="1"
+              stroke-linecap="round" opacity="0" />
             <g class="fragments" opacity="0">
               <rect x="46" y="44" width="4" height="3" rx="1" fill="#8d6525" transform="rotate(12 48 45)" />
               <rect x="56" y="50" width="3" height="2.5" rx="1" fill="#7a5619" transform="rotate(-8 57 51)" />
               <rect x="40" y="52" width="2.5" height="2" rx="1" fill="#a07a30" transform="rotate(20 41 53)" />
+              <rect x="62" y="42" width="2.4" height="2" rx="1" fill="#b08a3e" transform="rotate(-18 63 43)" />
+              <rect x="48" y="57" width="2" height="1.7" rx=".8" fill="#8d6525" transform="rotate(35 49 58)" />
             </g>
           </svg>
         </div>
