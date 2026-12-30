@@ -8277,6 +8277,24 @@
         clearFlipper();
         updateHint(); flipping = false;
       }
+      // mobile Chrome jumps the page scroll when #pageR is re-rendered at flip end;
+      // capture scrollY and pin it across the DOM mutation window.
+      function guardScroll() {
+        const y0 = window.scrollY;
+        const t0 = performance.now();
+        const tick = () => {
+          if (performance.now() - t0 > 260) return;
+          if (Math.abs(window.scrollY - y0) > 6) window.scrollTo(0, y0);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+      function commitFlip(info, animate) {
+        guardScroll();
+        pos = info.nextPos;
+        renderBase(!!animate);
+        endFlip();
+      }
 
       // build the sheet for "next" (left page -> right)
       function setupNext() {
@@ -8316,13 +8334,13 @@
         if (!canNext()) { closeAlbum(); return; }
         flipping = true; book.classList.add('busy'); hintEl.style.opacity = 0; sfx('paper');
         const info = setupNext();
-        animateFlip(info.from, info.to, info.kind, still ? 0 : 1020, () => { pos = info.nextPos; renderBase(true); endFlip(); });
+        animateFlip(info.from, info.to, info.kind, still ? 0 : 1020, () => { commitFlip(info, true); });
       }
       function prev() {
         if (flipping || ended || pos <= 0) return;
         flipping = true; book.classList.add('busy'); hintEl.style.opacity = 0; sfx('paper');
         const info = setupPrev();
-        animateFlip(info.from, info.to, info.kind, still ? 0 : 1020, () => { pos = info.nextPos; renderBase(true); endFlip(); });
+        animateFlip(info.from, info.to, info.kind, still ? 0 : 1020, () => { commitFlip(info, true); });
       }
 
       let finTimers = [];
@@ -8444,11 +8462,11 @@
         if (complete) {
           sfx('paper');
           animateFlip(baseAng, d.info.to, d.info.kind, still ? 0 : Math.max(240, 620 * (1 - p)), () => {
-            pos = d.info.nextPos; renderBase(true); endFlip();
+            commitFlip(d.info, true);
           });
         } else {
           animateFlip(baseAng, d.info.from, d.info.kind, still ? 0 : Math.max(200, 420 * p), () => {
-            renderBase(false);                                   // restore the current spread
+            guardScroll(); renderBase(false);                                   // restore the current spread
             clearFlipper(); updateHint(); flipping = false;
           });
         }
@@ -8460,7 +8478,7 @@
         try { album.releasePointerCapture(e.pointerId); } catch (_) { }
         if (d.info) {
           cancelAnimationFrame(flipRaf);
-          renderBase(false);
+          guardScroll(); renderBase(false);
           clearFlipper(); updateHint(); flipping = false;
         }
       });
