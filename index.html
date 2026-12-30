@@ -246,45 +246,16 @@
     }
 
     .title {
-      font-weight: 400;
-      font-size: clamp(1.65rem, 4.6vw, 2.45rem);
-      letter-spacing: .04em;
+      font-weight: 300;
+      font-size: clamp(2.3rem, 8vw, 3.4rem);
+      letter-spacing: .03em;
       color: var(--gold);
       transition: opacity .5s ease;
-      margin-top: 0
+      margin-top: -6vh
     }
 
     #s1.go .title {
       opacity: 0
-    }
-
-    /* Letter 01 caption under the envelope (reference look) */
-    .s1-cap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 9px;
-      margin-top: -6px;
-      transition: opacity .5s ease
-    }
-
-    #s1.go .s1-cap {
-      opacity: 0
-    }
-
-    #s1.from-hub .s1-cap {
-      opacity: 0 !important;
-      transition: none !important;
-      pointer-events: none
-    }
-
-    .env-hint {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: clamp(.8rem, 1.25vw, .96rem);
-      letter-spacing: .12em;
-      color: rgba(232, 204, 148, .68);
-      margin: 0
     }
 
     .env {
@@ -337,7 +308,7 @@
     .back {
       inset: 0;
       transform: translateZ(-12px);
-      background: var(--paper-speck), var(--paper-fiber), var(--grain), linear-gradient(155deg, #6d1122, #4a0915);
+      background: var(--grain), linear-gradient(155deg, #6d1122, #4a0915);
       box-shadow: 0 38px 66px rgba(0, 0, 0, .58), 0 12px 24px rgba(0, 0, 0, .44), inset 0 1px 0 rgba(255, 224, 178, .18), inset 0 -1px 0 rgba(0, 0, 0, .42)
     }
 
@@ -402,19 +373,19 @@
 
     .fl {
       clip-path: polygon(0 0, 52% 52%, 0 100%);
-      background: var(--paper-speck), var(--paper-fiber), var(--grain), linear-gradient(100deg, #560a18, #7e1628);
+      background: var(--grain), linear-gradient(100deg, #560a18, #7e1628);
       box-shadow: inset 1px 0 0 rgba(255, 232, 195, .1)
     }
 
     .fr {
       clip-path: polygon(100% 0, 48% 52%, 100% 100%);
-      background: var(--paper-speck), var(--paper-fiber), var(--grain), linear-gradient(260deg, #560a18, #7e1628);
+      background: var(--grain), linear-gradient(260deg, #560a18, #7e1628);
       box-shadow: inset -1px 0 0 rgba(0, 0, 0, .32)
     }
 
     .fb {
       clip-path: polygon(0 100%, 50% 45%, 100% 100%);
-      background: var(--paper-speck), var(--paper-fiber), var(--grain), linear-gradient(0deg, #650e1e, #911d32 90%)
+      background: var(--grain), linear-gradient(0deg, #650e1e, #911d32 90%)
     }
 
     /* Gold foil pocket rim */
@@ -443,7 +414,7 @@
       transform-origin: 50% 0;
       transform: translateZ(6px) rotateX(0deg);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
-      background: var(--paper-speck), var(--paper-fiber), var(--grain), linear-gradient(180deg, #84182d 0%, #9b223c 82%, #ad2946 100%);
+      background: var(--grain), linear-gradient(180deg, #84182d 0%, #9b223c 82%, #ad2946 100%);
       box-shadow: inset 0 1.5px 0 rgba(255, 224, 178, .28);
       will-change: transform;
       backface-visibility: visible
@@ -475,29 +446,6 @@
 
     .env.open .flap::after {
       opacity: 1
-    }
-
-    /* Dark pocket void shown while the two seal halves split apart */
-    .seal-hole {
-      left: 50%;
-      top: 58%;
-      width: 4.5%;
-      aspect-ratio: 2/3;
-      transform: translate(-50%, -50%) translateZ(8px);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(14, 2, 5, .96) 0 42%, rgba(30, 5, 10, .6) 64%, transparent 82%);
-      opacity: 0;
-      transition: opacity .22s ease .08s;
-      pointer-events: none
-    }
-
-    .breaking .seal-hole {
-      opacity: 1
-    }
-
-    .env.open .seal-hole {
-      opacity: 0;
-      transition: opacity .3s ease
     }
 
     .seal {
@@ -4104,8 +4052,6 @@
     /* Envelope 01 — Classic Original Identity */
     #hubCard1 .hb-back {
       background:
-        var(--paper-speck),
-        var(--paper-fiber),
         var(--grain),
         radial-gradient(ellipse at 26% 18%, rgba(146, 32, 54, .5), transparent 58%),
         linear-gradient(160deg, #741329, #400712);
@@ -4119,26 +4065,24 @@
 
     #hubCard1 .hb-fl {
       clip-path: polygon(0 0, 52% 52%, 0 100%);
-      background: var(--paper-speck), var(--paper-fiber), var(--grain), linear-gradient(100deg, #560a18, #801729);
+      background: var(--grain), linear-gradient(100deg, #560a18, #801729);
       box-shadow: inset 1px 0 0 rgba(255, 232, 195, .14), inset 0 18px 30px rgba(0, 0, 0, .14)
     }
 
     #hubCard1 .hb-fr {
       clip-path: polygon(100% 0, 48% 52%, 100% 100%);
-      background: var(--paper-speck), var(--paper-fiber), var(--grain), linear-gradient(260deg, #560a18, #801729);
+      background: var(--grain), linear-gradient(260deg, #560a18, #801729);
       box-shadow: inset -1px 0 0 rgba(0, 0, 0, .32), inset 0 18px 30px rgba(0, 0, 0, .14)
     }
 
     #hubCard1 .hb-fb {
       clip-path: polygon(0 100%, 50% 45%, 100% 100%);
-      background: var(--paper-speck), var(--paper-fiber), var(--grain), linear-gradient(0deg, #650e1e, #961f34 90%);
+      background: var(--grain), linear-gradient(0deg, #650e1e, #961f34 90%);
       box-shadow: inset 0 1px 0 rgba(255, 232, 195, .14)
     }
 
     #hubCard1 .hb-flap {
       background:
-        var(--paper-speck),
-        var(--paper-fiber),
         var(--grain),
         radial-gradient(ellipse at 50% 0%, rgba(190, 52, 78, .42), transparent 62%),
         linear-gradient(180deg, #7d1528, #9d2540);
@@ -7267,56 +7211,40 @@ EOF
               <div class="hb-paper-peek"></div>
               <div class="hb-front"><i class="hb-fl"></i><i class="hb-fr"></i><i class="hb-fb"></i></div>
               <svg class="hb-foil" viewBox="0 0 300 197" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <g id="hbVine1">
-                    <g fill="none" stroke="rgba(240,212,150,.58)" stroke-width="1" stroke-linecap="round">
-                      <path d="M14 55C14 35 25 21 45 13" />
-                      <path d="M20 42c5-4 11-5 16-3M28 30c4-5 10-7 15-6M38 20c3-4 8-6 12-5" />
-                      <path d="M19 37l-5-6M27 27l-3-8M35 19l1-8" />
-                    </g>
-                    <g fill="rgba(240,212,150,.46)">
-                      <ellipse cx="23" cy="35" rx="4" ry="1.7" transform="rotate(-38 23 35)" />
-                      <ellipse cx="31" cy="25" rx="3.8" ry="1.6" transform="rotate(-34 31 25)" />
-                      <ellipse cx="41" cy="16" rx="3.4" ry="1.5" transform="rotate(-28 41 16)" />
-                      <ellipse cx="21" cy="43" rx="3.2" ry="1.4" transform="rotate(22 21 43)" />
-                    </g>
-                  </g>
-                </defs>
                 <rect x="7" y="7" width="286" height="183" fill="none" stroke="rgba(226,190,122,.42)" stroke-width="1.1" />
                 <rect x="12" y="12" width="276" height="173" fill="none" stroke="rgba(214,178,112,.22)" stroke-width=".8" />
-                <path d="M4 193L150 89L296 193" fill="none" stroke="rgba(226,190,122,.32)" stroke-width="1.1" />
-                <use href="#hbVine1" />
-                <use href="#hbVine1" transform="translate(300 0) scale(-1 1)" />
-                <use href="#hbVine1" transform="translate(0 197) scale(1 -1)" />
-                <use href="#hbVine1" transform="translate(300 197) scale(-1 -1)" />
+                <g fill="none" stroke="rgba(240,212,150,.55)" stroke-width="1.1" stroke-linecap="round">
+                  <path d="M22 30c4-8 10-12 18-12M22 30c8 1 12 3 16 8" />
+                  <path d="M278 30c-4-8-10-12-18-12M278 30c-8 1-12 3-16 8" />
+                  <path d="M22 167c4 8 10 12 18 12M22 167c8-1 12-3 16-8" />
+                  <path d="M278 167c-4 8-10 12-18 12M278 167c-8-1-12-3-16-8" />
+                </g>
+                <g fill="rgba(240,212,150,.5)">
+                  <circle cx="24" cy="34" r="1.6" /><circle cx="276" cy="34" r="1.6" />
+                  <circle cx="24" cy="163" r="1.6" /><circle cx="276" cy="163" r="1.6" />
+                </g>
               </svg>
               <i class="hb-sheen" aria-hidden="true"></i>
               <div class="hb-seal">
                 <svg viewBox="0 0 100 100" aria-hidden="true">
                   <defs>
-                    <radialGradient id="hbGd1" cx="35%" cy="28%" r="82%">
-                      <stop offset="0" stop-color="#f8e7b4" />
-                      <stop offset=".38" stop-color="#e0b96d" />
-                      <stop offset=".72" stop-color="#bb8a35" />
-                      <stop offset="1" stop-color="#8a5f22" />
+                    <radialGradient id="hbGd1" cx="35%" cy="30%" r="80%">
+                      <stop offset="0" stop-color="#f2dca0" />
+                      <stop offset=".5" stop-color="#cfa65a" />
+                      <stop offset="1" stop-color="#8d6525" />
                     </radialGradient>
-                    <filter id="hbRough1" x="-15%" y="-15%" width="130%" height="130%">
-                      <feTurbulence baseFrequency=".055" numOctaves="2" seed="6" />
-                      <feDisplacementMap in="SourceGraphic" scale="6" />
-                    </filter>
                   </defs>
-                  <g filter="url(#hbRough1)">
-                    <circle cx="50" cy="50" r="42" fill="url(#hbGd1)" />
-                    <circle cx="50" cy="50" r="42" fill="none" stroke="#7a5619" stroke-width="1.8" opacity=".55" />
-                  </g>
-                  <g transform="translate(14 14) scale(.72)">
-                    <path d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
-                      fill="rgba(250,232,180,.9)" />
-                    <path d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
-                      fill="none" stroke="rgba(122,86,25,.55)" stroke-width="2.2" />
-                  </g>
-                  <ellipse class="hb-sh" cx="37" cy="27" rx="16" ry="5.5" fill="#fff" opacity=".32"
-                    transform="rotate(-28 37 27)" />
+                  <circle cx="50" cy="50" r="41" fill="url(#hbGd1)" />
+                  <circle cx="50" cy="50" r="32" fill="none" stroke="#8d6525" stroke-width="1.6" opacity=".62" />
+                  <path
+                    d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
+                    transform="translate(28.5 31.5) scale(.43)" fill="none" stroke="#f6e5b4" stroke-width="5"
+                    opacity=".7" />
+                  <path
+                    d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
+                    transform="translate(27.5 30) scale(.43)" fill="none" stroke="#7a5619" stroke-width="5" />
+                  <ellipse class="hb-sh" cx="38" cy="30" rx="16" ry="6" fill="#fff" opacity=".32"
+                    transform="rotate(-30 38 30)" />
                 </svg>
               </div>
             </div>
@@ -7435,6 +7363,7 @@ EOF
 
   <!-- SCREEN 1 -->
   <main class="screen dormant" id="s1" data-state="closed">
+    <p class="title">Open it</p>
     <button class="env" id="env" type="button" aria-label="Open the envelope">
       <div class="env-3d">
         <div class="back"></div>
@@ -7443,96 +7372,66 @@ EOF
         </div>
         <div class="front"><i class="fl"></i><i class="fr"></i><i class="fb"></i></div>
         <svg class="env-foil" viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <g id="envVine">
-              <g fill="none" stroke="rgba(238,206,144,.62)" stroke-width="1" stroke-linecap="round">
-                <path d="M14 56C14 36 25 21 46 13" />
-                <path d="M20 43c5-4 11-5 16-3M28 30c4-5 10-7 15-6M39 20c3-4 8-6 12-5" />
-                <path d="M19 38l-5-6M27 27l-3-8M36 19l1-8M25 47l-6 2M48 15l5-4" />
-              </g>
-              <g fill="rgba(238,206,144,.46)">
-                <ellipse cx="23" cy="36" rx="4.2" ry="1.8" transform="rotate(-38 23 36)" />
-                <ellipse cx="31" cy="25" rx="4" ry="1.7" transform="rotate(-34 31 25)" />
-                <ellipse cx="42" cy="16" rx="3.6" ry="1.6" transform="rotate(-28 42 16)" />
-                <ellipse cx="21" cy="44" rx="3.4" ry="1.5" transform="rotate(22 21 44)" />
-                <ellipse cx="30" cy="32" rx="3.2" ry="1.4" transform="rotate(28 30 32)" />
-                <circle cx="53" cy="11" r="1.3" />
-                <circle cx="56" cy="17" r=".9" />
-              </g>
-            </g>
-          </defs>
           <polyline points="2,2 155,104 308,2" fill="none" stroke="rgba(226,192,124,.42)" stroke-width="1.1" />
-          <path d="M4 196L155 90L306 196" fill="none" stroke="rgba(226,192,124,.34)" stroke-width="1.1" />
-          <rect x="6" y="6" width="298" height="188" fill="none" stroke="rgba(214,178,112,.36)" stroke-width="1.1" />
-          <rect x="11" y="11" width="288" height="178" fill="none" stroke="rgba(214,178,112,.17)" stroke-width=".8" />
-          <use href="#envVine" />
-          <use href="#envVine" transform="translate(310 0) scale(-1 1)" />
-          <use href="#envVine" transform="translate(0 200) scale(1 -1)" />
-          <use href="#envVine" transform="translate(310 200) scale(-1 -1)" />
+          <rect x="6" y="6" width="298" height="188" fill="none" stroke="rgba(214,178,112,.32)" stroke-width="1.1" />
+          <rect x="11" y="11" width="288" height="178" fill="none" stroke="rgba(214,178,112,.15)" stroke-width=".8" />
+          <g fill="none" stroke="rgba(240,212,150,.5)" stroke-width="1.1" stroke-linecap="round">
+            <path d="M20 32c4-8 10-12 18-12M20 32c8 1 12 3 16 8" />
+            <path d="M290 32c-4-8-10-12-18-12M290 32c-8 1-12 3-16 8" />
+            <path d="M20 170c4 8 10 12 18 12M20 170c8-1 12-3 16-8" />
+            <path d="M290 170c-4 8-10 12-18 12M290 170c-8-1-12-3-16-8" />
+          </g>
         </svg>
         <div class="flap" id="flap">
           <svg class="env-flap-foil" viewBox="0 0 310 116" preserveAspectRatio="none" aria-hidden="true">
             <polyline points="4,3 155,112 306,3" fill="none" stroke="rgba(230,196,128,.4)" stroke-width="1" />
           </svg>
         </div>
-        <div class="seal-hole" aria-hidden="true"></div>
         <div class="seal">
           <svg viewBox="0 0 100 100" aria-hidden="true">
             <defs>
-              <radialGradient id="gd" cx="35%" cy="28%" r="82%">
-                <stop offset="0" stop-color="#f8e7b4" />
-                <stop offset=".38" stop-color="#e0b96d" />
-                <stop offset=".72" stop-color="#bb8a35" />
-                <stop offset="1" stop-color="#8a5f22" />
+              <radialGradient id="gd" cx="35%" cy="30%" r="80%">
+                <stop offset="0" stop-color="#f2dca0" />
+                <stop offset=".5" stop-color="#cfa65a" />
+                <stop offset="1" stop-color="#8d6525" />
               </radialGradient>
-              <filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
-                <feTurbulence baseFrequency=".055" numOctaves="2" seed="4" />
-                <feDisplacementMap in="SourceGraphic" scale="6.5" />
+              <filter id="rough">
+                <feTurbulence baseFrequency=".05" numOctaves="2" seed="4" />
+                <feDisplacementMap in="SourceGraphic" scale="7" />
               </filter>
               <filter id="bl1">
-                <feGaussianBlur stdDeviation="2.2" />
+                <feGaussianBlur stdDeviation="2.5" />
               </filter>
             </defs>
-            <g filter="url(#rough)">
-              <circle cx="50" cy="50" r="42" fill="url(#gd)" />
-              <circle cx="50" cy="50" r="42" fill="none" stroke="#7a5619" stroke-width="1.8" opacity=".55" />
-            </g>
-            <!-- embossed heart relief, like a stamped gold wax seal -->
-            <g transform="translate(14 14) scale(.72)">
-              <path d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
-                fill="rgba(250,232,180,.9)" />
-              <path d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
-                fill="none" stroke="rgba(122,86,25,.55)" stroke-width="2.2" />
-            </g>
-            <ellipse class="sh" cx="37" cy="27" rx="16" ry="5.5" fill="#fff" opacity=".3" transform="rotate(-28 37 27)"
+            <circle cx="50" cy="50" r="41" fill="url(#gd)" filter="url(#rough)" />
+            <circle cx="50" cy="50" r="32" fill="none" stroke="#8d6525" stroke-width="1.5" opacity=".6" />
+            <path
+              d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
+              transform="translate(28.5 31.5) scale(.43)" fill="none" stroke="#f6e5b4" stroke-width="5" opacity=".7" />
+            <path
+              d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
+              transform="translate(27.5 30) scale(.43)" fill="none" stroke="#7a5619" stroke-width="5" />
+            <ellipse class="sh" cx="38" cy="30" rx="16" ry="6" fill="#fff" transform="rotate(-30 38 30)"
               filter="url(#bl1)" />
-            <path class="crack" d="M28,46 Q40,40 50,48 T72,44" fill="none" stroke="#2a1c0c" stroke-width="1.5"
+            <path class="crack" d="M28,46 Q40,40 50,48 T72,44" fill="none" stroke="#3a2a14" stroke-width="1.4"
               stroke-linecap="round" opacity="0" />
-            <path class="crack crack-b" d="M50,48 Q46,56 41,63" fill="none" stroke="#2a1c0c" stroke-width="1.2"
+            <path class="crack crack-b" d="M50,48 Q46,56 41,63" fill="none" stroke="#3a2a14" stroke-width="1.1"
               stroke-linecap="round" opacity="0" />
-            <path class="crack crack-b" d="M60,46 Q66,38 70,30" fill="none" stroke="#2a1c0c" stroke-width="1.2"
+            <path class="crack crack-b" d="M60,46 Q66,38 70,30" fill="none" stroke="#3a2a14" stroke-width="1.1"
               stroke-linecap="round" opacity="0" />
-            <path class="crack crack-b" d="M44,43 Q38,40 33,42" fill="none" stroke="#2a1c0c" stroke-width="1.1"
+            <path class="crack crack-b" d="M44,43 Q38,40 33,42" fill="none" stroke="#3a2a14" stroke-width="1"
               stroke-linecap="round" opacity="0" />
             <g class="fragments" opacity="0">
-              <rect x="45" y="43" width="4.5" height="3.4" rx="1.4" fill="#d9b065" transform="rotate(18 47 45)" />
-              <rect x="57" y="49" width="3.4" height="2.6" rx="1" fill="#b8862f" transform="rotate(-12 58 50)" />
-              <rect x="39" y="53" width="2.8" height="2.2" rx="1" fill="#e0b96d" transform="rotate(24 40 54)" />
-              <rect x="63" y="41" width="2.6" height="2" rx="1" fill="#f0d492" transform="rotate(-22 64 42)" />
-              <rect x="48" y="58" width="2.2" height="1.8" rx=".9" fill="#b8862f" transform="rotate(38 49 59)" />
-              <circle cx="43" cy="47" r="1.2" fill="#e0b96d" />
-              <circle cx="55" cy="54" r="1" fill="#c9983f" />
-              <circle cx="61" cy="36" r="1.1" fill="#f0d492" />
-              <circle cx="37" cy="44" r=".9" fill="#8a5f22" />
+              <rect x="46" y="44" width="4" height="3" rx="1" fill="#8d6525" transform="rotate(12 48 45)" />
+              <rect x="56" y="50" width="3" height="2.5" rx="1" fill="#7a5619" transform="rotate(-8 57 51)" />
+              <rect x="40" y="52" width="2.5" height="2" rx="1" fill="#a07a30" transform="rotate(20 41 53)" />
+              <rect x="62" y="42" width="2.4" height="2" rx="1" fill="#b08a3e" transform="rotate(-18 63 43)" />
+              <rect x="48" y="57" width="2" height="1.7" rx=".8" fill="#8d6525" transform="rotate(35 49 58)" />
             </g>
           </svg>
         </div>
       </div>
     </button>
-    <div class="s1-cap">
-      <p class="title">To My Fav Person</p>
-      <p class="env-hint">Tap the seal</p>
-    </div>
   </main>
 
   <!-- SCREEN 2 : LETTER -->
