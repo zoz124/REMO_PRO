@@ -224,17 +224,24 @@
       to { opacity: .72; transform: scale(1.22) }
     }
 
-    /* ---------- SCREEN 1 : ENVELOPE ---------- */
+    /* ---------- SCREEN 1 : ENVELOPE (CLEAN 3D, ZERO z-index/filter ON preserve-3d) ---------- */
     #s1 {
       flex-direction: column;
       gap: clamp(34px, 7vh, 64px);
-      transition: opacity 1.1s ease, transform 1.4s var(--out)
+      transition: opacity .8s ease, transform .8s var(--out)
+    }
+
+    #s1.closing {
+      opacity: 0;
+      transform: scale(.96);
+      pointer-events: none
     }
 
     #s1.leave {
       opacity: 0;
-      transform: scale(1.22);
-      pointer-events: none
+      transform: scale(1.16);
+      pointer-events: none;
+      transition: opacity .75s ease, transform .95s var(--out)
     }
 
     .title {
@@ -242,7 +249,7 @@
       font-size: clamp(2.3rem, 8vw, 3.4rem);
       letter-spacing: .03em;
       color: var(--gold);
-      transition: opacity .8s ease;
+      transition: opacity .5s ease;
       margin-top: -6vh
     }
 
@@ -255,22 +262,35 @@
       position: relative;
       width: var(--w);
       aspect-ratio: 1.55/1;
-      perspective: 1100px;
+      perspective: 1200px;
       border: 0;
       background: none;
       padding: 0;
       cursor: pointer;
-      color: inherit;
-      transition: transform .6s ease
+      color: inherit
     }
 
-    .env {
-      animation: float 6s ease-in-out infinite;
-      will-change: transform
+    .env-3d {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform .4s cubic-bezier(.22, 1, .36, 1)
     }
 
-    .env.breaking {
-      animation-play-state: paused
+    #s1.dormant .env-3d,
+    #s1[data-state="closed"] .env-3d {
+      animation: float 6s ease-in-out infinite
+    }
+
+    #s1[data-stage="anticipation"] .env-3d {
+      animation: none;
+      transform: translate3d(0, -8px, 18px) scale(1.035) rotateX(2deg)
+    }
+
+    #s1[data-state="opening"]:not([data-stage="anticipation"]) .env-3d {
+      animation: none;
+      transform: translate3d(0, 0, 8px) scale(1.02)
     }
 
     @keyframes float {
@@ -279,19 +299,19 @@
       }
     }
 
-    .env>* {
+    .env-3d>* {
       position: absolute;
       pointer-events: none
     }
 
     .back {
       inset: 0;
-      z-index: 0;
-      background: var(--grain), linear-gradient(160deg, #6d1122, #4e0a17);
-      box-shadow: 0 38px 66px rgba(0, 0, 0, .58), 0 10px 22px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 224, 178, .12), inset 0 -1px 0 rgba(0, 0, 0, .38)
+      transform: translateZ(-12px);
+      background: var(--grain), linear-gradient(155deg, #6d1122, #4a0915);
+      box-shadow: 0 38px 66px rgba(0, 0, 0, .58), 0 12px 24px rgba(0, 0, 0, .44), inset 0 1px 0 rgba(255, 224, 178, .18), inset 0 -1px 0 rgba(0, 0, 0, .42)
     }
 
-    /* subtle contact shadow beneath the floating envelope */
+    /* subtle contact shadow beneath the floating envelope (sibling outside preserve-3d) */
     .env::before {
       content: "";
       position: absolute;
@@ -300,10 +320,15 @@
       bottom: -24px;
       height: 22px;
       border-radius: 50%;
-      background: radial-gradient(ellipse, rgba(0, 0, 0, .52), transparent 72%);
+      background: radial-gradient(ellipse, rgba(0, 0, 0, .56), transparent 72%);
       filter: blur(8px);
       pointer-events: none;
-      transition: transform 1s var(--ease), opacity 1s ease
+      transition: transform .45s var(--ease), opacity .45s ease
+    }
+
+    #s1[data-stage="anticipation"] .env::before {
+      opacity: .72;
+      transform: scale(1.06)
     }
 
     .env.open::before {
@@ -311,14 +336,14 @@
       transform: scale(.92)
     }
 
-    /* the sliding letter uses the exact torn-paper layers of the final sheet */
+    /* the sliding letter sits 100% tucked inside the pocket (top: 11%, height: 82%) */
     .letter {
       left: 6%;
-      top: 7%;
+      top: 11%;
       width: 88%;
-      height: 92%;
-      z-index: 2;
-      transition: transform 1.3s var(--out);
+      height: 82%;
+      transform: translateZ(0px);
+      transition: transform 1s cubic-bezier(.16, 1, .3, 1);
       will-change: transform
     }
 
@@ -327,18 +352,12 @@
     }
 
     .env.slide .letter {
-      transform: translateY(-74%) rotate(-1.2deg)
-    }
-
-    .env .back,
-    .env .front,
-    .env .flap {
-      transition: opacity .9s ease, transform 1.05s var(--ease), filter 1.05s ease
+      transform: translateY(-82%) rotate(-1.2deg) translateZ(1px)
     }
 
     .front {
       inset: 0;
-      z-index: 3
+      transform: translateZ(3px)
     }
 
     .front i {
@@ -349,53 +368,77 @@
     .fl {
       clip-path: polygon(0 0, 52% 52%, 0 100%);
       background: var(--grain), linear-gradient(100deg, #560a18, #7e1628);
-      box-shadow: inset 1px 0 0 rgba(255, 232, 195, .07)
+      box-shadow: inset 1px 0 0 rgba(255, 232, 195, .1)
     }
 
     .fr {
       clip-path: polygon(100% 0, 48% 52%, 100% 100%);
       background: var(--grain), linear-gradient(260deg, #560a18, #7e1628);
-      box-shadow: inset -1px 0 0 rgba(0, 0, 0, .28)
+      box-shadow: inset -1px 0 0 rgba(0, 0, 0, .32)
     }
 
     .fb {
       clip-path: polygon(0 100%, 50% 45%, 100% 100%);
-      background: var(--grain), linear-gradient(0deg, #650e1e, #911d32 90%);
-      filter: drop-shadow(0 -2px 4px rgba(0, 0, 0, .24))
+      background: var(--grain), linear-gradient(0deg, #650e1e, #911d32 90%)
     }
 
+    /* Gold foil pocket rim */
+    .env-foil {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: translateZ(4px);
+      pointer-events: none
+    }
+
+    /* Flap uses two-stage translateZ handoff at exact 90° (zero z-index inside preserve-3d, zero filter!) */
     .flap {
       left: 0;
       top: 0;
       width: 100%;
       height: 58%;
-      z-index: 4;
       transform-origin: 50% 0;
-      transform: rotateX(0deg);
+      transform: translateZ(6px) rotateX(0deg);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       background: var(--grain), linear-gradient(180deg, #84182d 0%, #9b223c 82%, #ad2946 100%);
-      box-shadow: inset 0 1.5px 0 rgba(255, 224, 178, .22);
-      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .38));
-      transition: transform 1.15s cubic-bezier(.34, .06, .18, 1), filter 1.15s ease;
+      box-shadow: inset 0 1.5px 0 rgba(255, 224, 178, .28);
       will-change: transform;
       backface-visibility: visible
     }
 
-    .env.open .flap {
-      transform: rotateX(180deg) translateZ(1px);
-      filter: brightness(.56) drop-shadow(0 2px 4px rgba(0, 0, 0, .22))
+    .flap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 2, 6, .48);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .4s ease
     }
 
-    .flap.behind {
-      z-index: 1
+    .env.flap-half .flap {
+      transform: translateZ(6px) rotateX(90deg);
+      transition: transform .4s cubic-bezier(.55, 0, .85, .35)
+    }
+
+    .env.flap-half .flap::after {
+      opacity: .6
+    }
+
+    .env.open .flap {
+      transform: translateZ(-8px) rotateX(180deg);
+      transition: transform .4s cubic-bezier(.18, .65, .32, 1)
+    }
+
+    .env.open .flap::after {
+      opacity: 1
     }
 
     .seal {
       left: 50%;
       top: 58%;
       width: 17%;
-      z-index: 5;
-      transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%) translateZ(9px);
       filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .55))
     }
 
@@ -417,11 +460,104 @@
     }
 
     .breaking .seal {
-      animation: cl .95s cubic-bezier(.5, 0, .9, .4) forwards
+      animation: cl .6s cubic-bezier(.5, 0, .9, .4) forwards
     }
 
     .breaking .seal.r {
       animation-name: cr
+    }
+
+    /* Realistic tri-fold stationery creases relaxing during unfold (1.2s) */
+    .fold-creases {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none
+    }
+
+    .fold-creases i {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      height: 3px;
+      background: linear-gradient(180deg, rgba(120, 86, 44, .18) 0%, rgba(255, 252, 244, .55) 55%, rgba(120, 86, 44, .08) 100%);
+      opacity: .72;
+      transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1)
+    }
+
+    .fold-creases .fc-t { top: 33.3% }
+    .fold-creases .fc-b { top: 66.6% }
+
+    #s2.show .fold-creases i,
+    #c27.letter-in .fold-creases i {
+      opacity: .2
+    }
+
+    /* Fast skip state (tap after seal breaks / reduced motion / Escape before close) */
+    #s2.instant,
+    #s2.instant *,
+    #c27.instant,
+    #c27.instant * {
+      transition-duration: .01s !important;
+      transition-delay: 0s !important;
+      animation-duration: .01s !important;
+      animation-delay: 0s !important
+    }
+
+    #s2.closing {
+      opacity: 0 !important;
+      transition: opacity .8s ease !important
+    }
+
+    #s2.closing .sheet {
+      transform: perspective(1200px) translateY(28px) scale(.94) !important;
+      transition: transform .8s cubic-bezier(.4, 0, .2, 1) !important
+    }
+
+    #c27.closing {
+      opacity: 0 !important;
+      transition: opacity .8s ease !important
+    }
+
+    #c27.closing .c27-sheet {
+      transform: translateY(28px) scale(.94) !important;
+      transition: transform .8s cubic-bezier(.4, 0, .2, 1) !important
+    }
+
+    /* Replay speed multiplier (1.5x) applied cleanly via CSS var on transitions */
+    #s2.fast-replay h1,
+    #s2.fast-replay .ln {
+      transition-duration: .85s !important;
+      transition-delay: calc(.2s + var(--i) * .22s) !important
+    }
+
+    #s2.fast-replay .sign .nm2 {
+      transition-duration: 1.3s !important;
+      transition-delay: 1.5s !important
+    }
+
+    #s2.fast-replay .sign path {
+      transition-duration: .75s !important;
+      transition-delay: 2.3s !important
+    }
+
+    #c27.fast-replay .c27-ln {
+      transition-delay: calc(var(--d) * .62) !important
+    }
+
+    /* Subtle envelope anticipation key-light */
+    #s1[data-stage="anticipation"]::after {
+      opacity: .75
+    }
+
+    #c27[data-stage="anticipation"] .c27-env {
+      transform: translate3d(0, -8px, 16px) scale(1.035) rotateX(2deg)
+    }
+
+    /* Envelope tap-skip cursor hint once seal breaks */
+    #s1[data-can-skip="true"],
+    #c27[data-can-skip="true"] .c27-env-stage {
+      cursor: pointer
     }
 
     #s1::after {
@@ -4568,6 +4704,13 @@
       width: var(--w);
       aspect-ratio: 1.52 / 1;
       perspective: 1200px;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform .4s cubic-bezier(.22, 1, .36, 1)
+    }
+
+    .c27-env-3d {
+      position: absolute;
+      inset: 0;
       transform-style: preserve-3d
     }
 
@@ -4584,28 +4727,27 @@
       pointer-events: none
     }
 
-    .c27-env>* {
+    .c27-env-3d>* {
       position: absolute;
       pointer-events: none
     }
 
     .c27-eback {
       inset: 0;
-      z-index: 0;
-      transform: translateZ(-5px);
+      transform: translateZ(-12px);
       border-radius: 3px;
       background: var(--grain), radial-gradient(circle at 80% 18%, rgba(28, 62, 42, .42), transparent 52%), linear-gradient(160deg, #430916, #21040a);
       box-shadow: 0 36px 68px rgba(0, 0, 0, .66), 0 8px 18px rgba(0, 0, 0, .48), inset 0 0 0 1px rgba(214, 178, 112, .28)
     }
 
+    /* 100% tucked inside pocket — fixes bottom white sliver poke-through */
     .c27-epaper {
       left: 6%;
-      top: 7%;
+      top: 11%;
       width: 88%;
-      height: 92%;
-      z-index: 2;
+      height: 82%;
       transform: translateZ(0px);
-      transition: transform 1.25s cubic-bezier(.16, 1, .3, 1);
+      transition: transform 1s cubic-bezier(.16, 1, .3, 1);
       will-change: transform
     }
 
@@ -4616,7 +4758,6 @@
     .c27-epaper-wm {
       position: absolute;
       inset: 0;
-      z-index: 3;
       display: grid;
       place-items: center;
       font-family: var(--serif);
@@ -4627,13 +4768,12 @@
     }
 
     .c27-env.slide .c27-epaper {
-      transform: translateY(-74%) rotate(1.4deg) translateZ(2px)
+      transform: translateY(-82%) rotate(1.4deg) translateZ(1px)
     }
 
     .c27-efront {
       inset: 0;
-      z-index: 3;
-      transform: translateZ(4px);
+      transform: translateZ(3px);
       border-radius: 3px;
       overflow: hidden
     }
@@ -4658,37 +4798,53 @@
       background: var(--grain), linear-gradient(0deg, #300610, #610f22 92%)
     }
 
+    /* Two-stage translateZ handoff at exact 90° (zero z-index, zero filter on flap!) */
     .c27-eflap {
       left: 0;
       top: 0;
       width: 100%;
       height: 59%;
-      z-index: 4;
       transform-origin: 50% 0;
-      transform: rotateX(0deg) translateZ(6px);
+      transform: translateZ(6px) rotateX(0deg);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       background: var(--grain), linear-gradient(180deg, #4b0a19, #71152a);
-      filter: drop-shadow(0 8px 11px rgba(0, 0, 0, .42));
-      transition: transform 1.15s cubic-bezier(.34, .06, .18, 1), filter 1.15s ease;
+      box-shadow: inset 0 1.5px 0 rgba(255, 224, 178, .22);
       will-change: transform;
       backface-visibility: visible
     }
 
-    .c27-env.open .c27-eflap {
-      transform: rotateX(180deg) translateZ(-2px);
-      filter: brightness(.56)
+    .c27-eflap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 2, 6, .48);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .4s ease
     }
 
-    .c27-eflap.behind {
-      z-index: 1;
-      transform: rotateX(180deg) translateZ(-4px)
+    .c27-env.flap-half .c27-eflap {
+      transform: translateZ(6px) rotateX(90deg);
+      transition: transform .4s cubic-bezier(.55, 0, .85, .35)
+    }
+
+    .c27-env.flap-half .c27-eflap::after {
+      opacity: .6
+    }
+
+    .c27-env.open .c27-eflap {
+      transform: translateZ(-8px) rotateX(180deg);
+      transition: transform .4s cubic-bezier(.18, .65, .32, 1)
+    }
+
+    .c27-env.open .c27-eflap::after {
+      opacity: 1
     }
 
     .c27-efoil {
       position: absolute;
       inset: 0;
-      z-index: 4;
-      transform: translateZ(5px);
+      transform: translateZ(4px);
       width: 100%;
       height: 100%;
       pointer-events: none
@@ -4700,7 +4856,6 @@
       top: 58%;
       height: 10px;
       transform: translateY(-50%) translateZ(5px);
-      z-index: 4;
       overflow: hidden;
       pointer-events: none
     }
@@ -4737,8 +4892,7 @@
       left: 50%;
       top: 58%;
       width: 21%;
-      z-index: 6;
-      transform: translate(-50%, -50%) translateZ(8px);
+      transform: translate(-50%, -50%) translateZ(9px);
       filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .58));
       clip-path: polygon(-20% -20%, 56% -20%, 51% 16%, 58% 31%, 48% 46%, 55% 60%, 46% 74%, 55% 88%, 50% 120%, -20% 120%)
     }
@@ -4778,7 +4932,7 @@
     }
 
     .c27-env.breaking .c27-eseal {
-      animation: cl .95s cubic-bezier(.5, 0, .9, .4) forwards
+      animation: cl .6s cubic-bezier(.5, 0, .9, .4) forwards
     }
 
     .c27-env.breaking .c27-eseal.r {
@@ -6586,50 +6740,57 @@
   </div>
 
   <!-- SCREEN 1 -->
-  <main class="screen dormant" id="s1">
+  <main class="screen dormant" id="s1" data-state="closed">
     <p class="title">Open it</p>
-    <button class="env" id="env" aria-label="Open the envelope">
-      <div class="back"></div>
-      <div class="flap" id="flap"></div>
-      <div class="letter" id="envLetter">
-        <div class="paper"><i></i></div>
-      </div>
-      <div class="front"><i class="fl"></i><i class="fr"></i><i class="fb"></i></div>
-      <div class="seal">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <defs>
-            <radialGradient id="gd" cx="35%" cy="30%" r="80%">
-              <stop offset="0" stop-color="#f2dca0" />
-              <stop offset=".5" stop-color="#cfa65a" />
-              <stop offset="1" stop-color="#8d6525" />
-            </radialGradient>
-            <filter id="rough">
-              <feTurbulence baseFrequency=".05" numOctaves="2" seed="4" />
-              <feDisplacementMap in="SourceGraphic" scale="7" />
-            </filter>
-            <filter id="bl1">
-              <feGaussianBlur stdDeviation="2.5" />
-            </filter>
-          </defs>
-          <circle cx="50" cy="50" r="41" fill="url(#gd)" filter="url(#rough)" />
-          <circle cx="50" cy="50" r="32" fill="none" stroke="#8d6525" stroke-width="1.5" opacity=".6" />
-          <path
-            d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
-            transform="translate(28.5 31.5) scale(.43)" fill="none" stroke="#f6e5b4" stroke-width="5" opacity=".7" />
-          <path
-            d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
-            transform="translate(27.5 30) scale(.43)" fill="none" stroke="#7a5619" stroke-width="5" />
-          <ellipse class="sh" cx="38" cy="30" rx="16" ry="6" fill="#fff" transform="rotate(-30 38 30)"
-            filter="url(#bl1)" />
+    <button class="env" id="env" type="button" aria-label="Open the envelope">
+      <div class="env-3d">
+        <div class="back"></div>
+        <div class="letter" id="envLetter">
+          <div class="paper"><i></i></div>
+        </div>
+        <div class="front"><i class="fl"></i><i class="fr"></i><i class="fb"></i></div>
+        <svg class="env-foil" viewBox="0 0 310 200" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="2,2 155,104 308,2" fill="none" stroke="rgba(222,186,116,.28)" stroke-width="1" />
+          <rect x="6" y="6" width="298" height="188" fill="none" stroke="rgba(214,178,112,.22)" stroke-width="1" />
         </svg>
+        <div class="flap" id="flap"></div>
+        <div class="seal">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <radialGradient id="gd" cx="35%" cy="30%" r="80%">
+                <stop offset="0" stop-color="#f2dca0" />
+                <stop offset=".5" stop-color="#cfa65a" />
+                <stop offset="1" stop-color="#8d6525" />
+              </radialGradient>
+              <filter id="rough">
+                <feTurbulence baseFrequency=".05" numOctaves="2" seed="4" />
+                <feDisplacementMap in="SourceGraphic" scale="7" />
+              </filter>
+              <filter id="bl1">
+                <feGaussianBlur stdDeviation="2.5" />
+              </filter>
+            </defs>
+            <circle cx="50" cy="50" r="41" fill="url(#gd)" filter="url(#rough)" />
+            <circle cx="50" cy="50" r="32" fill="none" stroke="#8d6525" stroke-width="1.5" opacity=".6" />
+            <path
+              d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
+              transform="translate(28.5 31.5) scale(.43)" fill="none" stroke="#f6e5b4" stroke-width="5" opacity=".7" />
+            <path
+              d="M50 86C20 62 4 44 4 26 4 12 15 4 27 4c10 0 18 5 23 14C55 9 63 4 73 4c12 0 23 8 23 22 0 18-16 36-46 60Z"
+              transform="translate(27.5 30) scale(.43)" fill="none" stroke="#7a5619" stroke-width="5" />
+            <ellipse class="sh" cx="38" cy="30" rx="16" ry="6" fill="#fff" transform="rotate(-30 38 30)"
+              filter="url(#bl1)" />
+          </svg>
+        </div>
       </div>
     </button>
   </main>
 
   <!-- SCREEN 2 : LETTER -->
   <section class="screen" id="s2" aria-label="Love letter">
-    <article class="sheet">
+    <article class="sheet" id="l1Sheet" tabindex="-1">
       <div class="paper"><i></i></div>
+      <div class="fold-creases" aria-hidden="true"><i class="fc-t"></i><i class="fc-b"></i></div>
       <div class="l1-frame" aria-hidden="true"></div>
       <!-- Restrained antique-gold botanical scroll corner flourishes (Letter 01 ONLY — no Christmas motifs) -->
       <svg class="l1-orn-c tl" viewBox="0 0 32 32" aria-hidden="true">
@@ -7139,45 +7300,48 @@
         </div>
       </div>
 
-      <!-- ACT A.5 : 2027 3D ENVELOPE OPENING (REAL FLIP SOURCE) -->
+      <!-- ACT A.5 : 2027 3D ENVELOPE OPENING (REAL FLIP SOURCE, CLEAN 3D) -->
       <div class="c27-env-stage" id="c27EnvStage" aria-hidden="true">
         <div class="c27-env" id="c27Env">
-          <div class="c27-eback"></div>
-          <div class="c27-eflap" id="c27Eflap">
-            <svg class="hb-flap-foil" viewBox="0 0 300 116" preserveAspectRatio="none" aria-hidden="true">
-              <polyline points="2,1 150,115 298,1" fill="none" stroke="rgba(228,194,124,.64)" stroke-width="1.35" />
-              <g stroke="rgba(242,216,154,.46)" stroke-width="1" stroke-linecap="round">
-                <path d="M150 22v14M143 29h14M145 24l10 10M155 24l-10 10" />
-              </g>
+          <div class="c27-env-3d">
+            <div class="c27-eback"></div>
+            <div class="c27-epaper" id="c27Epaper">
+              <div class="c27-paper"><i></i></div>
+              <div class="c27-epaper-wm">2027</div>
+            </div>
+            <div class="c27-efront"><i class="c27-efl"></i><i class="c27-efr"></i><i class="c27-efb"></i></div>
+            <svg class="c27-efoil" viewBox="0 0 300 197" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="6" y="6" width="288" height="185" fill="none" stroke="rgba(222,186,116,.3)" stroke-width="1" />
             </svg>
-          </div>
-          <div class="c27-epaper" id="c27Epaper">
-            <div class="c27-paper"><i></i></div>
-            <div class="c27-epaper-wm">2027</div>
-          </div>
-          <div class="c27-efront"><i class="c27-efl"></i><i class="c27-efr"></i><i class="c27-efb"></i></div>
-          <div class="c27-erib"><i class="erl"></i><i class="err"></i></div>
-          <svg class="c27-efoil" viewBox="0 0 300 197" preserveAspectRatio="none" aria-hidden="true">
-            <rect x="6" y="6" width="288" height="185" fill="none" stroke="rgba(222,186,116,.3)" stroke-width="1" />
-          </svg>
-          <div class="c27-eseal" id="c27Eseal">
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="45" fill="url(#c27SealG)" />
-              <circle cx="50" cy="50" r="37" fill="url(#c27WaxG)" />
-              <circle cx="50" cy="50" r="31.5" fill="none" stroke="rgba(242,212,148,.68)" stroke-width="1.2" />
-              <text x="50" y="55" text-anchor="middle" fill="#f9e6b4" font-family="Cormorant Garamond, Georgia, serif"
-                font-size="18" font-weight="600" letter-spacing="1.2">2027</text>
-              <path d="M50 23l1.5 4.2L56 28.7l-4.5 1.5L50 34.4l-1.5-4.2L44 28.7l4.5-1.5Z" fill="#f6dea2"
-                opacity=".92" />
-            </svg>
+            <div class="c27-erib"><i class="erl"></i><i class="err"></i></div>
+            <div class="c27-eflap" id="c27Eflap">
+              <svg class="hb-flap-foil" viewBox="0 0 300 116" preserveAspectRatio="none" aria-hidden="true">
+                <polyline points="2,1 150,115 298,1" fill="none" stroke="rgba(228,194,124,.64)" stroke-width="1.35" />
+                <g stroke="rgba(242,216,154,.46)" stroke-width="1" stroke-linecap="round">
+                  <path d="M150 22v14M143 29h14M145 24l10 10M155 24l-10 10" />
+                </g>
+              </svg>
+            </div>
+            <div class="c27-eseal" id="c27Eseal">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="45" fill="url(#c27SealG)" />
+                <circle cx="50" cy="50" r="37" fill="url(#c27WaxG)" />
+                <circle cx="50" cy="50" r="31.5" fill="none" stroke="rgba(242,212,148,.68)" stroke-width="1.2" />
+                <text x="50" y="55" text-anchor="middle" fill="#f9e6b4" font-family="Cormorant Garamond, Georgia, serif"
+                  font-size="18" font-weight="600" letter-spacing="1.2">2027</text>
+                <path d="M50 23l1.5 4.2L56 28.7l-4.5 1.5L50 34.4l-1.5-4.2L44 28.7l4.5-1.5Z" fill="#f6dea2"
+                  opacity=".92" />
+              </svg>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- ACT B : 2027 LETTER PAPER (content injected dynamically only after unlock) -->
       <div class="c27-letter-wrap" id="c27LetterWrap">
-        <article class="c27-sheet" id="c27Sheet" aria-label="رسالة ٢٠٢٧">
+        <article class="c27-sheet" id="c27Sheet" tabindex="-1" aria-label="رسالة ٢٠٢٧">
           <div class="c27-paper"><i></i></div>
+          <div class="fold-creases" aria-hidden="true"><i class="fc-t"></i><i class="fc-b"></i></div>
           <div class="c27-frame" aria-hidden="true"></div>
 
           <!-- Top evergreen pine, holly leaves, red berries, burgundy bow & gold bells swag -->
