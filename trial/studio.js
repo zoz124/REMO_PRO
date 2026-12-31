@@ -52,9 +52,11 @@
     rose: { bg: ['#fff8f6', '#fbeae8', '#f4d9da'], ink: '#2c1a20', accent: '#8c3550', border: 'rgba(190,110,130,.38)', deco: '#e8a9bb' },
     ivory: { bg: ['#fffdf5', '#f8f0dd', '#efe2c3'], ink: '#3b2c1d', accent: '#8a6430', border: 'rgba(170,130,70,.38)', deco: '#d9b27c' },
     night: { bg: ['#2a1330', '#1b0d22', '#0f0715'], ink: '#f6eaf2', accent: '#f0c17d', border: 'rgba(232,190,140,.4)', deco: '#a86d9d' },
+    birthday: { bg: ['#fffdf8', '#fff2e4', '#fbe0d4'], ink: '#3a2326', accent: '#b83d63', border: 'rgba(220,150,120,.42)', deco: '#e8a6b8' },
     garden: { bg: ['#f8fcf5', '#e9f2e4', '#d7e6d2'], ink: '#213220', accent: '#4e6b4a', border: 'rgba(96,130,90,.38)', deco: '#e6a9bb' },
-    moon: { bg: ['#f6f8ff', '#eaefff', '#dce4f9'], ink: '#20253a', accent: '#4a5a8c', border: 'rgba(100,120,170,.38)', deco: '#b9c6ee' },
-    lace: { bg: ['#ffffff', '#fbf7f7', '#f2e9ea'], ink: '#2e2428', accent: '#8b5a68', border: 'rgba(150,110,120,.34)', deco: '#e5c7cf' }
+    moon: { bg: ['#1d2749', '#111a37', '#090f22'], ink: '#eaf0ff', accent: '#e4d4a6', border: 'rgba(186,202,255,.38)', deco: '#8fa3dc' },
+    lace: { bg: ['#ffffff', '#fbf7f7', '#f2e9ea'], ink: '#2e2428', accent: '#8b5a68', border: 'rgba(150,110,120,.34)', deco: '#e5c7cf' },
+    love: { bg: ['#fff8f9', '#fde6eb', '#f7ccd6'], ink: '#38131c', accent: '#a3243f', border: 'rgba(200,90,110,.4)', deco: '#e47d92' }
   };
   const ROSE_SVG = `<svg viewBox="0 0 140 126" aria-hidden="true">
     <defs>
@@ -194,7 +196,7 @@
     </span>`;
 
   /* letter sheet decoration — mirrors Letter 01 stationery (torn paper, swag, watermark, corners, wax) in rose tones */
-  const SHEET_DECO = `
+  const ROSE_SHEET_DECO = `
     <div class="rm-paper" aria-hidden="true"><i></i></div>
     <div class="rm-frame" aria-hidden="true"></div>
     <div class="rm-wm" aria-hidden="true"><svg viewBox="0 0 100 92"><path d="${HEART_D}" /></svg></div>
@@ -246,6 +248,201 @@
     </svg>`).join('')}
     <div class="rm-wax" aria-hidden="true">${WAX_SVG}</div>`;
 
+  const WM_ART = {
+    heart: `<svg viewBox="0 0 100 92"><path d="${HEART_D}"/></svg>`,
+    night: `<svg viewBox="0 0 100 100"><path d="M50 6v88M6 50h88M19 19l62 62M81 19L19 81M50 24l-8-8M50 24l8-8M50 76l-8 8M50 76l8 8M24 50l-8-8M24 50l-8 8M76 50l8-8M76 50l8 8"/></svg>`,
+    birthday: `<svg viewBox="0 0 100 100"><path d="M22 78h56M25 62h50v14H25zM30 47h40v13H30zM35 33h30v12H35z"/><path d="M50 20v11M42 20v11M58 20v11M25 67c6-6 12 5 17 0s11 5 16 0 11 5 17 0"/></svg>`,
+    garden: `<svg viewBox="0 0 100 100"><circle cx="50" cy="36" r="12"/><circle cx="33" cy="45" r="11"/><circle cx="67" cy="45" r="11"/><circle cx="39" cy="62" r="11"/><circle cx="61" cy="62" r="11"/><circle cx="50" cy="47" r="7"/><path d="M50 68v24M50 80c-8-6-16-5-22 1 6 6 15 6 22-1ZM50 76c8-6 16-5 22 1-6 6-15 6-22-1Z"/></svg>`,
+    moon: `<svg viewBox="0 0 100 100"><path d="M62 20a32 32 0 1 0 0 60 26 26 0 1 1 0-60Z"/><path d="M72 28l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5Zm10 29l1.6 4.4 4.4 1.6-4.4 1.6L72 69l-1.6-4.4-4.4-1.6 4.4-1.6Z"/></svg>`,
+    lace: `<svg viewBox="0 0 100 92"><path d="${HEART_D}"/><circle cx="50" cy="40" r="22" stroke-dasharray="2 6"/><path d="M50 54c-8-3-15-8-19-15M50 54c8-3 15-8 19-15"/></svg>`,
+    love: `<svg viewBox="0 0 100 92"><path d="${HEART_D}"/><path d="M50 74C34 62 25 52 25 42c0-8 6-14 14-14 5 0 9 3 11 8 2-5 6-8 11-8 8 0 14 6 14 14 0 10-9 20-25 32Z" stroke-dasharray="3 5"/></svg>`
+  };
+  const SEAL_IC = {
+    heart: `<path d="${HEART_D}" transform="translate(29 33) scale(.42)" fill="#ffe7c2" opacity=".95"/>`,
+    star: `<path d="M50 30l5.8 12.3 13.2 1.7-9.7 9.2 2.5 13.1L50 59.8 38.2 66.3l2.5-13.1L31 44l13.2-1.7Z" fill="#ffe7c2"/>`,
+    flower: `<g fill="#f7f4df"><circle cx="50" cy="36" r="8"/><circle cx="34" cy="45" r="8"/><circle cx="66" cy="45" r="8"/><circle cx="40" cy="61" r="8"/><circle cx="60" cy="61" r="8"/></g><circle cx="50" cy="48" r="6" fill="#f0c97a"/>`,
+    moon: `<path d="M60 32a20 20 0 1 0 0 40 16 16 0 1 1 0-40Z" fill="#f7f2dd"/>`
+  };
+  const SEAL_ART = {
+    ivory: { ring: ['#fbe9d0', '#d9a77a', '#9c6a4a'], wax: ['#f3d79d', '#c99a54', '#7c561d'], ic: 'heart' },
+    night: { ring: ['#fbe9d0', '#d9a77a', '#9c6a4a'], wax: ['#c22c44', '#7c1226', '#3a0610'], ic: 'star' },
+    birthday: { ring: ['#fff0d9', '#e6b98a', '#a36b45'], wax: ['#f0a2b8', '#c95b7e', '#7c2945'], ic: 'star' },
+    garden: { ring: ['#f6ecd2', '#c9b07a', '#7c6a3d'], wax: ['#cfe3c4', '#6f9268', '#36553a'], ic: 'flower' },
+    moon: { ring: ['#f6f0dd', '#c9bd96', '#746a52'], wax: ['#b9c9f2', '#5468a0', '#222c55'], ic: 'moon' },
+    lace: { ring: ['#fff7f4', '#e6cfd4', '#a87a88'], wax: ['#fff5f7', '#e8cdd5', '#a87a88'], ic: 'heart' },
+    love: { ring: ['#fbe9d0', '#d9a77a', '#9c6a4a'], wax: ['#ef6b78', '#b41f3a', '#600a18'], ic: 'heart' }
+  };
+  function sealSvg(theme) {
+    const s = SEAL_ART[theme] || SEAL_ART.love;
+    return `<svg viewBox="0 0 100 104" aria-hidden="true"><defs>
+      <radialGradient id="rmWaxG" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${s.ring[0]}"/><stop offset=".5" stop-color="${s.ring[1]}"/><stop offset="1" stop-color="${s.ring[2]}"/></radialGradient>
+      <radialGradient id="rmWaxW" cx="36%" cy="28%" r="72%"><stop offset="0" stop-color="${s.wax[0]}"/><stop offset=".6" stop-color="${s.wax[1]}"/><stop offset="1" stop-color="${s.wax[2]}"/></radialGradient>
+    </defs>
+    <circle cx="50" cy="52" r="46" fill="url(#rmWaxG)"/>
+    <circle cx="50" cy="52" r="37" fill="url(#rmWaxW)"/>
+    <circle cx="50" cy="52" r="31" fill="none" stroke="rgba(255,236,205,.55)" stroke-width="1.3"/>
+    ${SEAL_IC[s.ic]}
+    <ellipse class="rm-shine" cx="37" cy="32" rx="15" ry="5" fill="#fff" opacity=".35" transform="rotate(-32 37 32)"/></svg>`;
+  }
+  function sideDeco(star) {
+    const m = star
+      ? `<svg viewBox="0 0 24 24"><path d="M12 2l2.5 7.5H22l-6 4.5 2.3 7.5L12 17l-6.3 4.5L8 14 2 9.5h7.5Z"/></svg>`
+      : `<svg viewBox="0 0 100 92"><path d="${HEART_D}"/></svg>`;
+    return `<div class="rm-side l" aria-hidden="true">${m}<i></i>${m}</div><div class="rm-side r" aria-hidden="true">${m}<i></i>${m}</div>`;
+  }
+  function cornerDeco() {
+    return ['tl', 'tr', 'bl', 'br'].map(c => `<svg class="rm-orn ${c}" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M2 24V7a5 5 0 0 1 5-5h17" /><path d="M7 18c0-6 5-11 11-11" />
+      <path d="M7 10c2-1 4-1 5 1s-1 4-3 3c-2-1-2-3-2-4Z" fill="rgba(196,120,138,.38)" stroke="none" />
+      <circle cx="24" cy="2" r="1.2" fill="rgba(196,120,138,.6)" stroke="none" /><circle cx="2" cy="24" r="1.2" fill="rgba(196,120,138,.6)" stroke="none" />
+    </svg>`).join('');
+  }
+  const IVORY_SWAG = `<svg class="rm-swag rm-swag-ivory" viewBox="0 0 460 76" aria-hidden="true">
+    <defs><linearGradient id="rmIvG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd7a2"/><stop offset=".5" stop-color="#b98f4d"/><stop offset="1" stop-color="#7b5a25"/></linearGradient></defs>
+    <g fill="none" stroke="url(#rmIvG)" stroke-linecap="round">
+      <path d="M206 22Q130 16 28 42" stroke-width="1.8"/>
+      <path d="M186 20q-14-9-30-8M164 20q-13-8-28-6M140 22q-12-8-25-5M116 25q-12-7-23-4M92 29q-11-6-21-3" stroke-width="1.2"/>
+      <path d="M184 24q-10 10-22 14M160 23q-9 11-20 15M134 24q-8 11-18 15M108 27q-7 10-16 14M82 32q-6 9-14 12" stroke-width="1.1"/>
+    </g>
+    <g fill="none" stroke="url(#rmIvG)" stroke-linecap="round" transform="translate(460 0) scale(-1 1)">
+      <path d="M206 22Q130 16 28 42" stroke-width="1.8"/>
+      <path d="M186 20q-14-9-30-8M164 20q-13-8-28-6M140 22q-12-8-25-5M116 25q-12-7-23-4M92 29q-11-6-21-3" stroke-width="1.2"/>
+      <path d="M184 24q-10 10-22 14M160 23q-9 11-20 15M134 24q-8 11-18 15M108 27q-7 10-16 14M82 32q-6 9-14 12" stroke-width="1.1"/>
+    </g>
+    <g fill="#c9a25c"><circle cx="148" cy="16" r="2.8"/><circle cx="312" cy="16" r="2.8"/><circle cx="96" cy="36" r="2"/><circle cx="364" cy="36" r="2"/></g>
+    <g fill="#b98a45"><path d="M230 19l4 7-6 4-5-6Z"/><path d="M222 27l3 5-4 3-3-4Z"/><path d="M238 27l-3 5 4 3 3-4Z"/></g>
+  </svg>`;
+  const IVORY_DECO = `    <svg class="d-bl" viewBox="0 0 96 68"><g fill="none" stroke="rgba(170,130,66,.7)" stroke-linecap="round"><path d="M6 60Q34 48 82 40" stroke-width="1.8"/><path d="M16 55q7-11 8-20M30 52q7-11 9-20M46 48q7-10 10-17M62 44q7-9 10-15M20 56q13 4 24 1M38 51q12 3 22 0M54 47q11 2 20-2" stroke-width="1.2"/></g><circle cx="28" cy="47" r="5" fill="rgba(201,162,92,.5)"/><circle cx="28" cy="47" r="2" fill="#f6e8c4"/><circle cx="72" cy="42" r="2" fill="rgba(185,138,69,.8)"/></svg>
+    <svg class="d-br" viewBox="0 0 96 68"><g fill="none" stroke="rgba(170,130,66,.7)" stroke-linecap="round"><path d="M6 60Q34 48 82 40" stroke-width="1.8"/><path d="M16 55q7-11 8-20M30 52q7-11 9-20M46 48q7-10 10-17M62 44q7-9 10-15M20 56q13 4 24 1M38 51q12 3 22 0M54 47q11 2 20-2" stroke-width="1.2"/></g><circle cx="28" cy="47" r="5" fill="rgba(201,162,92,.5)"/><circle cx="28" cy="47" r="2" fill="#f6e8c4"/><circle cx="72" cy="42" r="2" fill="rgba(185,138,69,.8)"/></svg>`;
+  const LOVE_SWAG = `<svg class="rm-swag rm-swag-love" viewBox="0 0 460 78" aria-hidden="true">
+    <defs><linearGradient id="rmLvG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef7a8e"/><stop offset=".55" stop-color="#c02a48"/><stop offset="1" stop-color="#7c1028"/></linearGradient></defs>
+    <path d="M12 16Q230 56 448 16" fill="none" stroke="rgba(170,45,70,.45)" stroke-width="1.4"/>
+    <g fill="url(#rmLvG)">
+      <path d="${HEART_D}" transform="translate(26 12) scale(.16)"/>
+      <path d="${HEART_D}" transform="translate(76 22) scale(.11)"/>
+      <path d="${HEART_D}" transform="translate(122 29) scale(.17)"/>
+      <path d="${HEART_D}" transform="translate(176 35) scale(.11)"/>
+      <path d="${HEART_D}" transform="translate(226 39) scale(.18)"/>
+      <path d="${HEART_D}" transform="translate(280 35) scale(.11)"/>
+      <path d="${HEART_D}" transform="translate(330 29) scale(.17)"/>
+      <path d="${HEART_D}" transform="translate(380 22) scale(.11)"/>
+      <path d="${HEART_D}" transform="translate(418 12) scale(.16)"/>
+    </g>
+    <g fill="#d5a55e"><circle cx="52" cy="17" r="1.6"/><circle cx="100" cy="25" r="1.5"/><circle cx="150" cy="33" r="1.5"/><circle cx="204" cy="38" r="1.4"/><circle cx="256" cy="38" r="1.4"/><circle cx="306" cy="33" r="1.5"/><circle cx="358" cy="25" r="1.5"/><circle cx="404" cy="17" r="1.6"/></g>
+  </svg>`;
+  const LOVE_DECO = `<svg class="d-fill" viewBox="0 0 620 880" preserveAspectRatio="xMidYMid slice"><g fill="rgba(190,55,85,.38)">
+    <path d="${HEART_D}" transform="translate(56 180) scale(.14)"/><path d="${HEART_D}" transform="translate(536 250) scale(.1)"/><path d="${HEART_D}" transform="translate(72 520) scale(.09)"/><path d="${HEART_D}" transform="translate(524 640) scale(.13)"/><path d="${HEART_D}" transform="translate(92 760) scale(.11)"/>
+  </g><g fill="rgba(213,165,94,.55)"><circle cx="72" cy="300" r="2"/><circle cx="548" cy="420" r="2.2"/><circle cx="60" cy="640" r="1.8"/><circle cx="552" cy="760" r="1.8"/><circle cx="500" cy="150" r="1.6"/></g></svg>`;
+  const LACE_GARLAND = `<svg class="rm-swag rm-swag-lace" viewBox="0 0 460 74" aria-hidden="true">
+    <g fill="none" stroke="rgba(190,125,145,.42)" stroke-linecap="round">
+      <path d="M10 18Q230 46 450 18" stroke-width="1.2"/>
+      <path d="M28 22q12 20 24 0M76 27q12 20 24 0M124 31q12 20 24 0M172 34q12 20 24 0M220 36q12 20 24 0M268 34q12 20 24 0M316 31q12 20 24 0M364 27q12 20 24 0M412 22q12 20 24 0" stroke-width="1" stroke-dasharray="1 4"/>
+    </g>
+    <g fill="#fffafb" stroke="rgba(190,125,145,.5)" stroke-width=".7"><circle cx="40" cy="43" r="3"/><circle cx="88" cy="47" r="2.6"/><circle cx="136" cy="51" r="3"/><circle cx="184" cy="54" r="2.4"/><circle cx="232" cy="56" r="3.2"/><circle cx="280" cy="54" r="2.4"/><circle cx="328" cy="51" r="3"/><circle cx="376" cy="47" r="2.6"/><circle cx="424" cy="43" r="3"/></g>
+    <g fill="none" stroke="rgba(200,140,158,.6)" stroke-width="1.4"><path d="M40 20q-8-12-16-4 4 8 16 4Zm0 0q8-12 16-4-4 8-16 4Z"/><path d="M420 20q-8-12-16-4 4 8 16 4Zm0 0q8-12 16-4-4 8-16 4Z"/></g>
+  </svg>`;
+  const LACE_MED = `<svg viewBox="0 0 70 70"><g fill="none" stroke="rgba(190,125,145,.55)"><circle cx="35" cy="35" r="27" stroke-dasharray="2 5"/><circle cx="35" cy="35" r="19"/><path d="M35 14v6M35 50v6M14 35h6M50 35h6M20 20l4 4M46 46l4 4M50 20l-4 4M24 46l-4 4"/></g><path d="${HEART_D}" transform="translate(29.5 26) scale(.11)" fill="rgba(190,125,145,.45)"/></svg>`;
+  const LACE_DECO = `<div class="d-pearls l"></div><div class="d-pearls r"></div>
+    <div class="d-bl">${LACE_MED}</div><div class="d-br">${LACE_MED}</div>`;
+  const NIGHT_SWAG = `<svg class="rm-swag rm-swag-night" viewBox="0 0 460 76" aria-hidden="true">
+    <defs><linearGradient id="rmNtBell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fae6b2"/><stop offset=".55" stop-color="#c99c4e"/><stop offset="1" stop-color="#7f571d"/></linearGradient>
+      <linearGradient id="rmNtRib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3203a"/><stop offset="1" stop-color="#560b18"/></linearGradient></defs>
+    <g fill="none" stroke-linecap="round">
+      <path d="M210 22Q128 16 26 42" stroke="#1e3f2b" stroke-width="2.4"/>
+      <path d="M188 21l-18-11M170 21l-20-10M150 22l-20-8M128 24l-18-8M104 27l-17-7M80 31l-16-6M56 36l-14-4" stroke="#3a6a4b" stroke-width="1.5"/>
+      <path d="M186 24l-15 12M166 24l-16 14M144 25l-15 14M122 27l-14 14M98 30l-12 13M74 34l-11 12M50 38l-9 10" stroke="#2c593e" stroke-width="1.4"/>
+    </g>
+    <g fill="none" stroke-linecap="round" transform="translate(460 0) scale(-1 1)">
+      <path d="M210 22Q128 16 26 42" stroke="#1e3f2b" stroke-width="2.4"/>
+      <path d="M188 21l-18-11M170 21l-20-10M150 22l-20-8M128 24l-18-8M104 27l-17-7M80 31l-16-6M56 36l-14-4" stroke="#3a6a4b" stroke-width="1.5"/>
+      <path d="M186 24l-15 12M166 24l-16 14M144 25l-15 14M122 27l-14 14M98 30l-12 13M74 34l-11 12M50 38l-9 10" stroke="#2c593e" stroke-width="1.4"/>
+    </g>
+    <path d="M192 26c-8-10-22-11-28-4 7 4 9 11 5 16 8 1 18-3 23-12Z" fill="#214a32" stroke="#163322" stroke-width=".7"/>
+    <path d="M268 26c8-10 22-11 28-4-7 4-9 11-5 16-8 1-18-3-23-12Z" fill="#214a32" stroke="#163322" stroke-width=".7"/>
+    <path d="M214 34L196 58l14-4 8 8 6-26" fill="url(#rmNtRib)" opacity=".9"/>
+    <path d="M246 34l18 24-14-4-8 8-6-26" fill="url(#rmNtRib)" opacity=".9"/>
+    <path d="M180 34c-4 0-6 6-7 10h14c-1-4-3-10-7-10Z" fill="url(#rmNtBell)"/><circle cx="180" cy="45" r="1.8" fill="#7c5419"/>
+    <path d="M280 34c-4 0-6 6-7 10h14c-1-4-3-10-7-10Z" fill="url(#rmNtBell)"/><circle cx="280" cy="45" r="1.8" fill="#7c5419"/>
+    <g><circle cx="164" cy="24" r="3.2" fill="#a3203a"/><circle cx="170" cy="29" r="2.8" fill="#c22940"/><circle cx="160" cy="31" r="2.5" fill="#7d1424"/><circle cx="296" cy="24" r="3.2" fill="#a3203a"/><circle cx="290" cy="29" r="2.8" fill="#c22940"/><circle cx="300" cy="31" r="2.5" fill="#7d1424"/><circle cx="94" cy="29" r="2.5" fill="#a3203a"/><circle cx="366" cy="29" r="2.5" fill="#a3203a"/></g>
+    <path d="M126 14l1.2 3.2 3.3.8-3.3 1L126 22l-1.2-3-3.3-1 3.3-.8Z" fill="#c99f55"/><path d="M334 14l1.2 3.2 3.3.8-3.3 1L334 22l-1.2-3-3.3-1 3.3-.8Z" fill="#c99f55"/>
+  </svg>`;
+  const NIGHT_DECO = `<svg class="d-tl d-snow" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M5 12l-2-2M5 12l-2 2M19 12l2-2M19 12l2 2"/></svg>
+    <svg class="d-tr d-snow" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2M5 12l-2-2M5 12l-2 2M19 12l2-2M19 12l2 2"/></svg>
+    <svg class="d-bl" viewBox="0 0 74 56"><g fill="none" stroke-linecap="round"><path d="M6 48Q28 38 62 34" stroke="#1e3f2b" stroke-width="2"/><path d="M14 45l4-14M26 42l6-14M38 39l6-12M50 36l6-10M18 45l14 6M32 42l12 6M44 39l11 5" stroke="#3a6a4b" stroke-width="1.35"/></g><path d="M10 38c-2-10 4-20 13-22-1 7 2 13 8 16-4 7-13 10-21 6Z" fill="#214a32"/><circle cx="22" cy="40" r="3.4" fill="#a3203a"/><circle cx="28" cy="44" r="2.8" fill="#c22940"/><circle cx="17" cy="45" r="2.6" fill="#7d1424"/><path d="M56 14l1.2 3.2 3.3.8-3.3 1L56 22l-1.2-3-3.3-1 3.3-.8Z" fill="#c99f55"/></svg>
+    <svg class="d-br" viewBox="0 0 74 56"><g fill="none" stroke-linecap="round"><path d="M6 48Q28 38 62 34" stroke="#1e3f2b" stroke-width="2"/><path d="M14 45l4-14M26 42l6-14M38 39l6-12M50 36l6-10M18 45l14 6M32 42l12 6M44 39l11 5" stroke="#3a6a4b" stroke-width="1.35"/></g><path d="M10 38c-2-10 4-20 13-22-1 7 2 13 8 16-4 7-13 10-21 6Z" fill="#214a32"/><circle cx="22" cy="40" r="3.4" fill="#a3203a"/><circle cx="28" cy="44" r="2.8" fill="#c22940"/><circle cx="17" cy="45" r="2.6" fill="#7d1424"/><path d="M56 14l1.2 3.2 3.3.8-3.3 1L56 22l-1.2-3-3.3-1 3.3-.8Z" fill="#c99f55"/></svg>`;
+
+  const BIRTHDAY_BUNTING = `<svg class="rm-swag rm-swag-birthday" viewBox="0 0 460 76" aria-hidden="true">
+    <path d="M10 12Q230 46 450 12" fill="none" stroke="rgba(190,140,90,.7)" stroke-width="1.5"/>
+    <g stroke="rgba(150,95,95,.18)" stroke-width=".8">
+      <path d="M26 16L44 18 35 43Z" fill="#e9a6b8"/><path d="M70 22L88 24 79 49Z" fill="#f0d094"/><path d="M114 27L132 29 123 54Z" fill="#b8d0b0"/><path d="M158 31L176 33 167 58Z" fill="#f6ead2"/><path d="M202 34L220 36 211 61Z" fill="#c76b88"/>
+      <path d="M246 34L264 36 255 61Z" fill="#f0d094"/><path d="M290 31L308 33 299 58Z" fill="#e9a6b8"/><path d="M334 27L352 29 343 54Z" fill="#b8d0b0"/><path d="M378 22L396 24 387 49Z" fill="#f6ead2"/><path d="M420 16L438 18 429 43Z" fill="#c76b88"/>
+    </g>
+    <g fill="#d9b27c"><circle cx="57" cy="20" r="1.6"/><circle cx="101" cy="25" r="1.6"/><circle cx="145" cy="30" r="1.6"/><circle cx="189" cy="34" r="1.6"/><circle cx="233" cy="35" r="1.6"/><circle cx="277" cy="34" r="1.6"/><circle cx="321" cy="30" r="1.6"/><circle cx="365" cy="25" r="1.6"/><circle cx="409" cy="20" r="1.6"/></g>
+    <g fill="rgba(240,208,148,.9)"><path d="M12 10l4 4-4 4-4-4Z"/><path d="M448 10l4 4-4 4-4-4Z"/></g>
+  </svg>`;
+  const BIRTHDAY_DECO = `<svg class="d-fill d-confetti" viewBox="0 0 620 900" preserveAspectRatio="xMidYMid slice"><g opacity=".72">
+      <circle cx="70" cy="150" r="3.2" fill="#e9a6b8"/><circle cx="540" cy="120" r="2.8" fill="#d9b27c"/><circle cx="90" cy="360" r="2.6" fill="#9db996"/><circle cx="556" cy="320" r="3" fill="#e9a6b8"/><circle cx="64" cy="560" r="2.8" fill="#d9b27c"/><circle cx="540" cy="540" r="2.6" fill="#c76b88"/><circle cx="84" cy="740" r="3" fill="#9db996"/><circle cx="548" cy="720" r="3" fill="#d9b27c"/><circle cx="150" cy="110" r="2.4" fill="#c76b88"/><circle cx="480" cy="170" r="2.4" fill="#9db996"/>
+      <rect x="112" y="210" width="10" height="4" rx="1" fill="#e9a6b8" transform="rotate(32 117 212)"/><rect x="498" y="250" width="10" height="4" rx="1" fill="#9db996" transform="rotate(-38 503 252)"/><rect x="56" y="440" width="9" height="4" rx="1" fill="#c76b88" transform="rotate(-24 60 442)"/><rect x="558" y="600" width="10" height="4" rx="1" fill="#e9a6b8" transform="rotate(40 563 602)"/><rect x="118" y="680" width="9" height="4" rx="1" fill="#d9b27c" transform="rotate(-34 122 682)"/><rect x="500" y="800" width="10" height="4" rx="1" fill="#9db996" transform="rotate(18 505 802)"/>
+      <path d="M134 290l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#d9b27c"/><path d="M482 390l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z" fill="#e9a6b8"/><path d="M102 600l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z" fill="#9db996"/><path d="M526 460l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z" fill="#d9b27c"/>
+      <path d="M140 470c8 6 14 14 14 24M500 180c-8 6-12 14-12 22M92 260c6 10 6 20 2 30M544 650c-8 8-10 18-8 28" fill="none" stroke="#e9a6b8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    </g></svg>
+    <svg class="d-bl d-balloons" viewBox="0 0 110 190"><defs><radialGradient id="rmBalA" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fbd3de"/><stop offset="1" stop-color="#d46a8c"/></radialGradient><radialGradient id="rmBalB" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fbe8b8"/><stop offset="1" stop-color="#d3a04e"/></radialGradient><radialGradient id="rmBalC" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#d6e8cf"/><stop offset="1" stop-color="#7fa17b"/></radialGradient></defs>
+      <g fill="none" stroke="rgba(150,95,105,.5)" stroke-width="1"><path d="M38 82c-8 34-6 66 4 98"/><path d="M60 66c6 42 8 78 2 114"/><path d="M82 86c4 32 0 60-10 90"/></g>
+      <g><ellipse cx="38" cy="48" rx="23" ry="28" fill="url(#rmBalA)"/><path d="M33 78l5-5 5 5-5 4Z" fill="#c95b7e"/><ellipse cx="30" cy="37" rx="6" ry="9" fill="rgba(255,255,255,.4)" transform="rotate(-25 30 37)"/>
+      <ellipse cx="60" cy="38" rx="20" ry="25" fill="url(#rmBalB)"/><path d="M55 65l5-5 5 5-5 4Z" fill="#b98a45"/><ellipse cx="53" cy="29" rx="5" ry="8" fill="rgba(255,255,255,.42)" transform="rotate(-25 53 29)"/>
+      <ellipse cx="82" cy="54" rx="18" ry="23" fill="url(#rmBalC)"/><path d="M78 79l4-4 4 4-4 4Z" fill="#5f7f5c"/><ellipse cx="76" cy="46" rx="4.5" ry="7" fill="rgba(255,255,255,.4)" transform="rotate(-25 76 46)"/></g></svg>
+    <svg class="d-br d-balloons" viewBox="0 0 110 190"><defs><radialGradient id="rmBalD" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fbd3de"/><stop offset="1" stop-color="#d46a8c"/></radialGradient><radialGradient id="rmBalE" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fbe8b8"/><stop offset="1" stop-color="#d3a04e"/></radialGradient><radialGradient id="rmBalF" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#d6e8cf"/><stop offset="1" stop-color="#7fa17b"/></radialGradient></defs>
+      <g fill="none" stroke="rgba(150,95,105,.5)" stroke-width="1"><path d="M38 82c-8 34-6 66 4 98"/><path d="M60 66c6 42 8 78 2 114"/><path d="M82 86c4 32 0 60-10 90"/></g>
+      <g><ellipse cx="38" cy="48" rx="23" ry="28" fill="url(#rmBalD)"/><path d="M33 78l5-5 5 5-5 4Z" fill="#c95b7e"/><ellipse cx="30" cy="37" rx="6" ry="9" fill="rgba(255,255,255,.4)" transform="rotate(-25 30 37)"/>
+      <ellipse cx="60" cy="38" rx="20" ry="25" fill="url(#rmBalE)"/><path d="M55 65l5-5 5 5-5 4Z" fill="#b98a45"/><ellipse cx="53" cy="29" rx="5" ry="8" fill="rgba(255,255,255,.42)" transform="rotate(-25 53 29)"/>
+      <ellipse cx="82" cy="54" rx="18" ry="23" fill="url(#rmBalF)"/><path d="M78 79l4-4 4 4-4 4Z" fill="#5f7f5c"/><ellipse cx="76" cy="46" rx="4.5" ry="7" fill="rgba(255,255,255,.4)" transform="rotate(-25 76 46)"/></g></svg>`;
+  const GARDEN_SWAG = `<svg class="rm-swag rm-swag-garden" viewBox="0 0 460 86" aria-hidden="true">
+    <g fill="none" stroke-linecap="round"><path d="M14 58Q120 18 230 30T446 58" stroke="#5f8059" stroke-width="1.8"/><path d="M96 26q-10-10-22-8M134 24q-8-12-20-11M176 25q-8-11-20-10M286 26q8-11 20-10M328 25q8-12 20-11M368 27q10-10 22-8M52 44q8-10 20-8M400 44q-8-10-20-8" stroke="#7a9a72" stroke-width="1.2"/></g>
+    <g fill="#7a9a72"><ellipse cx="52" cy="38" rx="11" ry="4" transform="rotate(-26 52 38)"/><ellipse cx="88" cy="28" rx="10" ry="4" transform="rotate(-42 88 28)"/><ellipse cx="120" cy="23" rx="9" ry="3.6" transform="rotate(-50 120 23)"/><ellipse cx="172" cy="24" rx="9" ry="3.6" transform="rotate(-38 172 24)"/><ellipse cx="288" cy="24" rx="9" ry="3.6" transform="rotate(38 288 24)"/><ellipse cx="340" cy="23" rx="9" ry="3.6" transform="rotate(50 340 23)"/><ellipse cx="372" cy="28" rx="10" ry="4" transform="rotate(42 372 28)"/><ellipse cx="408" cy="38" rx="11" ry="4" transform="rotate(26 408 38)"/></g>
+    <g fill="#557a57"><ellipse cx="68" cy="46" rx="10" ry="3.6" transform="rotate(24 68 46)"/><ellipse cx="108" cy="36" rx="9" ry="3.4" transform="rotate(36 108 36)"/><ellipse cx="148" cy="31" rx="8" ry="3.2" transform="rotate(42 148 31)"/><ellipse cx="392" cy="46" rx="10" ry="3.6" transform="rotate(-24 392 46)"/><ellipse cx="352" cy="36" rx="9" ry="3.4" transform="rotate(-36 352 36)"/><ellipse cx="312" cy="31" rx="8" ry="3.2" transform="rotate(-42 312 31)"/></g>
+    <g transform="translate(78 26)"><circle cx="0" cy="-7" r="5" fill="#fffaf2"/><circle cx="6.7" cy="-2.2" r="5" fill="#fffaf2"/><circle cx="4.1" cy="5.7" r="5" fill="#fffaf2"/><circle cx="-4.1" cy="5.7" r="5" fill="#fffaf2"/><circle cx="-6.7" cy="-2.2" r="5" fill="#fffaf2"/><circle cx="0" cy="0" r="4" fill="#e6b95c"/></g>
+    <g transform="translate(382 26)"><circle cx="0" cy="-7" r="5" fill="#fffaf2"/><circle cx="6.7" cy="-2.2" r="5" fill="#fffaf2"/><circle cx="4.1" cy="5.7" r="5" fill="#fffaf2"/><circle cx="-4.1" cy="5.7" r="5" fill="#fffaf2"/><circle cx="-6.7" cy="-2.2" r="5" fill="#fffaf2"/><circle cx="0" cy="0" r="4" fill="#e6b95c"/></g>
+    <g transform="translate(114 34)"><circle cx="-4" cy="0" r="4" fill="#e9a6b8"/><circle cx="4" cy="0" r="4" fill="#e9a6b8"/><circle cx="0" cy="-4" r="4" fill="#e9a6b8"/><circle cx="0" cy="4" r="4" fill="#e9a6b8"/><circle cx="0" cy="0" r="2.6" fill="#f6e2a4"/></g>
+    <g transform="translate(346 34)"><circle cx="-4" cy="0" r="4" fill="#e9a6b8"/><circle cx="4" cy="0" r="4" fill="#e9a6b8"/><circle cx="0" cy="-4" r="4" fill="#e9a6b8"/><circle cx="0" cy="4" r="4" fill="#e9a6b8"/><circle cx="0" cy="0" r="2.6" fill="#f6e2a4"/></g>
+  </svg>`;
+  const GARDEN_VINE = `<svg viewBox="0 0 60 340"><g fill="none" stroke="#5f8059" stroke-width="1.8" stroke-linecap="round"><path d="M18 0C40 46 4 96 26 142s-16 100 6 148 0 40 6 50"/></g><g fill="#7a9a72"><ellipse cx="30" cy="44" rx="11" ry="4" transform="rotate(34 30 44)"/><ellipse cx="12" cy="86" rx="10" ry="3.6" transform="rotate(-34 12 86)"/><ellipse cx="32" cy="132" rx="10" ry="3.6" transform="rotate(32 32 132)"/><ellipse cx="10" cy="182" rx="10" ry="3.6" transform="rotate(-32 10 182)"/><ellipse cx="32" cy="228" rx="10" ry="3.6" transform="rotate(30 32 228)"/><ellipse cx="14" cy="276" rx="9" ry="3.4" transform="rotate(-30 14 276)"/></g><g fill="#557a57"><ellipse cx="14" cy="66" rx="9" ry="3.4" transform="rotate(-28 14 66)"/><ellipse cx="36" cy="108" rx="9" ry="3.4" transform="rotate(28 36 108)"/><ellipse cx="12" cy="158" rx="9" ry="3.4" transform="rotate(-28 12 158)"/><ellipse cx="36" cy="204" rx="9" ry="3.4" transform="rotate(28 36 204)"/><ellipse cx="16" cy="252" rx="9" ry="3.4" transform="rotate(-28 16 252)"/></g><g transform="translate(22 310)"><circle cx="0" cy="-6" r="4.4" fill="#fffaf2"/><circle cx="5.7" cy="-1.9" r="4.4" fill="#fffaf2"/><circle cx="3.5" cy="4.9" r="4.4" fill="#fffaf2"/><circle cx="-3.5" cy="4.9" r="4.4" fill="#fffaf2"/><circle cx="-5.7" cy="-1.9" r="4.4" fill="#fffaf2"/><circle cx="0" cy="0" r="3.4" fill="#e6b95c"/></g></svg>`;
+  const GARDEN_BLOOM = `<svg viewBox="0 0 100 86"><g fill="#7a9a72"><ellipse cx="26" cy="56" rx="14" ry="5" transform="rotate(-32 26 56)"/><ellipse cx="44" cy="68" rx="13" ry="4.6" transform="rotate(12 44 68)"/></g><g fill="#557a57"><ellipse cx="14" cy="72" rx="12" ry="4.4" transform="rotate(18 14 72)"/><ellipse cx="52" cy="54" rx="11" ry="4" transform="rotate(40 52 54)"/></g><g transform="translate(34 42)"><circle cx="0" cy="-9" r="6.4" fill="#fffaf2"/><circle cx="8.6" cy="-2.8" r="6.4" fill="#fffaf2"/><circle cx="5.3" cy="7.3" r="6.4" fill="#fffaf2"/><circle cx="-5.3" cy="7.3" r="6.4" fill="#fffaf2"/><circle cx="-8.6" cy="-2.8" r="6.4" fill="#fffaf2"/><circle cx="0" cy="0" r="5" fill="#e6b95c"/></g><g transform="translate(64 64) scale(.72)"><circle cx="0" cy="-9" r="6.4" fill="#fbe4ea"/><circle cx="8.6" cy="-2.8" r="6.4" fill="#fbe4ea"/><circle cx="5.3" cy="7.3" r="6.4" fill="#fbe4ea"/><circle cx="-5.3" cy="7.3" r="6.4" fill="#fbe4ea"/><circle cx="-8.6" cy="-2.8" r="6.4" fill="#fbe4ea"/><circle cx="0" cy="0" r="5" fill="#e6b95c"/></g></svg>`;
+  const GARDEN_DECO = `<div class="d-vine l">${GARDEN_VINE}</div><div class="d-vine r">${GARDEN_VINE}</div>
+    <svg class="d-bl d-bloom" viewBox="0 0 100 86">${GARDEN_BLOOM.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>
+    <svg class="d-br d-bloom" viewBox="0 0 100 86">${GARDEN_BLOOM.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>
+    <svg class="d-bfly" viewBox="0 0 60 50"><g fill="none" stroke="rgba(170,120,90,.55)" stroke-width="1.2"><path d="M30 26c-10-18-26-22-20-6 4 10 14 10 20 6Zm0 0c10-18 26-22 20-6-4 10-14 10-20 6Zm0 0c-8 12-18 16-14 5 3-7 9-7 14-5Zm0 0c8 12 18 16 14 5-3-7-9-7-14-5Z" fill="rgba(233,166,184,.3)"/><path d="M30 18v16" stroke-linecap="round"/><path d="M30 18c-2-5-5-6-7-8M30 18c2-5 5-6 7-8" stroke-linecap="round"/></g></svg>`;
+
+  const MOON_STAR = `<path d="M0-9l2.6 5.8 6.3.7-4.7 4.2 1.4 6.1L0 4.2l-5.6 3.6 1.4-6.1L-8.9-2.5l6.3-.7Z"/>`;
+  const MOON_GARLAND = `<svg class="rm-swag rm-swag-moon" viewBox="0 0 460 86" aria-hidden="true">
+    <defs><linearGradient id="rmMnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2ff"/><stop offset=".6" stop-color="#c9d6ff"/><stop offset="1" stop-color="#8fa3dc"/></linearGradient></defs>
+    <path d="M10 16Q230 54 450 16" fill="none" stroke="rgba(190,205,255,.5)" stroke-width="1.3"/>
+    <g fill="url(#rmMnG)"><g transform="translate(46 28) scale(1.2)">${MOON_STAR}</g><g transform="translate(96 38) scale(.8)">${MOON_STAR}</g><g transform="translate(140 45) scale(1.05)">${MOON_STAR}</g><g transform="translate(320 45) scale(1.05)">${MOON_STAR}</g><g transform="translate(364 38) scale(.8)">${MOON_STAR}</g><g transform="translate(414 28) scale(1.2)">${MOON_STAR}</g></g>
+    <g fill="#e4d4a6"><circle cx="70" cy="33" r="1.7"/><circle cx="118" cy="41" r="1.5"/><circle cx="160" cy="48" r="1.4"/><circle cx="300" cy="48" r="1.4"/><circle cx="342" cy="41" r="1.5"/><circle cx="390" cy="33" r="1.7"/></g>
+  </svg>`;
+  const MOON_CLOUD = `<svg viewBox="0 0 120 60"><g fill="rgba(190,205,255,.1)" stroke="rgba(190,205,255,.4)" stroke-width="1" stroke-linecap="round"><path d="M12 46c8-12 24-14 34-6 6-12 26-14 36-2 10-4 22 2 24 12-6 6-16 8-26 6-10 8-28 8-38 0-12 4-24 0-30-10Z"/><path d="M34 38c4-6 12-7 17-3 3-6 13-7 18-1 5-2 11 1 12 6" fill="none"/></g><g fill="#e4d4a6"><circle cx="96" cy="18" r="1.6"/><circle cx="108" cy="10" r="1.1"/></g></svg>`;
+  const MOON_DECO = `<svg class="d-fill d-starfield" viewBox="0 0 620 900" preserveAspectRatio="xMidYMid slice"><defs><path id="rmStarSm" d="M0-6l1.8 4 4.3.5-3.2 2.9 1 4.2L0 3l-3.9 2.6 1-4.2L-6.1-1.5l4.3-.5Z"/></defs><g fill="rgba(210,220,255,.62)"><use href="#rmStarSm" x="72" y="150"/><use href="#rmStarSm" x="540" y="118" transform="scale(1.2)"/><use href="#rmStarSm" x="96" y="420"/><use href="#rmStarSm" x="520" y="390"/><use href="#rmStarSm" x="64" y="690"/><use href="#rmStarSm" x="552" y="650"/><use href="#rmStarSm" x="154" y="250"/><use href="#rmStarSm" x="470" y="230"/><circle cx="120" cy="330" r="1.8"/><circle cx="500" cy="300" r="2"/><circle cx="86" cy="560" r="1.6"/><circle cx="534" cy="500" r="1.8"/><circle cx="120" cy="790" r="2"/><circle cx="506" cy="770" r="1.6"/><circle cx="568" cy="200" r="1.4"/><circle cx="48" cy="260" r="1.4"/></g></svg>
+    <svg class="d-tl d-crescent" viewBox="0 0 48 48"><path d="M30 8a18 18 0 1 0 0 32 14 14 0 1 1 0-32Z" fill="rgba(228,212,166,.72)"/><path d="M36 10l1.8 4.6 4.6 1.8-4.6 1.8L36 23l-1.8-4.8-4.6-1.8 4.6-1.8Z" fill="rgba(210,220,255,.8)"/></svg>
+    <svg class="d-tr d-crescent" viewBox="0 0 48 48"><path d="M30 8a18 18 0 1 0 0 32 14 14 0 1 1 0-32Z" fill="rgba(228,212,166,.72)"/><path d="M36 10l1.8 4.6 4.6 1.8-4.6 1.8L36 23l-1.8-4.8-4.6-1.8 4.6-1.8Z" fill="rgba(210,220,255,.8)"/></svg>
+    <svg class="d-bl d-cloud" viewBox="0 0 120 60">${MOON_CLOUD.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>
+    <svg class="d-br d-cloud" viewBox="0 0 120 60">${MOON_CLOUD.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+  const sheetDeco = function (theme) {
+    if (!theme || theme === 'rose') return ROSE_SHEET_DECO;
+    const swags = { ivory: IVORY_SWAG, love: LOVE_SWAG, lace: LACE_GARLAND, night: NIGHT_SWAG, birthday: BIRTHDAY_BUNTING, garden: GARDEN_SWAG, moon: MOON_GARLAND };
+    const decos = { ivory: IVORY_DECO, love: LOVE_DECO, lace: LACE_DECO, night: NIGHT_DECO, birthday: BIRTHDAY_DECO, garden: GARDEN_DECO, moon: MOON_DECO };
+    const sides = ['ivory', 'love', 'lace'].includes(theme) ? sideDeco(false) : (['night', 'moon'].includes(theme) ? sideDeco(true) : '');
+    const corners = ['ivory', 'love', 'lace'].includes(theme) ? cornerDeco() : '';
+    const wm = WM_ART[theme] || WM_ART.heart;
+    return `
+    <div class="rm-paper" aria-hidden="true"><i></i></div>
+    <div class="rm-frame" aria-hidden="true"></div>
+    <div class="rm-wm" aria-hidden="true">${wm}</div>
+    ${swags[theme] || ''}
+    ${sides}
+    ${corners}
+    <div class="rm-deco d-${theme}" aria-hidden="true">${decos[theme] || ''}</div>
+    <div class="rm-wax rm-wax-${theme}" aria-hidden="true">${sealSvg(theme)}</div>`;
+  };
+
   /* ---------- mount ---------- */
   function addDefs() {
     if (document.getElementById('rmDefs')) return;
@@ -279,12 +476,10 @@
     sec.innerHTML = `<canvas class="rm-hub-canvas" id="rmHubCanvas" aria-hidden="true"></canvas>
     <div class="rm-shell">
       <div class="rm-head">
-        <div class="rm-emblem"><div class="rm-hub-rose">${ROSE_SVG}</div></div>
+        <div class="rm-emblem"><img class="rm-hub-rose" src="rose-emblem.jpg" alt="" width="520" height="520" loading="lazy" decoding="async"></div>
         <span class="rm-kicker">From Rahma · Letters &amp; Memories</span>
         <h3 class="rm-h" lang="ar" dir="rtl">رسائل رحمة</h3>
         <div class="rm-head-line" aria-hidden="true"><i></i>${IC.heart}<i></i></div>
-        <p class="rm-sub" lang="ar" dir="rtl">مساحة خاصة… اكتبي جوابك بباسورد، وزيّنيه بصور وذكريات وأغنية.</p>
-        <p class="rm-occasion" id="rmOccasion" lang="ar" dir="rtl"></p>
       </div>
       <div class="rm-stats" id="rmStats" aria-label="إحصائيات الرسائل"></div>
       <div class="rm-toolbar">
@@ -296,9 +491,6 @@
     </div>`;
     const note = inner.querySelector('.hub-note');
     inner.insertBefore(sec, note || null);
-    const occ = sec.querySelector('#rmOccasion');
-    const greet = occasionGreeting();
-    if (occ && greet) occ.textContent = greet;
     sec.querySelector('#rmBackupBtn').addEventListener('click', openBackupModal);
     renderHub();
     loadLetters();
@@ -384,8 +576,7 @@
       state.letters = r.data.letters;
       renderHub();
     } else {
-      const sub = document.querySelector('#rmSection .rm-sub');
-      if (sub) sub.textContent = 'تعذر تحميل الرسائل دلوقتي… جربي تعملي تحديث للصفحة';
+      toast('تعذر تحميل الرسائل دلوقتي… جربي تعملي تحديث للصفحة');
     }
   }
 
@@ -456,13 +647,16 @@
       </fieldset>
       <fieldset class="rm-fs rm-fs-theme">
         <legend lang="ar" dir="rtl">شكل الورقة</legend>
+        <p class="rm-ed-hint" lang="ar" dir="rtl">نفس شكل الورقة… وكل شكل بديكور مختلف.</p>
         <div class="rm-themes" id="rmEThemes" role="group" aria-label="شكل الورقة">
           <button type="button" class="rm-theme-opt" data-theme="rose" aria-pressed="true"><span class="rm-theme-sw sw-rose"></span><span lang="ar" dir="rtl">وردي</span></button>
-          <button type="button" class="rm-theme-opt" data-theme="ivory" aria-pressed="false"><span class="rm-theme-sw sw-ivory"></span><span lang="ar" dir="rtl">عاجي</span></button>
+          <button type="button" class="rm-theme-opt" data-theme="ivory" aria-pressed="false"><span class="rm-theme-sw sw-ivory"></span><span lang="ar" dir="rtl">كلاسيك</span></button>
           <button type="button" class="rm-theme-opt" data-theme="night" aria-pressed="false"><span class="rm-theme-sw sw-night"></span><span lang="ar" dir="rtl">ليلي</span></button>
+          <button type="button" class="rm-theme-opt" data-theme="birthday" aria-pressed="false"><span class="rm-theme-sw sw-birthday"></span><span lang="ar" dir="rtl">عيد ميلاد</span></button>
           <button type="button" class="rm-theme-opt" data-theme="garden" aria-pressed="false"><span class="rm-theme-sw sw-garden"></span><span lang="ar" dir="rtl">حديقة</span></button>
           <button type="button" class="rm-theme-opt" data-theme="moon" aria-pressed="false"><span class="rm-theme-sw sw-moon"></span><span lang="ar" dir="rtl">قمر</span></button>
           <button type="button" class="rm-theme-opt" data-theme="lace" aria-pressed="false"><span class="rm-theme-sw sw-lace"></span><span lang="ar" dir="rtl">دانتيل</span></button>
+          <button type="button" class="rm-theme-opt" data-theme="love" aria-pressed="false"><span class="rm-theme-sw sw-love"></span><span lang="ar" dir="rtl">حب</span></button>
         </div>
       </fieldset>
       <section class="rm-answer" aria-label="مكان كتابة الجواب">
@@ -879,7 +1073,7 @@
     const L = cur.letter, M = cur.media || [];
     const theme = L.theme || 'rose';
     const sheet = h('article', 'rm-sheet theme-' + theme);
-    sheet.innerHTML = SHEET_DECO;
+    sheet.innerHTML = sheetDeco(theme);
 
     const head = h('header', 'rm-s-head');
     const title = h('h2', 'rm-s-title');
@@ -1165,42 +1359,89 @@
       toast('تم تحميل صورة الجواب ✓');
     }, 'image/png');
   }
+  function pdfDeckle() {
+    let s = 11;
+    const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    const pts = [], N = 30, j = () => (rnd() * 0.55).toFixed(2) + '%';
+    for (let i = 0; i <= N; i++) pts.push((i / N * 100).toFixed(2) + '% ' + j());
+    for (let i = 1; i <= N; i++) pts.push((100 - parseFloat(j())).toFixed(2) + '% ' + (i / N * 100).toFixed(2) + '%');
+    for (let i = 1; i <= N; i++) pts.push((100 - i / N * 100).toFixed(2) + '% ' + (100 - parseFloat(j())).toFixed(2) + '%');
+    for (let i = 1; i < N; i++) pts.push(j() + ' ' + (100 - i / N * 100).toFixed(2) + '%');
+    return 'polygon(' + pts.join(',') + ')';
+  }
   function exportPdf() {
     if (!state.current) return;
-    const cur = state.current, L = cur.letter, T = THEME_STYLES[L.theme || 'rose'] || THEME_STYLES.rose;
-    const abs = u => { try { return new URL(u, location.href).href; } catch (_) { return u; } };
+    const cur = state.current, L = cur.letter;
+    const stageEl = document.getElementById('rmStage');
+    const srcSheet = (stageEl && stageEl.querySelector('.rm-sheet')) || document.querySelector('.rm-sheet');
+    if (!srcSheet) { toast('افتحي الجواب الأول'); return; }
     const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const photos = (cur.media || []).map(m => {
-      const media = m.kind === 'video'
-        ? `<video src="${abs(m.url)}" controls></video>`
-        : `<img src="${abs(m.url)}" alt="">`;
-      return `<figure>${media}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
+    const clone = srcSheet.cloneNode(true);
+    const sc = clone.querySelector('.rm-song-card');
+    if (sc) {
+      const nm = (sc.querySelector('.rm-song-t')?.textContent || cur.song?.name || '').trim();
+      if (nm) { const d = document.createElement('div'); d.className = 'rm-print-song'; d.textContent = '♪ ' + nm; sc.replaceWith(d); } else sc.remove();
+    }
+    clone.querySelectorAll('.rm-photo-btn').forEach(pb => { const im = pb.querySelector('img'); if (im) pb.replaceWith(im); else pb.remove(); });
+    clone.querySelectorAll('video').forEach(v => {
+      const d = document.createElement('div'); d.className = 'rm-print-video';
+      d.textContent = '🎬 ' + ((v.closest('figure')?.querySelector('figcaption')?.textContent || '').trim() || 'فيديو من الذكريات');
+      v.replaceWith(d);
+    });
+    clone.querySelectorAll('audio, .rm-loop-btn').forEach(el => el.remove());
+    clone.querySelectorAll('img').forEach(im => {
+      const s = im.getAttribute('src'); if (s) im.setAttribute('src', new URL(s, location.href).href);
+      im.removeAttribute('loading'); im.removeAttribute('decoding');
+    });
+    clone.querySelectorAll('.rm-s-foot button').forEach(b => b.remove());
+    clone.querySelectorAll('button').forEach(b => b.remove());
+    const links = [...document.querySelectorAll('link[rel="stylesheet"], link[rel="preconnect"]')].map(l => {
+      const c = l.cloneNode(); const hr = l.getAttribute('href');
+      if (hr) c.setAttribute('href', new URL(hr, location.href).href);
+      return c.outerHTML;
     }).join('');
-    const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(L.title)}</title><style>
-      @page{size:A4;margin:14mm}
-      *{box-sizing:border-box}
-      body{margin:0;font-family:Amiri,"Noto Naskh Arabic",serif;color:${T.ink};background:linear-gradient(160deg,${T.bg[0]},${T.bg[1]} 58%,${T.bg[2]});-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .sheet{min-height:267mm;padding:20mm 16mm;border:1px solid ${T.border};position:relative}
-      .seal{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;background:${T.deco};border:3px solid ${T.accent};display:grid;place-items:center;color:#fff;font-size:24px}
-      h1{text-align:center;color:${T.accent};font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;margin:6px 0 2px}
-      .from{text-align:center;color:${T.accent};font-family:"Pinyon Script",cursive;font-size:28px;margin:0 0 10px}
-      .song{text-align:center;color:${T.accent};font-size:15px;margin:0 0 12px}
-      .rule{width:120px;height:1px;background:${T.border};margin:0 auto 20px}
-      .body{font-size:20px;line-height:2;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
-      .mem{margin-top:24px;border-top:1px solid ${T.border};padding-top:10px}
-      .mem h2{font-family:"Pinyon Script",cursive;color:${T.accent};font-weight:400;text-align:center;margin:0 0 10px;font-size:28px}
-      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-      figure{margin:0;background:#fff;padding:6px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
-      figure img,figure video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-      figcaption{font-size:12px;text-align:center;padding-top:5px}
-      .date{text-align:center;color:${T.accent};font-size:13px;margin:22px 0 0}
-    </style></head><body><main class="sheet"><div class="seal">♥</div><h1>${esc(L.title)}</h1><p class="from">من ${esc(L.sender || 'Rahma')}</p>${cur.song ? `<p class="song">♪ ${esc(cur.song.name || 'أغنية الجواب')}</p>` : ''}<div class="rule"></div><div class="body">${esc(L.body).replace(/\n/g, '<br>')}</div>${photos ? `<section class="mem"><h2>Memories</h2><div class="grid">${photos}</div></section>` : ''}<p class="date">كُتب في ${fmtDate(L.createdAt)}</p></main></body></html>`;
+    const css = `
+      @page{size:A4;margin:0}
+      *{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      html,body{margin:0;padding:0}
+      body{padding:14mm 10mm 8mm;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#6a2437 0%,#4a1626 44%,#2b0c18 100%);font-family:Amiri,"Noto Naskh Arabic",serif}
+      .rm-sheet{width:190mm!important;max-width:none!important;margin:0 auto!important;padding:122px 16mm 58px!important;min-height:268mm;animation:none!important;transform:none!important;opacity:1!important;break-inside:avoid}
+      .rm-paper{filter:none!important;z-index:0!important;--deckle:${pdfDeckle()}}
+      .rm-paper i,.rm-paper::after,.rm-paper::before{clip-path:var(--deckle);filter:none!important}
+      .rm-paper i{transform:rotate(1.8deg)!important}
+      .rm-paper::before{box-shadow:inset -13px -17px 38px var(--th-shadow1),inset 7px 9px 22px var(--th-inset),inset 0 0 0 1px var(--th-border2)!important}
+      .rm-frame,.rm-wm,.rm-swag,.rm-side,.rm-orn,.rm-bot,.rm-wax,.rm-deco,.rm-deco *,.rm-s-head,.rm-s-body,.rm-mem,.rm-s-foot,.rm-s-title,.rm-div,.rm-ln,.rm-photo{opacity:1!important;animation:none!important;transition:none!important}
+      .rm-sheet,.rm-s-head,.rm-s-body,.rm-mem,.rm-s-foot,.rm-s-title,.rm-div,.rm-ln,.rm-photo{transform:none!important;filter:none!important}
+      .rm-swag{transform:translateX(-50%)!important}
+      .rm-wax{transform:translateX(-50%)!important}
+      .rm-orn.tr{transform:scaleX(-1)!important}
+      .rm-orn.bl{transform:scaleY(-1)!important}
+      .rm-orn.br{transform:scale(-1,-1)!important}
+      .rm-side svg{animation:none!important;opacity:.9!important}
+      .rm-wax .rm-shine{animation:none!important;opacity:.35!important}
+      .rm-deco{overflow:hidden}
+      .rm-s-head,.rm-s-body,.rm-mem,.rm-s-foot,.rm-print-song{position:relative;z-index:1}
+      .rm-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:2px}
+      .rm-print-song{margin:14px auto 2px;text-align:center;font-family:var(--rm-ar);font-size:1rem;color:var(--th-accent);border:1px solid var(--th-border);border-radius:999px;padding:7px 18px;width:fit-content;background:var(--th-hover)}
+      .rm-print-video{display:grid;place-items:center;aspect-ratio:4/3;border:1px dashed var(--th-border);border-radius:4px;font-family:var(--rm-ar);font-size:.8rem;color:var(--th-ink2);background:rgba(0,0,0,.04);padding:8px;text-align:center}
+      .rm-s-foot{margin-top:22px}
+      .rm-s-date{font-family:var(--rm-ar)}
+      .rm-sheet .rm-btn{display:none!important}
+    `;
+    const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(L.title)}</title>${links}<style>${css}</style></head><body>${clone.outerHTML}</body></html>`;
     const iframe = document.createElement('iframe');
-    iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0';
+    iframe.setAttribute('aria-hidden', 'true');
+    iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none';
     document.body.appendChild(iframe);
-    iframe.onload = () => {
-      try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (_) { }
-      setTimeout(() => { try { iframe.remove(); } catch (_) { } }, 60000);
+    iframe.onload = async () => {
+      const w = iframe.contentWindow, d = iframe.contentDocument;
+      try { if (d.fonts && d.fonts.ready) await d.fonts.ready; } catch (_) { }
+      try {
+        await Promise.all([...d.images].map(im => im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; })));
+      } catch (_) { }
+      await new Promise(r => setTimeout(r, 300));
+      try { w.focus(); w.print(); } catch (_) { }
+      setTimeout(() => { try { iframe.remove(); } catch (_) { } }, 90000);
     };
     iframe.srcdoc = html;
     toast('اختاري «حفظ كـ PDF» من نافذة الطباعة');

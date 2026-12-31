@@ -3939,3 +3939,234 @@ legend {
     transform: none
   }
 }
+
+/* ============ ROUND 3: REAL ROSE, OCCASION THEMES, PAPER DECO ============ */
+.rm-emblem img.rm-hub-rose {
+  width: 92% !important;
+  height: auto;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  display: block;
+  margin: 0;
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  filter: drop-shadow(0 12px 20px rgba(40, 8, 20, .42));
+  animation: rmRoseSway 7.5s ease-in-out infinite
+}
+
+.rm-ed-hint {
+  margin: -2px 0 2px;
+  font-family: var(--rm-ar);
+  font-size: .74rem;
+  color: rgba(236, 205, 180, .6);
+  text-align: center
+}
+
+.rm-themes { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.sw-birthday { background: linear-gradient(145deg, #fffdf8, #f7d9a8 45%, #e8a6b8 75%, #c76b88) }
+.sw-love { background: linear-gradient(145deg, #fff8f9, #f2a8b8 55%, #a3243f) }
+.sw-moon { background: linear-gradient(145deg, #3a4a86, #16203f 55%, #e4d4a6) }
+
+/* sheet theme palettes */
+.rm-sheet.theme-birthday {
+  --th-ink: #3a2326;
+  --th-ink2: #6b4147;
+  --th-accent: #b83d63;
+  --th-accent2: #d46a8c;
+  --th-border: rgba(220, 150, 120, .42);
+  --th-border2: rgba(220, 150, 120, .18);
+  --th-wm: rgba(200, 130, 150, .14);
+  --th-p1: #fffdf8;
+  --th-p2: #fff2e4;
+  --th-p3: #fbe0d4;
+  --th-paper1: #fbe9da;
+  --th-paper2: #f4d8c8;
+  --th-paper3: #ecc4b4;
+  --th-after1: #fffaf4;
+  --th-after2: #fbe9dd;
+  --th-glow1: rgba(255, 252, 244, .9);
+  --th-glow2: rgba(233, 166, 184, .24);
+  --th-glow3: rgba(240, 208, 148, .18);
+  --th-line: rgba(220, 160, 130, .1);
+  --th-shadow1: rgba(150, 95, 90, .2);
+  --th-hover: rgba(200, 95, 125, .09)
+}
+
+.rm-sheet.theme-love {
+  --th-ink: #38131c;
+  --th-ink2: #6a3340;
+  --th-accent: #a3243f;
+  --th-accent2: #c94863;
+  --th-border: rgba(200, 90, 110, .4);
+  --th-border2: rgba(200, 90, 110, .18);
+  --th-wm: rgba(190, 55, 85, .13);
+  --th-p1: #fff8f9;
+  --th-p2: #fde6eb;
+  --th-p3: #f7ccd6;
+  --th-paper1: #fbe2e7;
+  --th-paper2: #f6cfd8;
+  --th-paper3: #efbcc9;
+  --th-after1: #fffafb;
+  --th-after2: #fbe3e9;
+  --th-glow1: rgba(255, 250, 250, .9);
+  --th-glow2: rgba(230, 110, 130, .22);
+  --th-glow3: rgba(213, 165, 94, .14);
+  --th-line: rgba(200, 110, 130, .1);
+  --th-shadow1: rgba(120, 50, 65, .22);
+  --th-hover: rgba(190, 60, 85, .09)
+}
+
+.rm-sheet.theme-moon {
+  --th-ink: #eaf0ff;
+  --th-ink2: #b9c6ee;
+  --th-accent: #e4d4a6;
+  --th-accent2: #b9c9f2;
+  --th-border: rgba(186, 202, 255, .38);
+  --th-border2: rgba(186, 202, 255, .16);
+  --th-wm: rgba(210, 220, 255, .15);
+  --th-p1: #242f58;
+  --th-p2: #18213f;
+  --th-p3: #0d142b;
+  --th-paper1: #1e294c;
+  --th-paper2: #151e3a;
+  --th-paper3: #0b1228;
+  --th-after1: #27335e;
+  --th-after2: #192242;
+  --th-glow1: rgba(255, 244, 214, .12);
+  --th-glow2: rgba(140, 165, 255, .16);
+  --th-glow3: rgba(100, 120, 200, .14);
+  --th-line: rgba(186, 202, 255, .08);
+  --th-shadow1: rgba(0, 0, 0, .42);
+  --th-inset: rgba(255, 255, 255, .06);
+  --th-sheen: rgba(255, 255, 255, .04);
+  --th-hover: rgba(186, 202, 255, .12)
+}
+
+.rm-sheet.theme-birthday .rm-frame { border-style: dashed; border-radius: 6px }
+.rm-sheet.theme-birthday .rm-frame::before { border-style: dashed; border-radius: 3px }
+.rm-sheet.theme-love .rm-frame { border-width: 1.4px }
+.rm-sheet.theme-love .rm-frame::before { border-color: rgba(200, 110, 130, .24) }
+.rm-sheet.theme-lace .rm-frame { border-style: dotted; border-width: 1.5px }
+.rm-sheet.theme-lace .rm-frame::before { border-style: dotted; border-width: 1.5px }
+
+.rm-sheet.theme-moon .rm-song-card {
+  background: linear-gradient(180deg, rgba(34, 46, 86, .86), rgba(17, 25, 54, .76));
+  border-color: rgba(186, 202, 255, .28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .08)
+}
+.rm-sheet.theme-moon .rm-song-info b { color: #eaf0ff }
+.rm-sheet.theme-moon .rm-song-info span,
+.rm-sheet.theme-moon .rm-song-k { color: rgba(210, 222, 255, .72) }
+.rm-sheet.theme-moon .rm-song-card .rm-song-note {
+  background: radial-gradient(circle at 35% 30%, #f0e1b8, #a48c58);
+  color: #18213f
+}
+.rm-sheet.theme-moon .rm-sheet-audio { color-scheme: dark; accent-color: #e4d4a6 }
+.rm-sheet.theme-moon .rm-loop-btn {
+  background: rgba(255, 255, 255, .12);
+  color: #e4d4a6;
+  border-color: rgba(228, 212, 166, .35)
+}
+.rm-sheet.theme-moon .rm-loop-btn.on { background: #e4d4a6; color: #18213f }
+
+.rm-prev-card.theme-moon {
+  --pv-bg1: #22305a; --pv-bg2: #101a36; --pv-ink: #eaf0ff;
+  --pv-accent: #e4d4a6; --pv-sub: #b9c6ee; --pv-panel: rgba(255, 255, 255, .07); --pv-border: rgba(186, 202, 255, .24)
+}
+.rm-prev-card.theme-birthday {
+  --pv-bg1: #fffdf8; --pv-bg2: #fbe3d6; --pv-ink: #3a2326;
+  --pv-accent: #b83d63; --pv-sub: #d46a8c; --pv-panel: rgba(255, 255, 255, .55); --pv-border: rgba(220, 150, 120, .22)
+}
+.rm-prev-card.theme-love {
+  --pv-bg1: #fff8f9; --pv-bg2: #f9d3dc; --pv-ink: #38131c;
+  --pv-accent: #a3243f; --pv-sub: #c94863; --pv-panel: rgba(255, 255, 255, .55); --pv-border: rgba(200, 90, 110, .22)
+}
+
+@media (max-width: 560px) {
+  .rm-themes { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .rm-emblem img.rm-hub-rose { width: 94% !important }
+}
+
+/* theme decorations layer */
+.rm-deco {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  animation: rmFadeIn 1.5s ease .9s forwards
+}
+
+.rm-deco svg {
+  position: absolute;
+  overflow: visible;
+  fill: none
+}
+
+.rm-deco .d-fill { inset: 0; width: 100%; height: 100% }
+.rm-deco .d-bl { left: 18px; bottom: 18px }
+.rm-deco .d-br { right: 18px; bottom: 18px }
+
+.rm-swag-birthday { top: 8px; width: min(92%, 500px) }
+.rm-swag-love { top: 2px; width: min(90%, 480px) }
+.rm-swag-lace { top: 6px }
+.rm-swag-garden { top: 2px }
+.rm-swag-moon { top: 6px }
+.rm-swag-night { top: 2px }
+
+/* ivory */
+.d-ivory .d-bl, .d-ivory .d-br { width: 86px; height: 61px }
+
+/* night */
+.rm-deco .d-snow {
+  top: 34px;
+  width: 30px;
+  height: 30px;
+  stroke: rgba(214, 228, 255, .55);
+  stroke-width: 1.1;
+  stroke-linecap: round
+}
+.rm-deco .d-tl { left: 28px }
+.rm-deco .d-tr { right: 28px }
+.rm-deco .d-bl, .rm-deco .d-br { width: 70px; height: 53px }
+
+/* birthday */
+.rm-deco .d-confetti { opacity: .9 }
+.rm-deco .d-balloons { width: 92px; height: 159px }
+.d-birthday .d-bl, .d-birthday .d-br { bottom: 2px }
+
+/* garden */
+.rm-deco .d-vine { top: 13%; bottom: 11%; width: 44px; height: 76% }
+.rm-deco .d-vine.l { left: 4px }
+.rm-deco .d-vine.r { right: 4px; transform: scaleX(-1) }
+.rm-deco .d-vine svg { position: static; width: 100%; height: 100% }
+.rm-deco .d-bloom { width: 92px; height: 79px; bottom: 6px }
+.rm-deco .d-bfly { top: 32%; right: 22px; width: 44px; height: 37px; transform: rotate(-12deg) }
+
+/* moon */
+.rm-deco .d-starfield { opacity: .95 }
+.rm-deco .d-crescent { top: 34px; width: 38px; height: 38px }
+.rm-deco .d-cloud { width: 118px; height: 59px; bottom: 10px }
+
+/* lace */
+.rm-deco .d-pearls {
+  position: absolute;
+  top: 19%;
+  height: 62%;
+  width: 10px;
+  background: radial-gradient(circle, #fffafb 0 36%, rgba(190, 125, 145, .55) 42% 58%, transparent 64%) 0 0/10px 14px repeat-y;
+  opacity: .85
+}
+.rm-deco .d-pearls.l { left: 14px }
+.rm-deco .d-pearls.r { right: 14px }
+.rm-deco.d-lace .d-bl, .rm-deco.d-lace .d-br { width: 64px; height: 64px }
+.rm-deco .d-bl svg, .rm-deco .d-br svg { position: static; width: 100%; height: 100% }
+
+/* love */
+.rm-deco.d-love .d-fill { opacity: .9 }
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-deco { opacity: 1 !important; animation: none !important }
+}
