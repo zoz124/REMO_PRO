@@ -4547,3 +4547,356 @@ legend {
   .rm-grid .rm-card .rm-badge { font-size: .57rem; padding: 2px 6px }
   .rm-pin-flag { top: 7px; right: 7px; width: 23px; height: 23px }
 }
+
+/* ============ ROUND 5: EDGE POLISH, SHARE MENU, PDF PREVIEW, TOUCH TARGETS ============ */
+
+/* 4. rose parallax (JS sets --rose-x/--rose-y) */
+.rm-emblem {
+  transition: transform .4s cubic-bezier(.16, 1, .3, 1);
+  transform: translate(var(--rose-x, 0px), var(--rose-y, 0px));
+  will-change: transform
+}
+
+/* 5. gold divider under title */
+.rm-head-line { color: rgba(240, 200, 146, .9) }
+.rm-head-line i {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 200, 140, .85));
+  box-shadow: 0 0 8px rgba(232, 180, 110, .22)
+}
+.rm-head-line svg { filter: drop-shadow(0 0 8px rgba(236, 170, 120, .6)) }
+
+/* 6. letter count badge beside the title */
+.rm-h-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap
+}
+.rm-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 196, 140, .34);
+  background: rgba(236, 160, 186, .12);
+  color: #f6dcb4;
+  font-family: var(--rm-ar);
+  font-size: .7rem;
+  line-height: 1.7;
+  white-space: nowrap
+}
+.rm-count-badge[hidden] { display: none }
+
+/* 9. search clear button */
+.rm-toolbar .rm-search input { padding-left: 38px }
+.rm-search-clear {
+  position: absolute;
+  left: 7px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 196, 140, .2);
+  background: rgba(255, 244, 236, .08);
+  color: #f0d6b4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background .2s ease, border-color .2s ease
+}
+.rm-search-clear svg {
+  position: static;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round
+}
+.rm-search-clear:hover { background: rgba(236, 160, 186, .2); border-color: rgba(240, 200, 154, .5) }
+.rm-search-clear:focus-visible { outline: 1.5px solid rgba(240, 208, 154, .9); outline-offset: 2px }
+.rm-search-clear[hidden] { display: none }
+
+/* 7. active filter: gold filled pill */
+.rm-filter.on,
+.rm-filter[aria-pressed="true"] {
+  background: linear-gradient(180deg, #f8e0af, #dcae72);
+  border-color: rgba(255, 238, 204, .9);
+  color: #3a1420;
+  font-weight: 600;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .55)
+}
+.rm-filter { transition: background .22s ease, border-color .22s ease, color .22s ease, transform .22s ease, box-shadow .22s ease }
+
+/* 2+3+10+11+13. cards: edge line, themed top strip, hover lift, unified badges, pinned strip */
+.rm-grid .rm-card:not(.rm-newcard) { overflow: visible }
+.rm-grid .rm-card:not(.rm-newcard)::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 16px;
+  right: 16px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--env1, #eda4ba), var(--env3, #cb7b97));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
+  opacity: .95;
+  pointer-events: none;
+  transition: height .25s ease, opacity .25s ease
+}
+.rm-grid .rm-card:not(.rm-newcard):hover::after,
+.rm-grid .rm-card:not(.rm-newcard):focus-visible::after { height: 4px; opacity: 1 }
+.rm-grid .rm-card.is-pinned::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, #cf9a55, #f8e2b2 50%, #cf9a55);
+  box-shadow: 0 2px 10px rgba(240, 200, 140, .35);
+  z-index: 4;
+  pointer-events: none
+}
+
+.rm-env-wrap {
+  transition: transform .4s cubic-bezier(.16, 1, .3, 1)
+}
+.rm-grid .rm-card:hover .rm-env-wrap,
+.rm-grid .rm-card:focus-visible .rm-env-wrap {
+  animation: none;
+  transform: translateY(-5px)
+}
+.rm-grid .rm-card:hover .rm-contact,
+.rm-grid .rm-card:focus-visible .rm-contact {
+  transform: translateY(4px) scaleX(1.06);
+  opacity: .95
+}
+.rm-contact { transition: transform .4s ease, opacity .4s ease }
+
+.rm-grid .rm-card .rm-badge,
+.rm-badge.rose,
+.rm-badge.pin,
+.rm-badge.open,
+.rm-badge.warn {
+  color: rgba(246, 226, 200, .9);
+  border-color: rgba(236, 196, 140, .22);
+  background: rgba(255, 244, 236, .07)
+}
+
+/* 12. share menu */
+.rm-card-tools { position: relative }
+.rm-share-menu {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 132px;
+  padding: 5px;
+  border-radius: 13px;
+  border: 1px solid rgba(236, 196, 140, .36);
+  background: linear-gradient(180deg, rgba(52, 16, 28, .98), rgba(34, 9, 18, .98));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 236, 220, .12);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 12;
+  animation: rmFade .18s ease both
+}
+.rm-share-menu[hidden] { display: none }
+.rm-share-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #f6e2c8;
+  font-family: var(--rm-ar);
+  font-size: .76rem;
+  line-height: 1.4;
+  text-align: right;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background .18s ease, color .18s ease
+}
+.rm-share-opt svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+.rm-share-opt:hover { background: rgba(236, 160, 186, .2); color: #fff3e2 }
+.rm-share-opt.s-copy svg { fill: none }
+.rm-share-opt:focus-visible { outline: 1.5px solid rgba(240, 208, 154, .9); outline-offset: 1px }
+
+/* 1+2. letter sheet: ground shadow under torn edges + continuous gold hairlines on the sides */
+.rm-sheet::before {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 5%;
+  bottom: -16px;
+  height: 30px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, .6), transparent 70%);
+  filter: blur(7px);
+  z-index: -2;
+  pointer-events: none
+}
+.rm-frame {
+  background:
+    linear-gradient(180deg, transparent, rgba(206, 160, 100, .55) 10%, rgba(240, 202, 146, .78) 50%, rgba(206, 160, 100, .55) 90%, transparent) left / 1px 100% no-repeat,
+    linear-gradient(180deg, transparent, rgba(206, 160, 100, .55) 10%, rgba(240, 202, 146, .78) 50%, rgba(206, 160, 100, .55) 90%, transparent) right / 1px 100% no-repeat
+}
+
+/* 17. page indicator at the foot of long letters */
+.rm-s-page {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--th-border, rgba(190, 110, 130, .38));
+  color: var(--th-ink2, #6b4147);
+  font-family: var(--rm-ar);
+  font-size: .68rem;
+  line-height: 1.8
+}
+
+/* 18. PDF preview modal */
+.rm-pdfprev { width: min(720px, 100%); gap: 10px }
+.rm-pdf-frame {
+  position: relative;
+  width: 100%;
+  height: min(58vh, 560px);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(140, 53, 80, .22);
+  background: #2b0c18;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, .35)
+}
+.rm-pdf-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent
+}
+
+/* 14. editor inputs: clearer focus + soft gradient on the active field */
+.rm-i:focus {
+  border-color: rgba(244, 212, 156, .95);
+  background: linear-gradient(180deg, rgba(255, 252, 247, .93), rgba(255, 240, 232, .86));
+  box-shadow: 0 0 0 4px rgba(236, 196, 140, .24), 0 8px 20px rgba(40, 10, 20, .2), inset 0 1px 0 rgba(255, 255, 255, .62)
+}
+.rm-f:focus-within > span { color: #ffe9c8 }
+
+/* 16. memories in editor: photo counter + clear delete button */
+.rm-fs-count {
+  display: inline-block;
+  margin-inline-start: 4px;
+  font-size: .72rem;
+  font-weight: 400;
+  color: rgba(246, 214, 176, .8)
+}
+.rm-fs-count[hidden] { display: none }
+.rm-ep-x {
+  width: 28px;
+  height: 28px;
+  top: -9px;
+  right: -9px;
+  font-size: 17px;
+  font-weight: 700;
+  border: 1.5px solid rgba(255, 236, 240, .85);
+  background: #b5304f;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, .45);
+  transition: transform .18s ease, background .18s ease
+}
+.rm-ep-x:hover { background: #c93a5c; transform: scale(1.08) }
+
+/* 19+20. mobile: 44px touch targets and lighter shadows */
+@media (max-width: 560px) {
+  .rm-tool {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: 44px;
+    border-radius: 11px
+  }
+  .rm-tool svg { width: 16px; height: 16px }
+  .rm-card-tools { gap: 4px }
+  .rm-filter { min-height: 44px; padding: 8px 14px }
+  .rm-order-btn { min-height: 44px }
+  .rm-theme-opt { min-height: 44px }
+  .rm-ep-mv { width: 32px; height: 32px; font-size: 15px }
+  .rm-ep-x { width: 32px; height: 32px; font-size: 18px; top: -10px; right: -10px }
+  .rm-search-clear { width: 34px; height: 34px; left: 5px }
+  .rm-search-clear svg { width: 13px; height: 13px }
+  .rm-toolbar .rm-search input { padding-left: 44px }
+  .rm-share-opt { min-height: 44px; padding: 10px 12px }
+  .rm-prev-x { width: 40px; height: 40px }
+  .rm-close { min-height: 44px }
+  .rm-addphoto { min-height: 44px }
+  .rm-loop-btn { min-width: 44px; min-height: 44px }
+  .rm-song-del { width: 34px; height: 34px }
+  .rm-pdf-frame { height: 46vh }
+
+  /* 15. sticky save bar inside the editor on mobile */
+  .rm-form { overflow: visible }
+  .rm-ed { padding-bottom: max(20px, env(safe-area-inset-bottom) + 12px) }
+  .rm-ed-actions {
+    position: sticky;
+    bottom: -12px;
+    z-index: 6;
+    margin: 4px -18px -22px;
+    padding: 12px 18px max(16px, env(safe-area-inset-bottom) + 10px);
+    background: linear-gradient(180deg, rgba(38, 10, 20, .82), rgba(30, 8, 15, .98));
+    border-top: 1px solid rgba(255, 236, 214, .16);
+    border-radius: 0 0 22px 22px;
+    box-shadow: 0 -10px 24px rgba(0, 0, 0, .3);
+    gap: 8px
+  }
+  .rm-ed-actions .rm-shortcut { display: none }
+
+  /* lighter backdrop effects for better mobile performance */
+  .rm-section,
+  .rm-form,
+  .rm-i,
+  .rm-stat,
+  .rm-close,
+  .rm-toast,
+  .rm-prev,
+  .rm-prev-card,
+  .rm-ov,
+  .rm-ed {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important
+  }
+  .rm-section { box-shadow: 0 14px 34px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 238, 214, .1) }
+  .rm-form { box-shadow: 0 16px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .26) }
+  .rm-grid .rm-card {
+    box-shadow: 0 6px 16px rgba(8, 0, 4, .26), inset 0 1px 0 rgba(255, 238, 220, .08)
+  }
+  .rm-grid .rm-card:hover,
+  .rm-grid .rm-card:focus-visible {
+    box-shadow: 0 10px 22px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 238, 220, .12)
+  }
+  .rm-grid .rm-card .rm-env { box-shadow: 0 6px 14px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 245, 240, .35) }
+  .rm-pin-flag { box-shadow: 0 3px 7px rgba(0, 0, 0, .3) }
+  .rm-paper { filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .55)) drop-shadow(0 4px 8px rgba(0, 0, 0, .32)) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-emblem { transition: none; transform: none !important }
+  .rm-share-menu { animation: none }
+}

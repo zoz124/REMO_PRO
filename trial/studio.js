@@ -473,8 +473,17 @@
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3v1H7v-1l3-3-1-6Z"/><path d="M12 14v6"/></svg>',
     up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
     down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
-    order: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg>'
+    order: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
   };
+  function closeShareMenus() {
+    document.querySelectorAll('.rm-share-menu:not([hidden])').forEach(m => {
+      m.hidden = true;
+      const btn = m.closest('.rm-card') && m.closest('.rm-card').querySelector('.t-share');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
   const arPlural = (n, one, two, few) => (n === 1 ? one : (n === 2 ? two : few));
   const hubTheme = l => THEME_STYLES[l.theme] ? l.theme : 'rose';
   const saveHubPrefs = () => { try { localStorage.setItem('rm_hub_pins', JSON.stringify([...state.pins])); localStorage.setItem('rm_hub_order', JSON.stringify(state.order)); } catch (_) { } };
@@ -552,12 +561,12 @@
       <div class="rm-head">
         <div class="rm-emblem"><img class="rm-hub-rose" src="rose-emblem.jpg" alt="" width="520" height="520" loading="lazy" decoding="async"></div>
         <span class="rm-kicker">From Rahma · Letters &amp; Memories</span>
-        <h3 class="rm-h" lang="ar" dir="rtl">رسائل رحمة</h3>
+        <div class="rm-h-row"><h3 class="rm-h" lang="ar" dir="rtl">رسائل رحمة</h3><span class="rm-count-badge" id="rmCountBadge" lang="ar" dir="rtl" hidden></span></div>
         <div class="rm-head-line" aria-hidden="true"><i></i>${IC.heart}<i></i></div>
       </div>
       <div class="rm-stats" id="rmStats" aria-label="إحصائيات الرسائل"></div>
       <div class="rm-toolbar">
-        <label class="rm-search">${HUB_IC.search}<input id="rmSearch" type="search" placeholder="ابحثي بين رسائل رحمة…" aria-label="بحث في الرسائل" dir="rtl" autocomplete="off"></label>
+        <label class="rm-search">${HUB_IC.search}<input id="rmSearch" type="search" placeholder="ابحثي بين رسائل رحمة…" aria-label="بحث في الرسائل" dir="rtl" autocomplete="off"><button type="button" class="rm-search-clear" id="rmSearchClear" aria-label="مسح البحث" title="مسح البحث" hidden>${HUB_IC.x}</button></label>
         <button type="button" class="rm-bk-btn" id="rmBackupBtn" lang="ar" dir="rtl">${HUB_IC.download}نسخة احتياطية</button>
       </div>
       <div class="rm-filterbar">
@@ -575,6 +584,26 @@
     const note = inner.querySelector('.hub-note');
     inner.insertBefore(sec, note || null);
     sec.querySelector('#rmBackupBtn').addEventListener('click', openBackupModal);
+    const sclear = sec.querySelector('#rmSearchClear');
+    if (sclear) sclear.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      state.hubQuery = '';
+      const inp = document.getElementById('rmSearch');
+      if (inp) { inp.value = ''; renderHub(); try { inp.focus({ preventScroll: true }); } catch (_) { } }
+    });
+    document.addEventListener('click', closeShareMenus);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShareMenus(); });
+    if (!still && matchMedia('(hover: hover)').matches) {
+      let pRaf = 0, px = 0, py = 0;
+      const apply = () => { pRaf = 0; sec.style.setProperty('--rose-x', px.toFixed(2) + 'px'); sec.style.setProperty('--rose-y', py.toFixed(2) + 'px'); };
+      sec.addEventListener('pointermove', e => {
+        const r = sec.getBoundingClientRect();
+        px = ((e.clientX - r.left) / r.width - .5) * 10;
+        py = ((e.clientY - r.top) / r.height - .5) * 7;
+        if (!pRaf) pRaf = requestAnimationFrame(apply);
+      });
+      sec.addEventListener('pointerleave', () => { px = 0; py = 0; if (!pRaf) pRaf = requestAnimationFrame(apply); });
+    }
     sec.querySelectorAll('.rm-filter').forEach(btn => btn.addEventListener('click', () => { state.hubFilter = btn.dataset.filter || 'all'; renderHub(); }));
     sec.querySelector('#rmOrderBtn').addEventListener('click', () => {
       state.hubOrdering = !state.hubOrdering;
@@ -611,6 +640,11 @@
       if (labels[2]) labels[2].textContent = arPlural(songs, 'أغنية', 'أغنيتين', 'أغاني');
     }
     if (sec) sec.classList.toggle('ordering', !!state.hubOrdering);
+    const cb = document.getElementById('rmCountBadge');
+    if (cb) {
+      cb.hidden = !letters.length;
+      cb.textContent = letters.length ? letters.length + ' ' + arPlural(letters.length, 'رسالة', 'رسالتين', 'رسائل') : '';
+    }
     document.querySelectorAll('#rmSection .rm-filter').forEach(btn => {
       const on = (btn.dataset.filter || 'all') === state.hubFilter;
       btn.setAttribute('aria-pressed', String(on));
@@ -629,6 +663,8 @@
       inp.addEventListener('input', () => { state.hubQuery = inp.value; renderHub(); });
     }
     if (inp && inp.value !== state.hubQuery) inp.value = state.hubQuery;
+    const clr = document.getElementById('rmSearchClear');
+    if (clr) clr.hidden = !state.hubQuery;
     const hint = document.getElementById('rmHint');
     if (hint) {
       hint.hidden = letters.length > 0 && shown.length > 0;
@@ -662,10 +698,13 @@
         <div class="rm-badges"></div>
         <div class="rm-card-tools">
           <button type="button" class="rm-tool t-pin" aria-pressed="${pinned}" aria-label="${pinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى'}" title="${pinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى'}">${HUB_IC.pin}</button>
-          <button type="button" class="rm-tool t-share t-copy" aria-label="نسخ لينك الجواب" title="نسخ لينك الجواب">${HUB_IC.link}</button>
-          <button type="button" class="rm-tool t-share t-wa" aria-label="مشاركة على واتساب" title="مشاركة على واتساب">${HUB_IC.wa}</button>
+          <button type="button" class="rm-tool t-share" aria-haspopup="true" aria-expanded="false" aria-label="مشاركة الجواب" title="مشاركة الجواب">${HUB_IC.share}</button>
           <button type="button" class="rm-tool t-move t-up" aria-label="قدّم الجواب" title="قدّم الجواب"${canUp ? '' : ' disabled'}>${HUB_IC.up}</button>
           <button type="button" class="rm-tool t-move t-down" aria-label="أخّر الجواب" title="أخّر الجواب"${canDown ? '' : ' disabled'}>${HUB_IC.down}</button>
+          <div class="rm-share-menu" role="menu" hidden>
+            <button type="button" class="rm-share-opt s-wa" role="menuitem">${HUB_IC.wa}<span lang="ar" dir="rtl">واتساب</span></button>
+            <button type="button" class="rm-share-opt s-copy" role="menuitem">${HUB_IC.link}<span lang="ar" dir="rtl">نسخ اللينك</span></button>
+          </div>
         </div>`;
       b.querySelector('.hub-name').textContent = l.title;
       b.querySelector('.hub-desc').textContent = 'من ' + (l.sender || 'Rahma');
@@ -688,8 +727,17 @@
       const tools = b.querySelectorAll('.rm-tool');
       tools.forEach(t => t.addEventListener('click', e => e.stopPropagation()));
       b.querySelector('.t-pin').addEventListener('click', () => togglePin(l.id));
-      b.querySelector('.t-copy').addEventListener('click', () => copyLetterLink(l));
-      b.querySelector('.t-wa').addEventListener('click', () => shareLetterWA(l));
+      const shareBtn = b.querySelector('.t-share');
+      const shareMenu = b.querySelector('.rm-share-menu');
+      shareBtn.addEventListener('click', () => {
+        const openIt = shareMenu.hidden;
+        closeShareMenus();
+        shareMenu.hidden = !openIt;
+        shareBtn.setAttribute('aria-expanded', String(openIt));
+      });
+      shareMenu.addEventListener('click', e => e.stopPropagation());
+      shareMenu.querySelector('.s-wa').addEventListener('click', () => { shareMenu.hidden = true; shareBtn.setAttribute('aria-expanded', 'false'); shareLetterWA(l); });
+      shareMenu.querySelector('.s-copy').addEventListener('click', () => { shareMenu.hidden = true; shareBtn.setAttribute('aria-expanded', 'false'); copyLetterLink(l); });
       b.querySelector('.t-up').addEventListener('click', () => moveLetter(l.id, -1));
       b.querySelector('.t-down').addEventListener('click', () => moveLetter(l.id, 1));
       const open = () => { if (state.hubOrdering) return; openLetterById(l.id); };
@@ -754,7 +802,7 @@
         <input class="rm-i rm-date" id="rmEUnlock" name="unlockAt" type="datetime-local" lang="ar" dir="ltr" autocomplete="off" aria-describedby="rmEUnlockHint">
         <small class="rm-ed-hint" id="rmEUnlockHint" lang="ar" dir="rtl">سيبه فاضي لو عايزاه يفتح فورًا. لو حد حاول قبله هيشوف عدّاد.</small></label>
       <fieldset class="rm-fs">
-        <legend lang="ar" dir="rtl">Memories · صور</legend>
+        <legend lang="ar" dir="rtl">Memories · صور <span class="rm-fs-count" id="rmEPhotoCount" hidden></span></legend>
         <div class="rm-ephotos" id="rmEPhotos"></div>
         <label class="rm-addphoto"><input type="file" id="rmEFiles" accept="image/*,video/*" multiple><span lang="ar" dir="rtl">＋ ضيفي صور أو فيديوهات</span></label>
         <p class="rm-ed-hint" lang="ar" dir="rtl">الصور والفيديوهات تظهر تحت الجواب في Memories. اسحبيها أو استخدمي الأسهم لترتيبها.</p>
@@ -1315,6 +1363,12 @@
     const st = stage();
     st.textContent = '';
     st.appendChild(sheet);
+    const pages = Math.max(1, Math.ceil((sheet.scrollHeight || 0) / 1040));
+    if (pages > 1) {
+      const pg = h('span', 'rm-s-page', { text: 'صفحة ١ من ' + pages });
+      pg.setAttribute('dir', 'rtl'); pg.setAttribute('lang', 'ar');
+      foot.insertBefore(pg, edit);
+    }
     try { $('#rmOverlay').scrollTop = 0; } catch (_) { }
     if (songAudioEl) {
       const playIt = () => {
@@ -1396,7 +1450,7 @@
     exp.hidden = false;
     $('#rmExpX').addEventListener('click', () => { exp.hidden = true; });
     $('#rmExpImg').addEventListener('click', () => { exp.hidden = true; exportImage(); });
-    $('#rmExpPdf').addEventListener('click', () => { exp.hidden = true; exportPdf(); });
+    $('#rmExpPdf').addEventListener('click', () => openPdfPreview());
     setTimeout(() => { try { $('#rmExpImg').focus({ preventScroll: true }); } catch (_) { } }, 50);
   }
   async function exportImage() {
@@ -1499,12 +1553,12 @@
     for (let i = 1; i < N; i++) pts.push(j() + ' ' + (100 - i / N * 100).toFixed(2) + '%');
     return 'polygon(' + pts.join(',') + ')';
   }
-  function exportPdf() {
-    if (!state.current) return;
+  function pdfSourceHtml(mode) {
+    if (!state.current) return '';
     const cur = state.current, L = cur.letter;
     const stageEl = document.getElementById('rmStage');
     const srcSheet = (stageEl && stageEl.querySelector('.rm-sheet')) || document.querySelector('.rm-sheet');
-    if (!srcSheet) { toast('افتحي الجواب الأول'); return; }
+    if (!srcSheet) { toast('افتحي الجواب الأول'); return ''; }
     const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const clone = srcSheet.cloneNode(true);
     const sc = clone.querySelector('.rm-song-card');
@@ -1523,6 +1577,14 @@
       const s = im.getAttribute('src'); if (s) im.setAttribute('src', new URL(s, location.href).href);
       im.removeAttribute('loading'); im.removeAttribute('decoding');
     });
+    const pages = Math.max(1, Math.ceil((srcSheet.scrollHeight || 0) / 1040));
+    const footEl = clone.querySelector('.rm-s-foot');
+    const oldPg = footEl && footEl.querySelector('.rm-s-page');
+    if (oldPg) oldPg.remove();
+    if (footEl && pages > 1) {
+      const pg = document.createElement('span'); pg.className = 'rm-s-page'; pg.textContent = 'صفحة ١ من ' + pages;
+      footEl.insertBefore(pg, footEl.querySelector('.rm-s-date') || footEl.firstChild);
+    }
     clone.querySelectorAll('.rm-s-foot button').forEach(b => b.remove());
     clone.querySelectorAll('button').forEach(b => b.remove());
     const links = [...document.querySelectorAll('link[rel="stylesheet"], link[rel="preconnect"]')].map(l => {
@@ -1554,11 +1616,16 @@
       .rm-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:2px}
       .rm-print-song{margin:14px auto 2px;text-align:center;font-family:var(--rm-ar);font-size:1rem;color:var(--th-accent);border:1px solid var(--th-border);border-radius:999px;padding:7px 18px;width:fit-content;background:var(--th-hover)}
       .rm-print-video{display:grid;place-items:center;aspect-ratio:4/3;border:1px dashed var(--th-border);border-radius:4px;font-family:var(--rm-ar);font-size:.8rem;color:var(--th-ink2);background:rgba(0,0,0,.04);padding:8px;text-align:center}
-      .rm-s-foot{margin-top:22px}
+      .rm-s-foot{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px}
       .rm-s-date{font-family:var(--rm-ar)}
+      .rm-s-page{font-family:var(--rm-ar);font-size:.68rem;padding:2px 10px;border:1px solid var(--th-border);border-radius:999px;color:var(--th-ink2)}
       .rm-sheet .rm-btn{display:none!important}
+      ${mode === 'preview' ? 'body{padding:8mm 7mm!important;min-height:0!important} .rm-sheet{min-height:0!important;padding:104px 10mm 44px!important}' : ''}
     `;
-    const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(L.title)}</title>${links}<style>${css}</style></head><body>${clone.outerHTML}</body></html>`;
+    return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(L.title)}</title>${links}<style>${css}</style></head><body>${clone.outerHTML}</body></html>`;
+  }
+  function printPdfHtml(html) {
+    if (!html) return;
     const iframe = document.createElement('iframe');
     iframe.setAttribute('aria-hidden', 'true');
     iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none';
@@ -1575,6 +1642,36 @@
     };
     iframe.srcdoc = html;
     toast('اختاري «حفظ كـ PDF» من نافذة الطباعة');
+  }
+  function openPdfPreview() {
+    if (!state.current) return;
+    const exp = $('#rmExp');
+    if (!exp) return;
+    const html = pdfSourceHtml('preview');
+    if (!html) return;
+    exp.innerHTML = `<div class="rm-prev-card rm-exp-card rm-pdfprev">
+      <div class="rm-prev-top"><span class="rm-prev-k" lang="ar" dir="rtl">معاينة PDF</span>
+        <button type="button" class="rm-prev-x" id="rmPdfX" aria-label="إغلاق المعاينة">×</button></div>
+      <h3 class="rm-prev-title" lang="ar" dir="rtl">شكل الورقة قبل التحميل</h3>
+      <div class="rm-pdf-frame"><iframe id="rmPdfFrame" title="معاينة الورقة" tabindex="-1"></iframe></div>
+      <p class="rm-prev-sub" lang="ar" dir="rtl">لو الشكل عجبك، اضغطي «حفظ PDF» واختاري «حفظ كـ PDF» من نافذة الطباعة.</p>
+      <div class="rm-prev-actions">
+        <button type="button" class="rm-btn ghost" id="rmPdfBack" lang="ar" dir="rtl">رجوع للتعديل</button>
+        <button type="button" class="rm-btn" id="rmPdfGo" lang="ar" dir="rtl">حفظ PDF</button>
+      </div>
+    </div>`;
+    exp.hidden = false;
+    const fr = $('#rmPdfFrame');
+    if (fr) fr.srcdoc = html;
+    const closePv = () => { exp.hidden = true; const f = $('#rmPdfFrame'); if (f) f.srcdoc = ''; };
+    $('#rmPdfX').addEventListener('click', () => { exp.hidden = true; openExportModal(); });
+    $('#rmPdfBack').addEventListener('click', () => { exp.hidden = true; openExportModal(); });
+    $('#rmPdfGo').addEventListener('click', () => { printPdfHtml(pdfSourceHtml('print')); });
+    exp._closePv = closePv;
+    setTimeout(() => { try { $('#rmPdfGo').focus({ preventScroll: true }); } catch (_) { } }, 60);
+  }
+  function exportPdf() {
+    printPdfHtml(pdfSourceHtml('print'));
   }
   function openBackupModal() {
     const bk = $('#rmBk');
@@ -1736,6 +1833,11 @@
     const box = $('#rmEPhotos');
     if (!box) return;
     box.textContent = '';
+    const cnt = $('#rmEPhotoCount');
+    if (cnt) {
+      cnt.hidden = !edPhotos.length;
+      cnt.textContent = edPhotos.length ? '· ' + edPhotos.length + ' ' + arPlural(edPhotos.length, 'صورة', 'صورتين', 'صور') : '';
+    }
     edPhotos.forEach((p, idx) => {
       const card = h('div', 'rm-ep');
       card.draggable = true;
