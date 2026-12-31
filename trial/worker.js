@@ -53,7 +53,6 @@ function ensure(env) {
   return schema;
 }
 
-const DELETE_CODE = '15240212';
 const MAX_LETTERS = 60;
 const MAX_PHOTOS = 24;
 const MAX_MEDIA_BYTES = 8 * 1024 * 1024;
@@ -119,7 +118,7 @@ async function handleApi(req, env, url) {
     if (badOrigin(req)) return J({ error: 'origin' }, 403);
     const b = await readJson(req) || {};
     const code = (req.headers.get('x-delete-code') || (typeof b.deleteCode === 'string' ? b.deleteCode : '')).trim();
-    if (code !== DELETE_CODE) return J({ error: 'delete-code' }, 403);
+    if ((!env.DELETE_CODE || code !== env.DELETE_CODE)) return J({ error: 'delete-code' }, 403);
     const rows = await env.DB.prepare('SELECT * FROM letters ORDER BY created_at ASC').all();
     const letters = [];
     for (const r of (rows.results || [])) {
@@ -219,7 +218,7 @@ async function handleApi(req, env, url) {
   if (!action && m === 'PUT') {
     const b = await readJson(req) || {};
     const code = (req.headers.get('x-delete-code') || (typeof b.deleteCode === 'string' ? b.deleteCode : '')).trim();
-    if (code !== DELETE_CODE) return J({ error: 'delete-code' }, 403);
+    if ((!env.DELETE_CODE || code !== env.DELETE_CODE)) return J({ error: 'delete-code' }, 403);
     const title = clean(b.title, 120);
     const sender = clean(b.sender, 120) || 'Rahma';
     const body = clean(b.body, 20000);
@@ -244,7 +243,7 @@ async function handleApi(req, env, url) {
   if (!action && m === 'DELETE') {
     let code = (req.headers.get('x-delete-code') || '').trim();
     if (!code) { const b = await readJson(req); if (b && typeof b.deleteCode === 'string') code = b.deleteCode.trim(); }
-    if (code !== DELETE_CODE) return J({ error: 'delete-code' }, 403);
+    if ((!env.DELETE_CODE || code !== env.DELETE_CODE)) return J({ error: 'delete-code' }, 403);
     const rows = await env.DB.prepare('SELECT r2_key FROM media WHERE letter_id = ?').bind(id).all();
     for (const r of (rows.results || [])) {
       try { await env.FILES.delete(r.r2_key); } catch (_) { }

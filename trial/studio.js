@@ -795,8 +795,8 @@
         <small class="rm-ed-hint" lang="ar" dir="rtl" id="rmEPwHint">3 حروف على الأقل. اللي معاه الباسورد بس هو اللي يقدر يفتح الجواب.</small></label>
       <label class="rm-f" id="rmECodeWrap" style="display:none">
         <span lang="ar" dir="rtl">كود المسح (للتعديل)</span>
-        <input class="rm-i" id="rmECode" name="deleteCode" type="password" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false" dir="ltr" placeholder="15240212" aria-label="كود المسح" aria-describedby="rmECodeHint">
-        <small class="rm-ed-hint" id="rmECodeHint" lang="ar" dir="rtl">للتعديل لازم كود المسح (15240212).</small>
+        <input class="rm-i" id="rmECode" name="deleteCode" type="password" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false" dir="ltr" aria-label="كود المسح" aria-describedby="rmECodeHint">
+        <small class="rm-ed-hint" id="rmECodeHint" lang="ar" dir="rtl">للتعديل لازم كود المسح.</small>
       </label>
       <label class="rm-f"><span lang="ar" dir="rtl">يتفتح في (اختياري)</span>
         <input class="rm-i rm-date" id="rmEUnlock" name="unlockAt" type="datetime-local" lang="ar" dir="ltr" autocomplete="off" aria-describedby="rmEUnlockHint">
@@ -2139,7 +2139,7 @@
     let deleteCode = '';
     if (editing) {
       deleteCode = (document.getElementById('rmECode')?.value || '').trim();
-      if (!deleteCode) { edMsg('اكتبي كود المسح (15240212) للتعديل'); return; }
+      if (!deleteCode) { edMsg('اكتبي كود المسح للتعديل'); return; }
     }
     edMsg('');
     if (!title) { edMsg('اكتبي اسم للجواب'); return; }
@@ -2161,7 +2161,7 @@
         const patch = { title, sender, body, theme, unlockAt };
         if (pw) patch.password = pw;
         const r = await api(`/letters/${id}`, { method: 'PUT', token, body: patch, headers: { 'x-delete-code': deleteCode } });
-        if (r.status === 403 && r.data && r.data.error === 'delete-code') throw new Error('كود المسح مش صح (15240212)');
+        if (r.status === 403 && r.data && r.data.error === 'delete-code') throw new Error('كود المسح مش صح');
         if (r.status === 403) throw new Error('الجلسة انتهت، اقفلي الجواب وافتحيه تاني');
         if (!r.ok) throw new Error('مش قادر أحفظ التعديلات');
         if (r.data && r.data.token) { token = r.data.token; setTok(id, token); }
