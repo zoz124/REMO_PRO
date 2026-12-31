@@ -9335,6 +9335,7 @@ EOF
 
       function closeAlbum() {
         if (ended) return;
+        pauseAlbumMedia();
         ended = true; flipping = true;
         clearFinTimers();
         hintEl.style.opacity = 0; countEl.style.opacity = 0;
@@ -9666,6 +9667,7 @@ EOF
       function startAlbumEntrance() {
         if (memRevealed || memories.classList.contains('locked')) return;
         memRevealed = true;
+        resumeAlbumMedia();
         if (memIO) { memIO.disconnect(); memIO = null; }
         removeEventListener('scroll', checkEntrance);
         removeEventListener('resize', checkEntrance);
