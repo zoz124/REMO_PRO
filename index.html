@@ -8345,6 +8345,10 @@ EOF
       const envLetter = $('#envLetter'), sheet = $('.sheet');
       const bgm = $('#bgm'), btn = $('#music');
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const lowPowerCanvas = matchMedia('(max-width: 780px)').matches ||
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+        (navigator.deviceMemory && navigator.deviceMemory <= 4);
+      const canvasDprCap = lowPowerCanvas ? 1.5 : 2;
       const T = still ? { flap: 0, slide: 0, flip: 0 } : { flap: 350, slide: 1050, flip: 2450 };
       let opened = false;
       const seal = $('.seal'), half = seal.cloneNode(true);
@@ -8365,24 +8369,43 @@ EOF
       const hasYT = !!vid && location.protocol !== 'file:';
       let useYT = false, yt = null, ytReady = false, want = false, playing = false;
 
-      if (hasYT) {
+      let ytApiLoading = false;
+      function createYTPlayer() {
+        if (!hasYT || yt || !window.YT || !window.YT.Player) return;
+        const pv = { start: SONG.start, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1 };
+        if (location.protocol.startsWith('http')) pv.origin = location.origin;
+        yt = new window.YT.Player('yt', {
+          width: 200, height: 200, videoId: vid, playerVars: pv, events: {
+            onReady: () => { ytReady = true; if (want && !playing) startYT(); },
+            onStateChange: e => {
+              if (e.data === 1) { playing = true; setBtn(true); }
+              else if (e.data === 2 && useYT) { playing = false; setBtn(false); }
+              else if (e.data === 0) { yt.seekTo(SONG.start, true); yt.playVideo(); }
+            },
+            onError: () => { if (useYT) { useYT = false; playing = false; setBtn(false); } }
+          }
+        });
+      }
+      function ensureYouTube() {
+        if (!hasYT || ytReady || ytApiLoading) return;
+        ytApiLoading = true;
         window.onYouTubeIframeAPIReady = () => {
-          const pv = { start: SONG.start, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1 };
-          if (location.protocol.startsWith('http')) pv.origin = location.origin;
-          yt = new YT.Player('yt', {
-            width: 200, height: 200, videoId: vid, playerVars: pv, events: {
-              onReady: () => { ytReady = true; if (want && !playing) startYT(); },
-              onStateChange: e => {
-                if (e.data === 1) { playing = true; setBtn(true); }
-                else if (e.data === 2 && useYT) { playing = false; setBtn(false); }
-                else if (e.data === 0) { yt.seekTo(SONG.start, true); yt.playVideo(); }
-              },
-              onError: () => { if (useYT) { useYT = false; playing = false; setBtn(false); } }
-            }
-          });
+          ytApiLoading = false;
+          createYTPlayer();
         };
-        const tag = document.createElement('script');
-        tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
+        if (window.YT && window.YT.Player) {
+          ytApiLoading = false;
+          createYTPlayer();
+          return;
+        }
+        const existing = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+        if (!existing) {
+          const tag = document.createElement('script');
+          tag.src = 'https://www.youtube.com/iframe_api';
+          tag.async = true;
+          tag.onerror = () => { ytApiLoading = false; };
+          document.head.appendChild(tag);
+        }
       }
       const musicDock = $('#musicDock'), musicExpand = $('#musicExpand'), musicPanel = $('#musicPanel');
       const musicMuteBtn = $('#musicMuteBtn'), musicVol = $('#musicVol'), musicPct = $('#musicPct');
@@ -8413,8 +8436,9 @@ EOF
         musicMuteBtn.classList.toggle('off', userMuted || userVol === 0);
         musicMuteBtn.setAttribute('aria-pressed', String(userMuted));
       }
-      function startYT() {                 // backup only: YouTube embed of the same song
-        if (!hasYT || !ytReady || playing) return;
+      function startYT() {                 // load the backup only when local playback fails
+        if (!hasYT || playing) return;
+        if (!ytReady) { ensureYouTube(); return; }
         useYT = true; setVol(0); yt.seekTo(SONG.start, true); yt.playVideo(); fadeIn();
       }
       function startMusic() {              // runs inside the click, so autoplay is allowed
@@ -8737,10 +8761,10 @@ EOF
 
       /* ---- multi-type gold dust, soft bokeh, sparkles & wax-break burst ---- */
       const cv = $('#fx'), cx = cv.getContext('2d');
-      let W, H, dots = [], hubBokeh = [], fxBursts = [], fxRaf = 0;
+      let W, H, dots = [], hubBokeh = [], fxBursts = [], fxRaf = 0, lastFxDraw = 0;
       const isLite = () => document.documentElement.classList.contains('lite');
       function size() {
-        const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+        const d = Math.min(devicePixelRatio || 1, canvasDprCap); W = innerWidth; H = innerHeight;
         cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
       }
       addEventListener('resize', size); size();
@@ -8776,12 +8800,18 @@ EOF
       }
       function tick(t) {
         if (document.body.classList.contains('in-2027') || document.hidden) { fxRaf = 0; return; }
+        if (!still && lastFxDraw && t - lastFxDraw < 1000 / 30) {
+          fxRaf = requestAnimationFrame(tick);
+          return;
+        }
+        const frameScale = lastFxDraw ? Math.min(2, (t - lastFxDraw) / (1000 / 60)) : 1;
+        lastFxDraw = t;
         cx.clearRect(0, 0, W, H);
         // Subtle floating bokeh orbs while on selection hub
         if (!document.body.classList.contains('in-l1') && !document.body.classList.contains('in-2027')) {
           for (const b of hubBokeh) {
             if (!still) {
-              b.x += b.vx; b.y += b.vy;
+              b.x += b.vx * frameScale; b.y += b.vy * frameScale;
               if (b.y < -b.r * 2) { b.y = H + b.r; b.x = Math.random() * W; }
               if (b.x < -b.r * 2) b.x = W + b.r; else if (b.x > W + b.r * 2) b.x = -b.r;
             }
@@ -8798,7 +8828,7 @@ EOF
         const alphaMul = inFin ? .68 : 1;
         for (const p of dots) {
           if (!still) {
-            p.y -= p.vy * speedMul; if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+            p.y -= p.vy * speedMul * frameScale; if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
           }
           const x = inFin
             ? p.x + ((W / 2 - p.x) * .06) + Math.sin(t / 3400 + p.ph) * 8
@@ -8820,7 +8850,8 @@ EOF
         // Wax-seal cracking micro-fragments / gold dust
         for (let i = fxBursts.length - 1; i >= 0; i--) {
           const b = fxBursts[i];
-          b.x += b.vx; b.y += b.vy; b.vy += .055; b.vx *= .975; b.life -= b.dec;
+          b.x += b.vx * frameScale; b.y += b.vy * frameScale;
+          b.vy += .055 * frameScale; b.vx *= Math.pow(.975, frameScale); b.life -= b.dec * frameScale;
           if (b.life <= 0) { fxBursts.splice(i, 1); continue; }
           cx.beginPath(); cx.arc(b.x, b.y, b.r * b.life, 0, 6.283);
           cx.fillStyle = b.gold
@@ -8831,12 +8862,13 @@ EOF
         if (!still) fxRaf = requestAnimationFrame(tick);
       }
       function startFx() {
+        lastFxDraw = 0;
         if (still) { tick(0); return; }
         if (!fxRaf && !document.hidden && !document.body.classList.contains('in-2027')) {
           fxRaf = requestAnimationFrame(tick);
         }
       }
-      function stopFx() { cancelAnimationFrame(fxRaf); fxRaf = 0; }
+      function stopFx() { cancelAnimationFrame(fxRaf); fxRaf = 0; lastFxDraw = 0; }
 
       /* ===== HUB BG PARTICLE SYSTEM ===== */
       let hubBgFxBuilt = false;
@@ -8984,7 +9016,7 @@ EOF
         const heartOnly = cap === HEART;
         let media = '';
         if (isVid) {
-          media = item.src ? `<video src="${esc(item.src)}"${item.poster ? ` poster="${esc(item.poster)}"` : ''} muted loop playsinline webkit-playsinline autoplay preload="metadata" disablepictureinpicture onerror="this.parentNode.classList.add('missing')"></video>` : '';
+          media = item.src ? `<video src="${esc(item.src)}"${item.poster ? ` poster="${esc(item.poster)}"` : ''} muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture onerror="this.parentNode.classList.add('missing')"></video>` : '';
         } else if (item.src) {
           media = `<img src="${esc(item.src)}" alt="" draggable="false" loading="lazy" onerror="this.parentNode.classList.add('missing')">`;
         }
@@ -9008,13 +9040,70 @@ EOF
         return `<div class="page-inner ${layout}">${blocks}${caps}</div>`;
       }
 
-      // every video on a page is always muted and loops quietly
-      function prepMedia(root) {
-        root.querySelectorAll('video').forEach(v => {
-          v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true;
-          const p = v.play(); if (p && p.catch) p.catch(() => { });
+      // Videos stay poster-only until their page is actually visible.
+      const albumVideoObserver = 'IntersectionObserver' in window
+        ? new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            const video = entry.target;
+            if (entry.isIntersecting && shouldPlayAlbumVideo(video)) {
+              const playRequest = video.play();
+              if (playRequest && playRequest.catch) playRequest.catch(() => { });
+            } else {
+              video.pause();
+            }
+          });
+        }, { threshold: .01 })
+        : null;
+      function shouldPlayAlbumVideo(video) {
+        if (document.hidden || !document.body.classList.contains('in-l1') ||
+          document.body.classList.contains('in-2027') || memories.classList.contains('locked') ||
+          flipping || ended || book.classList.contains('busy')) return false;
+        const r = video.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight &&
+          r.right > 0 && r.left < innerWidth;
+      }
+      function releaseMedia(root) {
+        if (!root) return;
+        root.querySelectorAll('video').forEach(video => {
+          video.pause();
+          if (albumVideoObserver) albumVideoObserver.unobserve(video);
         });
       }
+      function prepMedia(root, allowPlayback = true) {
+        if (!root) return;
+        root.querySelectorAll('video').forEach(video => {
+          video.muted = true;
+          video.defaultMuted = true;
+          video.setAttribute('muted', '');
+          video.playsInline = true;
+          video.preload = 'none';
+          video.removeAttribute('autoplay');
+          if (!allowPlayback) {
+            video.pause();
+            return;
+          }
+          if (albumVideoObserver) albumVideoObserver.observe(video);
+          else if (shouldPlayAlbumVideo(video)) {
+            const playRequest = video.play();
+            if (playRequest && playRequest.catch) playRequest.catch(() => { });
+          }
+        });
+      }
+      function pauseAlbumMedia() {
+        album.querySelectorAll('video').forEach(video => video.pause());
+      }
+      function resumeAlbumMedia() {
+        album.querySelectorAll('video').forEach(video => {
+          if (shouldPlayAlbumVideo(video)) {
+            const playRequest = video.play();
+            if (playRequest && playRequest.catch) playRequest.catch(() => { });
+          }
+        });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pauseAlbumMedia();
+        else resumeAlbumMedia();
+      });
 
       function layout() {
         const desktop = mqDesktop.matches;
@@ -9043,6 +9132,7 @@ EOF
 
       // swap a page's content in one step (an empty innerHTML write makes mobile Chrome jump the page scroll)
       function setPageHTML(el, html) {
+        releaseMedia(el);
         const t = document.createElement('template');
         t.innerHTML = html || '';
         el.replaceChildren(t.content);
@@ -9147,12 +9237,14 @@ EOF
       }
       function clearFlipper() {
         cancelAnimationFrame(flipRaf);
+        releaseMedia(flipper);
         flipper.className = 'flipper'; flipper.innerHTML = ''; flipper.style.opacity = '';
         setCasts(0, 0); book.classList.remove('busy'); hintEl.style.opacity = 1;
       }
       function endFlip() {
         clearFlipper();
         updateHint(); flipping = false;
+        resumeAlbumMedia();
       }
       // mobile Chrome jumps the page scroll when #pageR is re-rendered at flip end;
       // capture scrollY and pin it across the DOM mutation window.
@@ -9166,21 +9258,30 @@ EOF
         };
         requestAnimationFrame(tick);
       }
+      function saveAlbumProgress() {
+        try { sessionStorage.setItem('remo_last_page', String(pos)); } catch (_) { }
+      }
+      addEventListener('pagehide', saveAlbumProgress);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) saveAlbumProgress();
+      });
       function commitFlip(info, animate) {
         guardScroll();
         pos = info.nextPos;
+        saveAlbumProgress();
         renderBase(!!animate);
         endFlip();
       }
 
       // build the sheet for "next" (left page -> right)
       function setupNext() {
+        releaseMedia(flipper);
         const desktop = isDesktop();
         const frontIdx = desktop ? pos * 2 : pos;
         const backIdx = desktop ? pos * 2 + 1 : pos + 1;
         flipper.className = 'flipper on leftkind';
         flipper.innerHTML = sheetMarkup('left', frontIdx, backIdx);
-        prepMedia(flipper);
+        prepMedia(flipper, false);
         if (desktop) paintBase(frontIdx + 2, frontIdx - 1);
         else paintBase(pos + 1, -1);
         applyCurl(0, 'left');
@@ -9188,12 +9289,13 @@ EOF
       }
       // build the sheet for "previous" (right page -> left)
       function setupPrev() {
+        releaseMedia(flipper);
         const desktop = isDesktop();
         if (desktop) {
           const rightIdx = pos * 2 - 1, leftIdx = pos * 2 - 2;
           flipper.className = 'flipper on rightkind';
           flipper.innerHTML = sheetMarkup('right', rightIdx, leftIdx);
-          prepMedia(flipper);
+          prepMedia(flipper, false);
           paintBase(pos * 2, pos * 2 - 3);
           applyCurl(0, 'right');
           return { from: 0, to: -180, kind: 'right', nextPos: pos - 1 };
@@ -9201,7 +9303,7 @@ EOF
         const prevIdx = pos - 1;
         flipper.className = 'flipper on leftkind';
         flipper.innerHTML = sheetMarkup('left', prevIdx, pos);
-        prepMedia(flipper);
+        prepMedia(flipper, false);
         applyCurl(180, 'left');
         return { from: 180, to: 0, kind: 'left', nextPos: pos - 1 };
       }
@@ -9235,6 +9337,7 @@ EOF
 
       function closeAlbum() {
         if (ended) return;
+        pauseAlbumMedia();
         ended = true; flipping = true;
         clearFinTimers();
         hintEl.style.opacity = 0; countEl.style.opacity = 0;
@@ -9258,6 +9361,7 @@ EOF
         album.classList.remove('closing', 'dragging');
         setCasts(0, 0);
         book.classList.remove('shut', 'busy');
+        releaseMedia(flipper);
         flipper.className = 'flipper'; flipper.innerHTML = ''; flipper.style.opacity = '';
         finaleEl.classList.remove('show');
         document.body.classList.remove('in-finale');
@@ -9462,7 +9566,7 @@ EOF
           im.src = it && it.src ? it.src : '';
           im.alt = '';
           im.dataset.i = i;
-          im.addEventListener('click', () => { pos = Math.floor(i / (isDesktop() ? 2 : 1)); renderBase(false); updateHint(); thumbStrip.querySelectorAll('img').forEach((x, j) => x.classList.toggle('active', j === i)); });
+          im.addEventListener('click', () => { pos = Math.floor(i / (isDesktop() ? 2 : 1)); saveAlbumProgress(); renderBase(false); updateHint(); thumbStrip.querySelectorAll('img').forEach((x, j) => x.classList.toggle('active', j === i)); });
           thumbStrip.appendChild(im);
         });
       }
@@ -9520,6 +9624,7 @@ EOF
           cont.addEventListener('click', () => {
             const p = parseInt(last, 10) || 0;
             pos = Math.min(p, Math.floor((N - 1) / (isDesktop() ? 2 : 1)));
+            saveAlbumProgress();
             renderBase(false); updateHint();
             cont.remove();
           });
@@ -9528,9 +9633,7 @@ EOF
         }
       } catch (_) {}
       // save last page on flip completion: patch commitFlip
-      const _commitFlip = commitFlip;
-      // wrap by redefining (commitFlip is function declaration, can reassign var? it's function decl -> const-like). Instead hook via pos changes not trivial; save on scroll? Save periodically.
-      setInterval(() => { try { sessionStorage.setItem('remo_last_page', String(pos)); } catch (_) {} }, 1500);
+      // Progress is saved on committed turns and when the page is hidden; no idle polling.
 
       // tissue show on first spread only
       if (pos === 0 && tissue) { tissue.classList.add('show'); setTimeout(() => tissue.classList.remove('show'), 900); }
@@ -9566,6 +9669,7 @@ EOF
       function startAlbumEntrance() {
         if (memRevealed || memories.classList.contains('locked')) return;
         memRevealed = true;
+        resumeAlbumMedia();
         if (memIO) { memIO.disconnect(); memIO = null; }
         removeEventListener('scroll', checkEntrance);
         removeEventListener('resize', checkEntrance);
@@ -9794,7 +9898,7 @@ EOF
 
       let view = 'hub', hubBusy = false, syncingHistory = false;
       let c27Timers = [], c27PenRaf = 0, c27FxRaf = 0, c27Particles = [], c27Stars = [], c27Bokeh = [], c27Bursts = [];
-      let c27Unlocked = false, c27W = 0, c27H = 0, c27Ctx = null;
+      let c27Unlocked = false, c27W = 0, c27H = 0, c27Ctx = null, lastC27Draw = 0;
 
       const later27 = (fn, ms) => { const id = setTimeout(fn, ms); c27Timers.push(id); return id; };
       function clear27Timers() {
@@ -9889,7 +9993,7 @@ EOF
 
       /* ---- Dedicated 2027 Canvas: Snow + Stars + Warm Bokeh + Seal Burst ---- */
       function size27() {
-        const d = Math.min(devicePixelRatio || 1, 2);
+        const d = Math.min(devicePixelRatio || 1, canvasDprCap);
         c27W = innerWidth; c27H = innerHeight;
         fx27.width = c27W * d; fx27.height = c27H * d;
         c27Ctx = fx27.getContext('2d');
@@ -9955,11 +10059,17 @@ EOF
       }
       function tick27(t) {
         if (!c27Ctx || !c27.classList.contains('open') || document.hidden) { c27FxRaf = 0; return; }
+        if (!still && lastC27Draw && t - lastC27Draw < 1000 / 30) {
+          c27FxRaf = requestAnimationFrame(tick27);
+          return;
+        }
+        const frameScale = lastC27Draw ? Math.min(2, (t - lastC27Draw) / (1000 / 60)) : 1;
+        lastC27Draw = t;
         c27Ctx.clearRect(0, 0, c27W, c27H);
         // Soft warm bokeh discs for ambient candlelight depth
         for (const b of c27Bokeh) {
           if (!still) {
-            b.x += b.vx; b.y += b.vy;
+            b.x += b.vx * frameScale; b.y += b.vy * frameScale;
             if (b.y < -b.r * 2) { b.y = c27H + b.r; b.x = Math.random() * c27W; }
             if (b.x < -b.r * 2) b.x = c27W + b.r; else if (b.x > c27W + b.r * 2) b.x = -b.r;
           }
@@ -9986,8 +10096,8 @@ EOF
         // Layered soft snow & golden candlelight motes
         for (const p of c27Particles) {
           if (!still) {
-            p.y += p.vy;
-            p.x += p.vx + Math.sin(t / 2800 + p.ph) * p.sw * .22;
+            p.y += p.vy * frameScale;
+            p.x += (p.vx + Math.sin(t / 2800 + p.ph) * p.sw * .22) * frameScale;
             if (p.gold && p.y < -12) { p.y = c27H + 12; p.x = Math.random() * c27W; }
             else if (!p.gold && p.y > c27H + 12) { p.y = -12; p.x = Math.random() * c27W; }
             if (p.x < -16) p.x = c27W + 16; else if (p.x > c27W + 16) p.x = -16;
@@ -10009,7 +10119,8 @@ EOF
         // Golden seal-break spark bursts
         for (let i = c27Bursts.length - 1; i >= 0; i--) {
           const b = c27Bursts[i];
-          b.x += b.vx; b.y += b.vy; b.vy += .04; b.vx *= .982; b.life -= b.dec;
+          b.x += b.vx * frameScale; b.y += b.vy * frameScale;
+          b.vy += .04 * frameScale; b.vx *= Math.pow(.982, frameScale); b.life -= b.dec * frameScale;
           if (b.life <= 0) { c27Bursts.splice(i, 1); continue; }
           c27Ctx.beginPath(); c27Ctx.arc(b.x, b.y, b.r * b.life, 0, 6.283);
           c27Ctx.fillStyle = b.gold
@@ -10021,12 +10132,13 @@ EOF
       }
       function start27Fx() {
         cancelAnimationFrame(c27FxRaf);
+        lastC27Draw = 0;
         init27Particles();
         if (still) tick27(0);
         else c27FxRaf = requestAnimationFrame(tick27);
       }
       function stop27Fx() {
-        cancelAnimationFrame(c27FxRaf); c27FxRaf = 0;
+        cancelAnimationFrame(c27FxRaf); c27FxRaf = 0; lastC27Draw = 0;
       }
       addEventListener('resize', () => { if (c27.classList.contains('open')) size27(); });
 
@@ -10500,6 +10612,7 @@ EOF
         }, still ? 10 : 800);
       }
       function showHub(fromHistory = false, restoreEl = null) {
+        pauseAlbumMedia();
         view = 'hub';
         document.body.classList.remove('in-2027', 'in-finale');
         c27.setAttribute('aria-hidden', 'true');
@@ -10544,6 +10657,7 @@ EOF
 
       function enterLetter2(fromHub = true, fromHistory = false) {
         if (hubBusy) return;
+        pauseAlbumMedia();
         view = 'l2';
         lastTriggerEl = hubCard2;
         if (fromHub) sfx('select');
