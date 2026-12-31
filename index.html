@@ -10608,6 +10608,7 @@ EOF
         }, still ? 10 : 800);
       }
       function showHub(fromHistory = false, restoreEl = null) {
+        pauseAlbumMedia();
         view = 'hub';
         document.body.classList.remove('in-2027', 'in-finale');
         c27.setAttribute('aria-hidden', 'true');
@@ -10652,6 +10653,7 @@ EOF
 
       function enterLetter2(fromHub = true, fromHistory = false) {
         if (hubBusy) return;
+        pauseAlbumMedia();
         view = 'l2';
         lastTriggerEl = hubCard2;
         if (fromHub) sfx('select');
