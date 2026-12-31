@@ -9056,7 +9056,8 @@ EOF
         : null;
       function shouldPlayAlbumVideo(video) {
         if (document.hidden || !document.body.classList.contains('in-l1') ||
-          document.body.classList.contains('in-2027') || memories.classList.contains('locked')) return false;
+          document.body.classList.contains('in-2027') || memories.classList.contains('locked') ||
+          flipping || ended || book.classList.contains('busy')) return false;
         const r = video.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight &&
           r.right > 0 && r.left < innerWidth;
@@ -9243,6 +9244,7 @@ EOF
       function endFlip() {
         clearFlipper();
         updateHint(); flipping = false;
+        resumeAlbumMedia();
       }
       // mobile Chrome jumps the page scroll when #pageR is re-rendered at flip end;
       // capture scrollY and pin it across the DOM mutation window.
