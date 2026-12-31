@@ -27,6 +27,7 @@ function build(outDir) {
   fs.writeFileSync(path.join(assetsOut, 'index.html'), html);
 
   for (const f of ['studio.css', 'studio.js']) fs.copyFileSync(path.join(here, f), path.join(assetsOut, f));
+  if (fs.existsSync(path.join(here, 'rose-emblem.jpg'))) fs.copyFileSync(path.join(here, 'rose-emblem.jpg'), path.join(assetsOut, 'rose-emblem.jpg'));
   fs.copyFileSync(path.join(here, 'worker.js'), path.join(outDir, 'worker.js'));
 
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify({
