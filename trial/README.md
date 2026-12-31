@@ -37,16 +37,16 @@ Then deploy `trial-build/manifest.json` (trial site) or
 ## API
 
 - `GET /api/letters` — list (id, title, sender, photo count, theme, unlockAt, openCount; no body)
-- `POST /api/backup` — full JSON backup of all letters + media + songs (needs `x-delete-code: 15240212`)
+- `POST /api/backup` — full JSON backup of all letters + media + songs (needs `x-delete-code`)
 - `POST /api/letters` `{title, sender, body, password, theme, unlockAt}` — create; returns `{id, token}`
   - `theme` one of `rose | ivory | night | garden | moon | lace`
   - `unlockAt` is a future epoch-ms timestamp (0 = open now); before that, open returns 423 `{error:'locked', unlockAt}`
 - `POST /api/letters/:id/open` — body `{password}` or `Authorization: Bearer <token>`;
   returns the letter, its media list and a fresh token. A password open increments `openCount`.
   After 5 wrong passwords from the same IP+letter, returns 429 `{error:'rate', retryAt}` for 5 minutes.
-- `PUT /api/letters/:id` — update (Bearer token + `x-delete-code: 15240212`); optional new `password`, plus `theme` and `unlockAt`
+- `PUT /api/letters/:id` — update (Bearer token + `x-delete-code`); optional new `password`, plus `theme` and `unlockAt`
 - `DELETE /api/letters/:id` — delete letter + photos. Needs BOTH the Bearer token
-  AND the delete code header `x-delete-code: 15240212` (set in `worker.js` as
+  AND the delete code header `x-delete-code` (set as the Worker secret
   `DELETE_CODE`). Without the code the server answers 403 `delete-code`.
 - `POST /api/letters/:id/media` — raw image or video body + `x-caption` header (Bearer token);
   images up to 8 MB, videos (`mp4/webm/quicktime/ogg`) up to 40 MB

@@ -7136,7 +7136,23 @@ EOF
     }
 
 
-  </style>
+  
+    /* ===== performance overrides ===== */
+    /* live SVG noise/displacement filters on letters */
+    .paper i, .paper::before, .paper::after,
+    .c27-paper i, .c27-paper::before, .c27-paper::after { filter: none !important; }
+    /* stacked drop-shadows -> one cheap box-shadow */
+    .paper, .lite .paper, .c27-paper, .lite .c27-paper { filter: none !important; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+    .letter .paper, .env.slide .letter .paper,
+    .c27-epaper .c27-paper, .c27-env.slide .c27-epaper .c27-paper { filter: none !important; box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+    /* effects recomputed on every video frame */
+    .vbadge { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .vdot { animation: none !important; }
+    .tape { mix-blend-mode: normal !important; }
+    .photo-wrap img, .photo-wrap video { filter: none !important; }
+    .photo-wrap video { transform: translateZ(0); }
+    .music-pill, #musicPanel, #hubBackDock, .c27-pill { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+</style>
 </head>
 
 <body>
@@ -8807,6 +8823,11 @@ EOF
         const frameScale = lastFxDraw ? Math.min(2, (t - lastFxDraw) / (1000 / 60)) : 1;
         lastFxDraw = t;
         cx.clearRect(0, 0, W, H);
+        // nothing decorative is drawn while a letter or the album is open
+        if (!still && document.body.classList.contains('in-l1') && !fxBursts.length) {
+          fxRaf = requestAnimationFrame(tick);
+          return;
+        }
         // Subtle floating bokeh orbs while on selection hub
         if (!document.body.classList.contains('in-l1') && !document.body.classList.contains('in-2027')) {
           for (const b of hubBokeh) {
@@ -9045,7 +9066,8 @@ EOF
         ? new IntersectionObserver(entries => {
           entries.forEach(entry => {
             const video = entry.target;
-            if (entry.isIntersecting && shouldPlayAlbumVideo(video)) {
+            if (entry.isIntersecting && shouldPlayAlbumVideo(video) &&
+              ![...album.querySelectorAll('video')].some(v => v !== video && !v.paused)) {
               const playRequest = video.play();
               if (playRequest && playRequest.catch) playRequest.catch(() => { });
             } else {
@@ -9093,13 +9115,16 @@ EOF
         album.querySelectorAll('video').forEach(video => video.pause());
       }
       function resumeAlbumMedia() {
-        album.querySelectorAll('video').forEach(video => {
-          if (shouldPlayAlbumVideo(video)) {
-            const playRequest = video.play();
-            if (playRequest && playRequest.catch) playRequest.catch(() => { });
-          }
-        });
+        const video = [...album.querySelectorAll('video')].find(shouldPlayAlbumVideo);
+        if (video) video.play().catch(() => { });
       }
+      // tap a video to play it and pause the others
+      album.addEventListener('click', e => {
+        const video = e.target.closest('.photo-wrap')?.querySelector('video');
+        if (!video) return;
+        album.querySelectorAll('video').forEach(v => { if (v !== video) v.pause(); });
+        video.play().catch(() => { });
+      });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) pauseAlbumMedia();
         else resumeAlbumMedia();
