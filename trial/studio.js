@@ -5,7 +5,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const API = '/api';
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { letters: [], current: null };
+  const readLsArr = k => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (_) { return []; } };
+  const state = { letters: [], current: null, hubFilter: 'all', hubQuery: '', hubOrdering: false, pins: new Set(readLsArr('rm_hub_pins')), order: readLsArr('rm_hub_order') };
   let stageTimers = [];
   let sheetAudio = null;
   const clearStageTimers = () => { stageTimers.forEach(clearTimeout); stageTimers = []; };
@@ -465,9 +466,82 @@
     lock: IC.lock,
     spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z"/></svg>',
     download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>',
-    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/><path d="M9.5 8.5c.3 3 2.5 5.2 5.5 5.5.6.1 1.2-.5 1.2-1.1 0-.4-.3-.7-.7-.8l-1.4-.4c-.4-.1-.8 0-1 .4l-.3.4c-.9-.5-1.5-1.1-2-2l.4-.3c.4-.2.5-.6.4-1l-.4-1.4c-.1-.4-.4-.7-.8-.7-.6 0-1.2.6-1.1 1.2Z" fill="currentColor" stroke="none"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3v1H7v-1l3-3-1-6Z"/><path d="M12 14v6"/></svg>',
+    up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    order: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg>'
   };
   const arPlural = (n, one, two, few) => (n === 1 ? one : (n === 2 ? two : few));
+  const hubTheme = l => THEME_STYLES[l.theme] ? l.theme : 'rose';
+  const saveHubPrefs = () => { try { localStorage.setItem('rm_hub_pins', JSON.stringify([...state.pins])); localStorage.setItem('rm_hub_order', JSON.stringify(state.order)); } catch (_) { } };
+  function hubOrderedAll() {
+    const base = state.letters || [];
+    const byId = new Map(base.map(l => [l.id, l]));
+    const seen = new Set(), ordered = [];
+    for (const id of state.order) { const l = byId.get(id); if (l && !seen.has(id)) { ordered.push(l); seen.add(id); } }
+    const full = base.filter(l => !seen.has(l.id)).concat(ordered);
+    return full.filter(l => state.pins.has(l.id)).concat(full.filter(l => !state.pins.has(l.id)));
+  }
+  function hubMatches(l) {
+    const q = state.hubQuery.trim().toLowerCase();
+    if (q && !((l.title || '') + ' ' + (l.sender || '')).toLowerCase().includes(q)) return false;
+    const f = state.hubFilter;
+    if (f === 'memories') return (Number(l.photoCount) || 0) > 0;
+    if (f === 'song') return !!l.hasSong;
+    if (f === 'locked') return !!(l.unlockAt && Number(l.unlockAt) > Date.now());
+    return true;
+  }
+  function hubShown() { return hubOrderedAll().filter(hubMatches); }
+  function togglePin(id) {
+    if (state.pins.has(id)) { state.pins.delete(id); toast('اتشالت من التثبيت'); }
+    else { state.pins.add(id); state.hubOrdering = false; toast('اتثبتت في الأعلى ✓'); }
+    saveHubPrefs(); renderHub();
+  }
+  function moveLetter(id, dir) {
+    const shown = hubShown();
+    const i = shown.findIndex(l => l.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= shown.length) return;
+    const a = shown[i], b = shown[j];
+    if (state.pins.has(a.id) !== state.pins.has(b.id)) return;
+    const base = state.letters || [], byId = new Map(base.map(l => [l.id, l])), seen = new Set(), seq = [];
+    for (const oid of state.order) { const l = byId.get(oid); if (l && !seen.has(oid)) { seq.push(l); seen.add(oid); } }
+    for (const l of base) if (!seen.has(l.id)) seq.push(l);
+    const ia = seq.findIndex(l => l.id === a.id), ib = seq.findIndex(l => l.id === b.id);
+    if (ia < 0 || ib < 0) return;
+    [seq[ia], seq[ib]] = [seq[ib], seq[ia]];
+    state.order = seq.map(l => l.id);
+    saveHubPrefs(); renderHub();
+  }
+  const letterLink = id => { const u = new URL(location.href); u.hash = ''; u.search = ''; u.searchParams.set('letter', id); return u.href; };
+  async function copyPlain(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) { }
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (_) { return false; }
+  }
+  function copyLetterLink(l) { const link = letterLink(l.id); copyPlain(link).then(ok => toast(ok ? 'تم نسخ لينك الجواب ✓' : 'تعذر النسخ، جربي تاني')); }
+  function shareLetterWA(l) {
+    const link = letterLink(l.id);
+    const text = (l.title ? 'جواب من رحمة: ' + l.title + '\n' : '') + link;
+    try { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); }
+    catch (_) { copyPlain(link); toast('تم نسخ اللينك للمشاركة'); }
+  }
+  let deepOpened = false;
+  function tryDeepLink() {
+    if (deepOpened) return;
+    const p = new URLSearchParams(location.search);
+    let lid = p.get('letter') || '';
+    if (!lid && location.hash.startsWith('#letter=')) lid = decodeURIComponent(location.hash.slice(8));
+    if (!lid) return;
+    deepOpened = true;
+    if (!state.letters.some(l => l.id === lid)) { toast('الجواب اللي في اللينك مش موجود'); return; }
+    setTimeout(() => { try { openLetterById(lid); } catch (_) { } }, 160);
+  }
 
   function mountHub() {
     const inner = document.querySelector('#hub .hub-inner');
@@ -486,12 +560,27 @@
         <label class="rm-search">${HUB_IC.search}<input id="rmSearch" type="search" placeholder="ابحثي بين رسائل رحمة…" aria-label="بحث في الرسائل" dir="rtl" autocomplete="off"></label>
         <button type="button" class="rm-bk-btn" id="rmBackupBtn" lang="ar" dir="rtl">${HUB_IC.download}نسخة احتياطية</button>
       </div>
+      <div class="rm-filterbar">
+        <div class="rm-filters" role="group" aria-label="تصفية الرسائل">
+          <button type="button" class="rm-filter" data-filter="all" aria-pressed="true" lang="ar" dir="rtl">الكل</button>
+          <button type="button" class="rm-filter" data-filter="memories" aria-pressed="false" lang="ar" dir="rtl">فيها ذكريات</button>
+          <button type="button" class="rm-filter" data-filter="song" aria-pressed="false" lang="ar" dir="rtl">فيها أغنية</button>
+          <button type="button" class="rm-filter" data-filter="locked" aria-pressed="false" lang="ar" dir="rtl">مقفولة</button>
+        </div>
+        <button type="button" class="rm-order-btn" id="rmOrderBtn" aria-pressed="false" lang="ar" dir="rtl">${HUB_IC.order}<span>ترتيب</span></button>
+      </div>
       <div class="rm-grid" id="rmGrid"></div>
       <p class="rm-hint" id="rmHint" lang="ar" dir="rtl" hidden>لسه مفيش رسائل… ابدأي بأول جواب من الكارت اللي فوق.</p>
     </div>`;
     const note = inner.querySelector('.hub-note');
     inner.insertBefore(sec, note || null);
     sec.querySelector('#rmBackupBtn').addEventListener('click', openBackupModal);
+    sec.querySelectorAll('.rm-filter').forEach(btn => btn.addEventListener('click', () => { state.hubFilter = btn.dataset.filter || 'all'; renderHub(); }));
+    sec.querySelector('#rmOrderBtn').addEventListener('click', () => {
+      state.hubOrdering = !state.hubOrdering;
+      renderHub();
+      if (state.hubOrdering) toast('رتّبي الكروت بأسهم ▲ ▼ تحت كل جواب');
+    });
     renderHub();
     loadLetters();
     requestAnimationFrame(startHubPetals);
@@ -499,10 +588,12 @@
 
   function renderHub() {
     const grid = document.getElementById('rmGrid');
+    const sec = document.getElementById('rmSection');
     if (!grid) return;
     grid.textContent = '';
 
     const letters = state.letters || [];
+    const shown = letters.length ? hubShown() : [];
     const stats = document.getElementById('rmStats');
     if (stats) {
       const photos = letters.reduce((sum, l) => sum + (Number(l.photoCount) || 0), 0);
@@ -519,35 +610,63 @@
       if (labels[1]) labels[1].textContent = arPlural(photos, 'ذكرى', 'ذكرتين', 'ذكريات');
       if (labels[2]) labels[2].textContent = arPlural(songs, 'أغنية', 'أغنيتين', 'أغاني');
     }
-    const hint = document.getElementById('rmHint');
-    if (hint) hint.hidden = letters.length > 0;
-
-    const newBtn = h('button', 'hub-card rm-card rm-newcard', { type: 'button', id: 'rmNewBtn', 'aria-label': 'Write a new letter' });
-    newBtn.style.setProperty('--i', 0);
-    newBtn.innerHTML = `<div class="rm-new-box"><span class="rm-new-plus" aria-hidden="true">＋</span><span class="rm-new-t" lang="ar" dir="rtl">اكتبي جواب جديد</span><small class="rm-new-s" lang="ar" dir="rtl">بباسورد وصور وذكريات</small></div>
-      <div class="hub-meta"><span class="hub-idx">New letter</span><span class="hub-name" lang="ar" dir="rtl">جواب جديد</span><span class="hub-desc" lang="ar" dir="rtl">ابدأي من هنا</span></div>`;
-    newBtn.addEventListener('click', () => openEditor(null));
-    grid.appendChild(newBtn);
-
+    if (sec) sec.classList.toggle('ordering', !!state.hubOrdering);
+    document.querySelectorAll('#rmSection .rm-filter').forEach(btn => {
+      const on = (btn.dataset.filter || 'all') === state.hubFilter;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.classList.toggle('on', on);
+    });
+    const ob = document.getElementById('rmOrderBtn');
+    if (ob) {
+      ob.setAttribute('aria-pressed', String(!!state.hubOrdering));
+      ob.classList.toggle('on', !!state.hubOrdering);
+      const lab = ob.querySelector('span'); if (lab) lab.textContent = state.hubOrdering ? 'إنهاء الترتيب' : 'ترتيب';
+    }
     const inp = document.getElementById('rmSearch');
     if (inp && !inp._bound) {
       inp._bound = true;
-      inp.addEventListener('input', () => {
-        const q = inp.value.trim().toLowerCase();
-        document.querySelectorAll('#rmGrid .rm-card').forEach(c => {
-          if (c.classList.contains('rm-newcard')) { c.style.display = ''; return; }
-          c.style.display = (!q || (c.textContent || '').toLowerCase().includes(q)) ? '' : 'none';
-        });
-      });
+      inp.value = state.hubQuery;
+      inp.addEventListener('input', () => { state.hubQuery = inp.value; renderHub(); });
+    }
+    if (inp && inp.value !== state.hubQuery) inp.value = state.hubQuery;
+    const hint = document.getElementById('rmHint');
+    if (hint) {
+      hint.hidden = letters.length > 0 && shown.length > 0;
+      if (!letters.length) hint.textContent = 'لسه مفيش رسائل… ابدأي بأول جواب من الكارت اللي فوق.';
+      else if (!shown.length) hint.textContent = 'مفيش رسائل مطابقة للفلتر أو البحث.';
     }
 
-    letters.forEach((l, i) => {
-      const b = h('button', 'hub-card rm-card', { type: 'button', 'aria-label': 'Open letter: ' + l.title });
+    const filtering = state.hubFilter !== 'all' || !!state.hubQuery.trim();
+    if (!filtering) {
+      const newBtn = h('button', 'hub-card rm-card rm-newcard', { type: 'button', id: 'rmNewBtn', 'aria-label': 'Write a new letter' });
+      newBtn.style.setProperty('--i', 0);
+      newBtn.innerHTML = `<div class="rm-new-box"><span class="rm-new-plus" aria-hidden="true">＋</span><span class="rm-new-t" lang="ar" dir="rtl">اكتبي جواب جديد</span><small class="rm-new-s" lang="ar" dir="rtl">بباسورد وصور وذكريات</small></div>
+        <div class="hub-meta"><span class="hub-idx">New letter</span><span class="hub-name" lang="ar" dir="rtl">جواب جديد</span><span class="hub-desc" lang="ar" dir="rtl">ابدأي من هنا</span></div>`;
+      newBtn.addEventListener('click', () => { if (!state.hubOrdering) openEditor(null); });
+      grid.appendChild(newBtn);
+    }
+
+    shown.forEach((l, i) => {
+      const th = hubTheme(l), pinned = state.pins.has(l.id);
+      const prev = shown[i - 1], next = shown[i + 1];
+      const canUp = !!prev && state.pins.has(prev.id) === pinned;
+      const canDown = !!next && state.pins.has(next.id) === pinned;
+      const b = h('div', 'hub-card rm-card env-' + th + (pinned ? ' is-pinned' : ''));
+      b.setAttribute('role', 'button'); b.tabIndex = 0;
       b.style.setProperty('--i', i + 1);
-      b.dataset.id = l.id;
+      b.dataset.id = l.id; b.dataset.theme = th;
+      b.setAttribute('aria-label', 'Open letter: ' + l.title);
       b.innerHTML = `${envCardHTML()}
+        ${pinned ? `<span class="rm-pin-flag" aria-hidden="true">${HUB_IC.pin}</span>` : ''}
         <div class="hub-meta"><span class="hub-idx">From Rahma</span><span class="hub-name"></span><span class="hub-desc" lang="ar" dir="rtl"></span></div>
-        <div class="rm-badges"></div>`;
+        <div class="rm-badges"></div>
+        <div class="rm-card-tools">
+          <button type="button" class="rm-tool t-pin" aria-pressed="${pinned}" aria-label="${pinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى'}" title="${pinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى'}">${HUB_IC.pin}</button>
+          <button type="button" class="rm-tool t-share t-copy" aria-label="نسخ لينك الجواب" title="نسخ لينك الجواب">${HUB_IC.link}</button>
+          <button type="button" class="rm-tool t-share t-wa" aria-label="مشاركة على واتساب" title="مشاركة على واتساب">${HUB_IC.wa}</button>
+          <button type="button" class="rm-tool t-move t-up" aria-label="قدّم الجواب" title="قدّم الجواب"${canUp ? '' : ' disabled'}>${HUB_IC.up}</button>
+          <button type="button" class="rm-tool t-move t-down" aria-label="أخّر الجواب" title="أخّر الجواب"${canDown ? '' : ' disabled'}>${HUB_IC.down}</button>
+        </div>`;
       b.querySelector('.hub-name').textContent = l.title;
       b.querySelector('.hub-desc').textContent = 'من ' + (l.sender || 'Rahma');
       const badges = b.querySelector('.rm-badges');
@@ -560,12 +679,22 @@
         if (title) el.title = title;
         badges.appendChild(el);
       };
+      if (pinned) addBadge(HUB_IC.pin, 'مثبتة', 'pin');
       if (n) addBadge(HUB_IC.photo, n + ' ' + arPlural(n, 'ذكرى', 'ذكرتين', 'ذكريات'));
       if (l.hasSong) addBadge(HUB_IC.song, 'أغنية');
-      if (l.openCount) addBadge(HUB_IC.eye, 'فُتحت ' + l.openCount, 'rose');
+      if (Number(l.lastOpenedAt) > 0) addBadge(HUB_IC.clock, 'آخر فتح ' + fmtDateTime(l.lastOpenedAt), 'open', l.openCount ? 'فُتحت ' + l.openCount + ' مرة' : '');
       if (locked) addBadge(HUB_IC.lock, 'مقفولة مؤقتًا', 'warn', 'تفتح ' + fmtDateTime(l.unlockAt));
       if (!badges.children.length) addBadge(HUB_IC.spark, 'جاهزة للفتح');
-      b.addEventListener('click', () => openLetterById(l.id));
+      const tools = b.querySelectorAll('.rm-tool');
+      tools.forEach(t => t.addEventListener('click', e => e.stopPropagation()));
+      b.querySelector('.t-pin').addEventListener('click', () => togglePin(l.id));
+      b.querySelector('.t-copy').addEventListener('click', () => copyLetterLink(l));
+      b.querySelector('.t-wa').addEventListener('click', () => shareLetterWA(l));
+      b.querySelector('.t-up').addEventListener('click', () => moveLetter(l.id, -1));
+      b.querySelector('.t-down').addEventListener('click', () => moveLetter(l.id, 1));
+      const open = () => { if (state.hubOrdering) return; openLetterById(l.id); };
+      b.addEventListener('click', e => { if (e.target.closest('.rm-tool')) return; open(); });
+      b.addEventListener('keydown', e => { if (e.target !== b) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
       grid.appendChild(b);
     });
   }
@@ -575,6 +704,7 @@
     if (r.ok && r.data && Array.isArray(r.data.letters)) {
       state.letters = r.data.letters;
       renderHub();
+      tryDeepLink();
     } else {
       toast('تعذر تحميل الرسائل دلوقتي… جربي تعملي تحديث للصفحة');
     }
